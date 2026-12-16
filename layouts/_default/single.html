@@ -2,13 +2,13 @@
 {{ $u := index site.Data.ui site.Language.Lang }}
 {{ $cv := eq .Params.slugid "clavirt" }}
 {{ $sections := partial "sections.html" . }}
-{{ $toc := replace .TableOfContents `id="TableOfContents"` (printf `aria-label="%s"` $u.toc) | safeHTML }}
+{{ $toc := strings.TrimPrefix `<nav id="TableOfContents">` .TableOfContents | strings.TrimSuffix "</nav>" | safeHTML }}
 <div class="docs">
-  <div class="rail sections">{{ $sections }}</div>
-  <div class="rail toc"><div class="label">{{ $u.toc }}</div>{{ $toc }}</div>
+  <div class="rail sections"><nav aria-label="{{ $u.sectionNav }}">{{ $sections }}</nav></div>
+  <div class="rail toc"><div class="label">{{ $u.toc }}</div><nav aria-label="{{ $u.toc }}">{{ $toc }}</nav></div>
   <div class="drawers">
-    <details><summary>{{ $u.menu }}</summary>{{ $sections }}</details>
-    <details><summary>{{ $u.toc }}</summary>{{ $toc }}</details>
+    <details><summary>{{ $u.sections }}</summary><nav aria-label="{{ $u.sections }}">{{ $sections }}</nav></details>
+    <details><summary>{{ $u.toc }}</summary><nav aria-label="{{ $u.contents }}">{{ $toc }}</nav></details>
   </div>
   <article>
     {{ if $cv }}<div class="kicker" lang="en">Resilient by Design</div>{{ end }}

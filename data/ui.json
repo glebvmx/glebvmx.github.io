@@ -55,7 +55,10 @@
     "platform": "Control plane",
     "recovery": "VM recovery",
     "overview": "Overview",
-    "stack": "Linux · Kubernetes · Networking · Virtualization · Go"
+    "stack": "Linux · Kubernetes · Networking · Virtualization · Go",
+    "sections": "Projects and articles",
+    "contents": "Contents",
+    "sectionNav": "Section navigation"
   },
   "ru": {
     "home": "Главная",
@@ -113,6 +116,9 @@
     "platform": "Управление ВМ",
     "recovery": "Восстановление ВМ",
     "overview": "Обзор",
-    "stack": "Linux · Kubernetes · Сети · Виртуализация · Go"
+    "stack": "Linux · Kubernetes · Сети · Виртуализация · Go",
+    "sections": "Проекты и статьи",
+    "contents": "Оглавление",
+    "sectionNav": "Навигация по разделам"
   }
 }

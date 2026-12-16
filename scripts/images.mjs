@@ -32,7 +32,7 @@ try{
   header svg{width:48px}header path{fill:white}
   strong{font-weight:600}small{margin-left:auto;font-size:22px;letter-spacing:3px;text-transform:uppercase}
   main{margin:0 68px;height:408px;display:flex;flex-direction:column;justify-content:center}
-  h1{font-weight:660;line-height:1.1;letter-spacing:-.038em;margin:0;text-wrap:balance}
+  h1{font-weight:660;line-height:1.22;letter-spacing:-.038em;margin:0;text-wrap:balance}
   p{margin:22px 0 0;font-size:36px;line-height:1.3;color:#225da8;text-wrap:balance}
   p:empty{display:none}
   footer{height:109px;border-top:1px solid #c8d4df;justify-content:space-between;color:#435971;font-size:25px}

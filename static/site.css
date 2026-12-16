@@ -22,7 +22,7 @@
 body{margin:0;background:var(--paper);color:var(--body);font:17px/1.65 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{width:min(1280px,91%);margin-inline:auto}
 a{color:var(--blue);text-decoration:none;text-underline-offset:.19em}
-a:hover,.prose a,.background p a,.byline a{text-decoration:underline}
+a:hover,.prose a,.crumb a,.background p a,.byline a{text-decoration:underline}
 :is(a,button,summary):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 a svg{width:1em;height:1em;vertical-align:-.13em}
 .skip,.sr{position:absolute;left:-10000px}
@@ -45,7 +45,7 @@ header{background:#172b40;color:#fff;--blue:#b8dcff}
 .brand{font-size:21px;font-weight:650;letter-spacing:-.03em;gap:10px}
 .brand svg{width:30px;height:30px}
 .primary{gap:clamp(20px,2.4vw,40px);margin-left:clamp(44px,6vw,100px);align-self:stretch}
-.primary a{display:flex;align-items:center}
+.primary a{display:flex;align-items:center;align-self:stretch}
 .primary a[aria-current]{box-shadow:inset 0 -3px #8cc3ff}
 .bar a:hover,.bar button:hover{color:#c3dfff;text-decoration:none}
 .tools{margin-left:auto;gap:20px}
@@ -67,7 +67,7 @@ footer span{margin-right:auto}
 .identity h1{font-size:40px}
 .role{font-size:clamp(19px,1.56vw,23px);font-weight:500;letter-spacing:-.02em;color:var(--blue);margin-top:5px;line-height:1.35}
 .experience{font-size:18px;line-height:1.5;text-wrap:pretty}
-.stack{margin-top:9px}
+.stack{margin-top:9px;text-wrap:balance}
 .directory,.background{margin-block:40px 56px}
 .row,.project-heading{justify-content:space-between;gap:12px;flex-wrap:wrap}
 .row{border-bottom:2px solid var(--line);padding-bottom:15px}
@@ -183,11 +183,12 @@ aside a{display:block;padding-block:6px}
   .identity h1{font-size:34px}
   .identity{padding-block:26px}
   .experience,.intro{font-size:17px}
-  .role{font-size:18px}
+  .role{font-size:18px;text-wrap:balance}
+  .identity .stack{font-size:13px}
   .row{padding-bottom:12px}
   .row h2,h2{font-size:22px}
   .project h3{font-size:21px}
-  .links{gap:5px 16px}
+  .links{gap:5px 12px}
   .links a{padding-block:3px;font-size:14px}
   .project,.post{padding-block:18px}
   .directory,.background{margin-block:26px}
