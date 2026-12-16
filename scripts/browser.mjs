@@ -28,6 +28,7 @@ await serve(async()=>{
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
           assert.equal(await diagram.locator('.component').count(),10)
+          assert.equal(await diagram.locator('.controller .detail').evaluate(el=>getComputedStyle(el).fill),'rgb(255, 255, 255)')
           const overflow=await diagram.locator('.component text').evaluateAll(labels =>
             labels.filter(label => label.getBBox().width > label.parentNode.querySelector('rect').getBBox().width - 6)
               .map(label => label.textContent))
