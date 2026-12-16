@@ -23,21 +23,16 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.16.0
-      - name: Install Hugo Extended
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -fsSLO --retry 3 https://github.com/gohugoio/hugo/releases/download/v0.145.0/hugo_extended_0.145.0_linux-amd64.tar.gz
-          echo "7c7468946da8fa282508e5bf3b8d6e972f3cae41e826d45b4a9aa9a104a74ae4  hugo_extended_0.145.0_linux-amd64.tar.gz" | sha256sum -c -
-          tar -xzf hugo_extended_0.145.0_linux-amd64.tar.gz hugo
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Restore verified site archive
+        run: bash scripts/restore.sh
       - run: npm ci && npx playwright install --with-deps chromium
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.event_name != 'pull_request'
-        with:
-          path: data/releases.json
-          key: verified-releases-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: verified-releases-
-      - run: npm run build
+      - name: Check for new public releases
+        run: |
+          node scripts/releases.mjs
+          if ! git diff --quiet -- data/releases.json; then
+            echo "::notice::Updated release metadata is available for the next site version."
+            git restore data/releases.json
+          fi
       - run: npm run lint
       - run: npm test
       - name: Verify Schema.org classes and property domains
@@ -45,19 +40,16 @@ jobs:
           curl --retry 3 -fsSL https://schema.org/version/latest/schemaorg-current-https.jsonld -o "$RUNNER_TEMP/vocabulary.json"
           python3 scripts/schema.py "$RUNNER_TEMP/vocabulary.json"
       - run: npm run lighthouse
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: data/releases.json
-          key: verified-releases-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: node scripts/smoke.mjs --projects
+      - name: Confirm unchanged release bytes
+        run: sha256sum --quiet --check --strict delivery/files.sha256
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
         with:
           path: public
-      - run: node scripts/smoke.mjs --projects
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
     needs: verify
     permissions:
       pages: write
@@ -88,6 +80,7 @@ jobs:
           name: github-pages
           path: deployed
       - run: mkdir public && tar -xf deployed/artifact.tar -C public
+      - run: sha256sum --quiet --check --strict delivery/files.sha256
       - run: npm ci --ignore-scripts
       - name: Verify published pages and project sites
         run: |

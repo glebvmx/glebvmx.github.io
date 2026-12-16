@@ -2,23 +2,27 @@
 
 Bilingual static site for [glebvmx.github.io](https://glebvmx.github.io/). Hugo renders the site in English and Russian. JavaScript only persists a theme choice. Inter and IBM Plex Mono are served locally with their licenses.
 
-## Build and verify
+## Verify a published version
 
-Use Linux, Hugo Extended 0.145.0, Node.js 22.16.0 and Python 3. The workflow verifies the Hugo archive against a pinned checksum. The lockfile pins the JavaScript toolchain.
+Use a clean checkout, Node.js 22.16.0 and Python 3. The delivery archive is pinned by source commit and SHA-256. The workflow restores and verifies the original bytes. Local verification uses the same path.
 
 ```sh
+bash scripts/restore.sh
 npm ci
 npx playwright install --with-deps chromium
-npm run build
 npm run lint
 npm test
 npm run lighthouse
 python3 -m http.server --directory public 4173
 ```
 
-Browse the preview at <http://localhost:4173/>. Canonical URLs always target the public host. The build creates OG cards with Chromium, icons with Sharp and a static copy of the fonts. Use the complete build for previews.
+Browse the preview at <http://localhost:4173/>. Canonical URLs target the public host. If a file, pin or archive is missing or fails verification, stop and recover the original artifact.
 
-After installing dependencies, use `OFFLINE=1 npm run build` to reproduce the checked-in metadata without querying GitHub. The public API normally supplies release tag, date and repository address. Documentation URLs follow the verified Pages paths. API or metadata validation failures keep the last successful record in `data/releases.json`. The main workflow caches that file across runs. Review updates to the checked-in fallback in a PR when publishing changes. A failed external link check can still stop deployment.
+## Preparing a new release
+
+Only build a separately assigned new version after checking existing artifacts, releases and CI runs, including pending runs. Record the version, source commit and changed build inputs. Delivery changes, retries and rollbacks reuse the original archive.
+
+For a new version with changed inputs use Hugo Extended 0.145.0 and the locked Node dependencies. Run `npm run build` once. It reads public release metadata with a verified fallback in `data/releases.json`, renders Hugo pages, generates social previews and copies fonts. Check all output before archiving the contents of `public/` as `delivery/site-<source commit>.zip`. Pin the archive in `delivery/archive.sha256` and the individual files in `delivery/files.sha256`. Keep the release archive and both manifests together. Submit the new pins and archive for review. Weekly checks signal changed metadata for the next assigned release.
 
 ## Editing
 
@@ -31,11 +35,10 @@ After installing dependencies, use `OFFLINE=1 npm run build` to reproduce the ch
 
 Use a public repository named `glebvmx.github.io` under `glebvmx`. Choose **Settings → Pages → GitHub Actions**. Preserve any existing history. Submit changes through a branch and PR. Check the deployment environment allows the main branch.
 
-The workflow tests pull requests with read-only access. A main branch push, main branch manual run or weekly refresh builds and verifies the site, checks the existing project pages, uploads only `public/` and publishes through the GitHub Pages deployment API. The smoke job compares live HTML to the uploaded artifact and checks the project pages again. It retries to allow for CDN propagation. Only the deployment job has Pages and OIDC write permissions.
+The workflow tests pull requests with read-only access. A main branch push or main branch manual run verifies the pinned site, checks the existing project pages, uploads only `public/` and publishes through the GitHub Pages deployment API. The smoke job compares live HTML to the uploaded artifact and checks the project pages again. It retries to allow for CDN propagation. Only the deployment job has Pages and OIDC write permissions.
 
 ## Rollback
 
 1. Identify the most recent successful deployment with a passing smoke job. Record its commit. If there is no known good release, use Pages settings to unpublish only this root site while repairing it. Leave project repositories and their Pages configuration untouched.
-2. Branch from main. For one bad squash commit, run `git revert BAD_SHA`. For a range, restore the reviewed site tree from the known good commit on a clean branch with `git restore --source=GOOD_SHA --staged --worktree -- .`. Review the diff and commit. Never force-push main.
-3. If metadata caused the issue, pin the reviewed fallback, disable the release cache restore for this rollback and use `OFFLINE=1 npm run build` in the build step. Keep online link checks enabled.
-4. Run all checks, open a rollback PR, merge once verified and watch the deployment. Confirm both languages, the previous content, feeds, sitemap and project URLs with `node scripts/smoke.mjs` from the matching build. Restore automatic refresh once corrected.
+2. On a clean branch from main, restore the previous reviewed delivery directory with `git restore --source=GOOD_SHA --staged --worktree -- delivery`. Restore the corresponding source and tests if needed. Do not regenerate checksums.
+3. Verify the archive using the commands above. Commit the rollback, open a PR, review and merge after checks. Confirm the deployment and run `node scripts/smoke.mjs` against the same pinned site.
