@@ -117,7 +117,14 @@ for(const f of html){
       assert.equal($(shot).find('figcaption time').attr('datetime'),capture.date)
       assert($(shot).find('figcaption').text().includes(capture[lang]))
       assert($(shot).find('a.capture-source').text().trim())
-      assert.equal($(shot).find('pre[tabindex="0"] > code').text(),capture.text)
+      if(shot.attribs.id==='clavirt-inventory'){
+        const rows=$(shot).find('tr').toArray().map(row=>$(row).children().toArray().map(cell=>$(cell).text()))
+        const expected=capture.text.split('\n').filter((_,i)=>i!==1).map(line=>line.trim().split(/ {2,}/))
+        assert.equal($(shot).find('th[scope="col"]').length,3)
+        assert.deepEqual(rows,expected)
+      }else{
+        assert.equal($(shot).find('pre > code').text(),capture.text)
+      }
       assert.equal($(shot).find('img, details').length,0)
       const bytes=fs.readFileSync('public'+src)
       const meta=await sharp(bytes).metadata()
