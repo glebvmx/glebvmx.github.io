@@ -45,6 +45,8 @@ for(const f of html){
   const lang=url===en?'en':'ru'
   assert.equal($('html').attr('lang'),lang)
   assert.equal($('h1').length,1)
+  if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
+  else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   assert.equal($('link[rel=canonical]').attr('href'),url)
   assert.equal($('img:not([alt])').length,0)
   for(const [l,h] of Object.entries({en,ru:en.replace(base,base+'/ru'),'x-default':en})){
