@@ -1,6 +1,4 @@
 {{ $current := .RelPermalink }}
-{{ $u := index site.Data.ui site.Language.Lang }}
-<nav aria-label="{{ $u.menu }}">
   {{ with site.GetPage "/projects" }}
     <a class="label" href="{{ .RelPermalink }}">{{ .Title }}</a>
     {{ range .RegularPages.ByWeight }}
@@ -14,4 +12,3 @@
     {{ end }}
   {{ end }}
   {{ with site.GetPage "/engineering" }}<a class="label" href="{{ .RelPermalink }}"{{ if eq $current .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>{{ end }}
-</nav>

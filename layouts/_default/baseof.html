@@ -54,7 +54,7 @@
 <a href="{{ site.Params.github }}" aria-label="GitHub">{{ partial "icon.html" "github" }}<span>GitHub</span></a></div>
 <details class="menu">
 <summary aria-label="{{ $u.menu }}">{{ partial "icon.html" "menu" }}</summary>
-<nav aria-label="{{ $u.nav }}">{{ partial "menu.html" . }}</nav>
+<nav aria-label="{{ $u.menu }}">{{ partial "menu.html" . }}</nav>
 </details>
 </div></header>
 <main id="main" class="{{ if .IsHome }}home{{ else }}wrap page{{ end }}">
