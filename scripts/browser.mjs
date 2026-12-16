@@ -34,8 +34,12 @@ await serve(async()=>{
               const box=el.getBoundingClientRect()
               const content=el.querySelector('code,td')
               const cells=[...el.querySelectorAll('th,td')]
+              const text=getComputedStyle(el.closest('.prose').querySelector('p'))
+              const output=getComputedStyle(content)
               return {
-                size:getComputedStyle(content).fontSize,
+                size:output.fontSize,
+                compact:parseFloat(output.fontSize)<parseFloat(text.fontSize) &&
+                  parseFloat(output.lineHeight)<=parseFloat(text.lineHeight),
                 fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1,
                 columns:cells.every(cell=>{
                   const rect=cell.getBoundingClientRect()
@@ -44,7 +48,7 @@ await serve(async()=>{
                 })
               }
             })
-            assert.deepEqual(layout,{size:width<=620?'14px':'15px',fits:true,columns:true},name+' '+route)
+            assert.deepEqual(layout,{size:width<=620?'13px':'14px',compact:true,fits:true,columns:true},name+' '+route)
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
