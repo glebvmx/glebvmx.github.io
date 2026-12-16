@@ -12,13 +12,18 @@
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
+- [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
 - [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
 - [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system in development.
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a virtual infrastructure platform in development.
 
 ## Articles
 
+- [Why I Built My Own Virtual Infrastructure Control Plane](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
+- [Designing Recoverable Virtual Machine Operations](https://glebvmx.github.io/articles/recoverable-vm-operations/)
 - [Why I Built CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
+- [Зачем я разработал платформу виртуализации](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
+- [Восстанавливаемые операции с ВМ](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
 - [Статьи на русском](https://glebvmx.github.io/ru/articles/)

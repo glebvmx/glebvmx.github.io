@@ -23,27 +23,67 @@ const browser=await chromium.launch()
 try{
   const page=await browser.newPage({viewport:{width:1200,height:630}})
   const font=lang=>fs.readFileSync('public/fonts/inter-'+lang+'.woff2').toString('base64')
-  const illustration=load(fs.readFileSync('public/index.html'))('.machine').toString()
   await page.setContent(`<style>
   @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font('latin')})}
   @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font('cyrillic')});unicode-range:U+0400-045F}
-  body{--paper:#fff;--plate:#f1f4fa;--side:#dce3ef;--blue:#214fd8;font:600 32px Inter;color:#151922;margin:64px}
-  header{display:flex;gap:18px;align-items:center;color:var(--blue)}header svg{width:56px}
-  .machine{width:498px;position:absolute;right:16px;top:116px;color:#484f5e}
-  h1{display:flex;align-items:center;height:340px;width:650px;font-size:62px;line-height:1.08;letter-spacing:-2px;margin:20px 0}
-  footer{font-size:26px;color:#484f5e}</style><header>${logo}<span></span></header><h1></h1>${illustration}<footer>glebvmx.github.io</footer>`)
+  body{font:500 30px Inter;color:#202b36;margin:0}
+  header,footer{display:flex;align-items:center;padding-inline:68px}
+  header{background:#172b40;color:#fff;height:112px}
+  header svg{width:48px}header path{fill:white}
+  small{margin-left:auto;font-size:22px;letter-spacing:3px;text-transform:uppercase}
+  main{margin:0 68px;height:408px;display:flex;flex-direction:column;justify-content:center}
+  h1{font-weight:660;line-height:1.22;letter-spacing:-.038em;margin:0;text-wrap:balance}
+  p{margin:22px 0 0;font-size:36px;line-height:1.3;color:#225da8;text-wrap:balance}
+  p:empty{display:none}
+  footer{height:109px;border-top:1px solid #c8d4df;justify-content:space-between;color:#435971;font-size:25px}
+  .home main,.info main{background:#f5f7fa;margin:0;padding:0 68px}
+  .home p{font-size:44px}.project p{font-size:43px}
+  .article p{order:-1;font-size:29px;margin:0 0 22px}
+  </style><header>${logo}<small></small></header>
+  <main><h1></h1><p></p></main><footer><span></span><span></span></footer>`)
   for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html'))){
     const $=load(fs.readFileSync('public/'+file))
+    if($('meta[name="robots"]').attr('content')==='noindex')continue
     const path=new URL($('meta[property="og:image"]').attr('content')).pathname
-    const headline=$('.role').text() || $('h1').text()
-    await page.evaluate(async ([author,title])=>{
-      document.querySelector('span').textContent=author
-      const h=document.querySelector('h1')
-      h.textContent=title
-      h.style.fontSize='62px'
+    const url=new URL($('link[rel=canonical]').attr('href'))
+    const [section,id]=url.pathname.replace(/^\/(ru\/)?/,'').split('/')
+    const ru=$('html').attr('lang')==='ru'
+    const title=$('title').text().split(' — ').slice(0,-1).join(' — ')
+    const pageTitle=$('h1').text()
+    const category=$('.crumb a').last().text()
+    const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
+      sub:'',link:url.host+url.pathname,detail:''}
+    if(!section){
+      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:$('.stack').text()})
+    }else if(section==='articles' && id){
+      Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
+        link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
+    }else if(section==='projects' && id){
+      const [name,subtitle]=pageTitle.split(' — ')
+      Object.assign(card,{kind:'project',label:category,headline:name,sub:subtitle||$('article .stack').text(),
+        detail:$('.kicker').text()||$('article small').text()||$('article .links a').last().text().split(' · ')[0]})
+    }else{
+      card.sub=$('.intro').text()
+    }
+    await page.evaluate(async ({kind,label,headline,sub,link,detail})=>{
+      const el=s=>document.querySelector(s)
+      document.body.className=kind
+      const h=el('h1')
+      h.textContent=headline
+      el('small').textContent=label
+      el('p').textContent=sub
+      el('footer span').textContent=link
+      el('footer span:last-child').textContent=detail
       await document.fonts.ready
-      while (h.scrollHeight>341 && parseInt(h.style.fontSize)>36) h.style.fontSize=parseInt(h.style.fontSize)-2+'px'
-    },[$('.brand').text(),headline])
+      const fits=()=>[...document.querySelectorAll('header,footer,main,h1,p')].every(e=>
+        e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1) &&
+        Math.min(h.getBoundingClientRect().top,sub?el('p').getBoundingClientRect().top:630)>=150
+      for(let size=kind==='project'?98:kind==='article'?74:82;size>=52;size-=2){
+        h.style.fontSize=size+'px'
+        if(fits())return
+      }
+      throw Error('Cover text overflow: '+headline)
+    },card)
     await page.screenshot({path:'public'+path})
   }
 } finally{await browser.close()}

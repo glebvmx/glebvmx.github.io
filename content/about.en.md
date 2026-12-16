@@ -14,4 +14,4 @@ For model evaluation, [LLM Bench](/projects/llm-bench/) links the task definitio
 
 ## Public sources
 
-Code, documentation and release history are available on [GitHub](https://github.com/glebvmx). The pages for HOP NOS and CLAVIRT cover design goals while development is in progress.
+Code, documentation and release history are available on [GitHub](https://github.com/glebvmx). For [CLAVIRT](/projects/clavirt/), I share the architecture and operating experience while keeping the source private. The HOP NOS page covers its design goals.

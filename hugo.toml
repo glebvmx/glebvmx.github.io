@@ -20,3 +20,8 @@ github = "https://github.com/glebvmx"
 google-site-verification = ""
 msvalidate = ""
 yandex-verification = ""
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 2
+ordered = false

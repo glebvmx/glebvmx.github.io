@@ -1,13 +1,33 @@
 {{ define "main" }}
 {{ $u := index site.Data.ui site.Language.Lang }}
-<article>
-<h1>{{ .Title }}</h1>
-<p class="intro">{{ .Description }}</p>
-{{ if eq .Section "articles" }}<div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>{{ if ne .Lastmod .Date }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>{{ end }}
-{{ if eq .Section "projects" }}{{ with index site.Data.releases .Params.slugid }}
-<div class="refs"><a href="{{ .repo }}">{{ partial "icon.html" "github" }} {{ $u.source }}</a><a href="{{ .docs }}">{{ $u.docs }}</a><a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a></div>
-{{ else }}<small>{{ $u.dev }}</small>{{ end }}{{ end }}
-<div class="prose">{{ .Content }}</div>
-{{ with .Params.related }}<aside><small>{{ $u.next }}</small>{{ range . }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ partial "icon.html" "arrow" }}</a>{{ end }}{{ end }}</aside>{{ end }}
-</article>
+{{ $cv := eq .Params.slugid "clavirt" }}
+{{ $sections := partial "sections.html" . }}
+{{ $toc := strings.TrimPrefix `<nav id="TableOfContents">` .TableOfContents | strings.TrimSuffix "</nav>" | safeHTML }}
+<div class="docs">
+  <div class="rail sections"><nav aria-label="{{ $u.sectionNav }}">{{ $sections }}</nav></div>
+  <div class="rail toc"><div class="label">{{ $u.toc }}</div><nav aria-label="{{ $u.toc }}">{{ $toc }}</nav></div>
+  <div class="drawers">
+    <details><summary>{{ $u.sections }}</summary><nav aria-label="{{ $u.sections }}">{{ $sections }}</nav></details>
+    <details><summary>{{ $u.toc }}</summary><nav aria-label="{{ $u.contents }}">{{ $toc }}</nav></details>
+  </div>
+  <article>
+    {{ if $cv }}<div class="kicker">{{ if eq site.Language.Lang "ru" }}Устойчивость заложена в архитектуру{{ else }}Resilient by Design{{ end }}</div>{{ end }}
+    <h1>{{ .Params.heading | default .Title }}</h1>
+    <p class="intro">{{ .Description }}</p>
+    {{ if eq .Section "articles" }}
+      <div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>{{ if ne .Lastmod .Date }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>
+    {{ else if eq .Section "projects" }}
+      <div class="links">
+      {{ with index site.Data.releases .Params.slugid }}
+        <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
+        <a href="{{ if and (eq site.Language.Lang "ru") (eq $.Params.slugid "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ .docs }}{{ end }}">{{ $u.docs }}</a>
+        <a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a>
+      {{ else }}<small>{{ if $cv }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
+      </div>
+      <div class="stack">{{ delimit .Params.tech " · " }}</div>
+    {{ end }}
+    <div class="prose">{{ .Content }}</div>
+    {{ with .Params.related }}<aside><h2>{{ $u.next }}</h2>{{ range . }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ partial "icon.html" "arrow" }}</a>{{ end }}{{ end }}</aside>{{ end }}
+  </article>
+</div>
 {{ end }}

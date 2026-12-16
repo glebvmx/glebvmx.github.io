@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {XMLValidator,XMLParser} from 'fast-xml-parser'
+import sharp from 'sharp'
 import jsonld from 'jsonld'
 
 const base='https://glebvmx.github.io'
@@ -9,6 +10,7 @@ const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('pub
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
 const external=new Set()
+const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
 let links=0
 function check(raw,from){
@@ -43,6 +45,8 @@ for(const f of html){
   const lang=url===en?'en':'ru'
   assert.equal($('html').attr('lang'),lang)
   assert.equal($('h1').length,1)
+  if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
+  else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   assert.equal($('link[rel=canonical]').attr('href'),url)
   assert.equal($('img:not([alt])').length,0)
   for(const [l,h] of Object.entries({en,ru:en.replace(base,base+'/ru'),'x-default':en})){
@@ -52,16 +56,24 @@ for(const f of html){
     assert(v && !s.has(v),f+' duplicate metadata')
     s.add(v)
   }
+  assert.equal($('meta[name="author"]').attr('content'),'Gleb Orlioglo')
+  assert(($('body').text().match(/Gleb Orlioglo|Глеб Орлиогло/g) || []).length<=1)
+  for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
+  if(f.endsWith('404.html')){
+    assert.equal($('meta[name=robots]').attr('content'),'noindex')
+    assert.equal($('meta[property^="og:"],meta[name^="twitter:"]').length,0)
+    continue
+  }
   for(const prop of ['og:title','og:url','og:image','og:description','og:type','twitter:card','twitter:image','twitter:title','twitter:description']){
     const value=$('meta[property="'+prop+'"],meta[name="'+prop+'"]').attr('content')
     assert(value,prop)
     if(prop.endsWith(':image'))check(value,url)
   }
-  for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
-  if(f.endsWith('404.html')){
-    assert.equal($('meta[name=robots]').attr('content'),'noindex')
-    continue
-  }
+  const og=$('meta[property="og:image"]').attr('content')
+  assert.equal(og,$('meta[name="twitter:image"]').attr('content'))
+  previews.add(new URL(og).pathname.slice(1))
+  const img=await sharp('public'+new URL(og).pathname).metadata()
+  assert.deepEqual([img.width,img.height,img.format],[1200,630,'png'])
   urls.add(url)
   const ld=JSON.parse($('script[type="application/ld+json"]').text())
   assert.equal(ld['@context'],ctx)
@@ -75,6 +87,14 @@ for(const f of html){
   assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
   if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
   if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
+  if(en===base+'/projects/clavirt/'){
+    assert.equal(page.mainEntity['@type'],'SoftwareApplication')
+    assert.equal(page.mainEntity.operatingSystem,'Linux')
+    assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
+    assert.equal($('article a[href^="https://github.com/"]').length,0)
+    assert.equal($('.architecture svg[role="img"] title').length,2)
+    for(const id of ['architecture','failures','recovery','practice'])assert.equal($('#'+id).length,1)
+  }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
     const source=graph.find(n=>n['@type']==='SoftwareSourceCode')
     for(const key of ['license','codeRepository'])check(source[key],url)
@@ -82,6 +102,8 @@ for(const f of html){
     assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
   }
 }
+assert.equal(previews.size,urls.size)
+assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 for(const [,raw] of text('llms.txt').matchAll(/\]\((https:[^)]+)\)/g))check(raw,base)
 for(const [,raw] of text('site.css').matchAll(/url\(([^)]+)\)/g))check(raw,base)
 const xml=f=>{
@@ -101,7 +123,10 @@ assert.deepEqual(map,urls)
 assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
 for(const f of ['index.xml','ru/index.xml']){
   const items=xml(f).rss.channel.item
-  assert(items.length>=2)
+  const prefix=f.startsWith('ru/')?'/ru/':'/'
+  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations']){
+    assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
+  }
   for(const item of items)assert(urls.has(item.link))
 }
 console.log({html:html.length,structured:urls.size,sitemap:map.size,internal:links,external:external.size})
