@@ -1,0 +1,130 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {load} from 'cheerio'
+import {XMLValidator,XMLParser} from 'fast-xml-parser'
+import jsonld from 'jsonld'
+
+const base='https://glebvmx.github.io'
+const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('public/'+f).isFile())
+const html=files.filter(f=>f.endsWith('.html'))
+const text=f=>fs.readFileSync('public/'+f,'utf8')
+const external=new Set()
+const titles=new Set(),descriptions=new Set(),urls=new Set()
+let links=0
+function check(raw,from){
+  const url=new URL(raw,from)
+  assert.equal(url.protocol,'https:')
+  if(url.origin!==base || /^\/(ctx|llm-bench)\//.test(url.pathname)){
+    assert(['github.com','glebvmx.github.io'].includes(url.hostname))
+    url.hash=''
+    external.add(url.href)
+    return
+  }
+  const file=decodeURIComponent(url.pathname.slice(1)).replace(/^(.*\/|)$/,'$1index.html')
+  assert(files.includes(file),from+' → '+raw)
+  if(url.hash)assert(load(text(file))('[id]').toArray().some(n=>n.attribs.id===decodeURIComponent(url.hash.slice(1))),raw)
+  links++
+}
+const ctx='https://schema.org'
+const documentLoader=async url=>{
+  assert.equal(url,ctx)
+  return {contextUrl:null,documentUrl:ctx,document:{'@context':{'@vocab':ctx+'/'}}}
+}
+for(const f of files){
+  assert(!/(^|\/)\.|\.rtf$|\.pem$|\.log$|\.map$/i.test(f))
+  if(!/\.(html|xml|css|svg|txt|js)$/.test(f)||f.startsWith('fonts/'))continue
+  const body=text(f).replace(/ d="[^"]*"/g,"")
+  assert(!/(?:BEGIN [A-Z ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|glpat-|hvs\.)[\w-]{15,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:[\w-]+\.)+(?:internal|local|lan|corp)\b|\/data\/codex|\.codex-attachments|tel:|mailto:|\+\d[\s()\d-]{9,})/i.test(body),'Privacy check '+f)
+}
+for(const f of html){
+  const $=load(text(f))
+  const url=base+'/'+f.replace(/index\.html$/,'')
+  const en=url.replace(base+'/ru/',base+'/')
+  const lang=url===en?'en':'ru'
+  assert.equal($('html').attr('lang'),lang)
+  assert.equal($('h1').length,1)
+  assert.equal($('link[rel=canonical]').attr('href'),url)
+  assert.equal($('img:not([alt])').length,0)
+  for(const [l,h] of Object.entries({en,ru:en.replace(base,base+'/ru'),'x-default':en})){
+    assert.equal($('link[hreflang="'+l+'"]').attr('href'),h)
+  }
+  for(const [s,v] of [[titles,$('title').text()],[descriptions,$('meta[name=description]').attr('content')]]){
+    assert(v && !s.has(v),f+' duplicate metadata')
+    s.add(v)
+  }
+  for(const prop of ['og:title','og:url','og:image','og:description','og:type','twitter:card','twitter:image','twitter:title','twitter:description']){
+    const value=$('meta[property="'+prop+'"],meta[name="'+prop+'"]').attr('content')
+    assert(value,prop)
+    if(prop.endsWith(':image'))check(value,url)
+  }
+  for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
+  if(f.endsWith('404.html')){
+    assert.equal($('meta[name=robots]').attr('content'),'noindex')
+    continue
+  }
+  urls.add(url)
+  const ld=JSON.parse($('script[type="application/ld+json"]').text())
+  assert.equal(ld['@context'],ctx)
+  const expanded=await jsonld.expand(ld,{documentLoader,safe:true})
+  assert(expanded.length>=3)
+  const graph=ld['@graph'], page=graph.at(-1)
+  assert.equal(graph[0]['@id'],base+'/#person')
+  assert.equal(page.author['@id'],graph[0]['@id'])
+  assert.equal(page.url,url)
+  assert.equal(page.inLanguage,lang)
+  assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
+  if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
+  if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
+  if(/\/projects\/(ctx|llm-bench)\//.test(url)){
+    const source=graph.find(n=>n['@type']==='SoftwareSourceCode')
+    for(const key of ['license','codeRepository'])check(source[key],url)
+    check(page.mainEntity.releaseNotes,url)
+    assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
+  }
+}
+for(const [,raw] of text('llms.txt').matchAll(/\]\((https:[^)]+)\)/g))check(raw,base)
+for(const [,raw] of text('site.css').matchAll(/url\(([^)]+)\)/g))check(raw,base)
+const xml=f=>{
+  assert.equal(XMLValidator.validate(text(f)),true,f)
+  return new XMLParser().parse(text(f))
+}
+const map=new Set()
+for(const m of xml('sitemap.xml').sitemapindex.sitemap){
+  check(m.loc,base)
+  for(const item of xml(new URL(m.loc).pathname.slice(1)).urlset.url){
+    assert(!map.has(item.loc))
+    map.add(item.loc)
+    assert(item.lastmod)
+  }
+}
+assert.deepEqual(map,urls)
+assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
+for(const f of ['index.xml','ru/index.xml']){
+  const items=xml(f).rss.channel.item
+  assert(items.length>=2)
+  for(const item of items)assert(urls.has(item.link))
+}
+console.log({html:html.length,structured:urls.size,sitemap:map.size,internal:links,external:external.size})
+if(!process.env.OFFLINE){
+  const queue=[...external]
+  const failures=[]
+  async function inspect(){
+    while(queue.length){
+      const link=queue.shift()
+      let result
+      for(let i=0;i<3;i++){
+        try{
+          const r=await fetch(link,{signal:AbortSignal.timeout(25000)})
+          result=r.status
+          await r.body?.cancel()
+          if(r.ok)break
+        } catch {result=0}
+        await new Promise(resolve=>setTimeout(resolve,2000*(i+1)))
+      }
+      if(result!==200)failures.push([link,result])
+    }
+  }
+  await Promise.all([inspect(),inspect(),inspect()])
+  assert.deepEqual(failures,[])
+  console.log('All external URLs returned 200')
+}

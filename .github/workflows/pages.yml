@@ -1,0 +1,98 @@
+name: Verify and deploy Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.16.0
+      - name: Install Hugo Extended
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 https://github.com/gohugoio/hugo/releases/download/v0.145.0/hugo_extended_0.145.0_linux-amd64.tar.gz
+          echo "7c7468946da8fa282508e5bf3b8d6e972f3cae41e826d45b4a9aa9a104a74ae4  hugo_extended_0.145.0_linux-amd64.tar.gz" | sha256sum -c -
+          tar -xzf hugo_extended_0.145.0_linux-amd64.tar.gz hugo
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: npm ci && npx playwright install --with-deps chromium
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name != 'pull_request'
+        with:
+          path: data/releases.json
+          key: verified-releases-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: verified-releases-
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      - name: Verify Schema.org classes and property domains
+        run: |
+          curl --retry 3 -fsSL https://schema.org/version/latest/schemaorg-current-https.jsonld -o "$RUNNER_TEMP/vocabulary.json"
+          python3 scripts/schema.py "$RUNNER_TEMP/vocabulary.json"
+      - run: npm run lighthouse
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: data/releases.json
+          key: verified-releases-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: public
+      - run: node scripts/smoke.mjs --projects
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.16.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: deployed
+      - run: mkdir public && tar -xf deployed/artifact.tar -C public
+      - run: npm ci --ignore-scripts
+      - name: Verify published pages and project sites
+        run: |
+          for delay in 0 15 30 60; do
+            sleep "$delay"
+            if node scripts/smoke.mjs; then exit 0; fi
+          done
+          exit 1

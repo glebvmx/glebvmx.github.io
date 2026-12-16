@@ -1,0 +1,16 @@
+{
+  "ctx": {
+    "repo": "https://github.com/glebvmx/ctx",
+    "docs": "https://glebvmx.github.io/ctx/docs/",
+    "tag": "v0.2.1",
+    "url": "https://github.com/glebvmx/ctx/releases/tag/v0.2.1",
+    "date": "2026-12-08"
+  },
+  "llm-bench": {
+    "repo": "https://github.com/glebvmx/llm-bench",
+    "docs": "https://glebvmx.github.io/llm-bench/",
+    "tag": "v0.1.0",
+    "url": "https://github.com/glebvmx/llm-bench/releases/tag/v0.1.0",
+    "date": "2026-12-10"
+  }
+}

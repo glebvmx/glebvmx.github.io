@@ -1,0 +1,5 @@
+{{ define "main" }}{{ $u := index site.Data.ui site.Language.Lang }}<article class="block">
+<h1>404 · {{ $u.missing }}</h1><p class="intro">{{ $u.lost }}</p>
+<a class="button primary" href="{{ site.Home.RelPermalink }}">{{ $u.home }}</a>
+<a class="button" href="{{ "projects/" | relLangURL }}">{{ $u.explore }}</a>
+</article>{{ end }}

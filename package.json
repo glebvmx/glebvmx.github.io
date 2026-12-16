@@ -1,0 +1,26 @@
+{
+  "name": "glebvmx-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/releases.mjs && hugo --cleanDestinationDir && node scripts/images.mjs",
+    "lint": "markdownlint-cli2 'content/**/*.md' 'docs/*.md' README.md && html-validate 'public/**/*.html'",
+    "test": "node scripts/validate.mjs && node scripts/browser.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@playwright/test": "1.56.1",
+    "cheerio": "1.1.2",
+    "chrome-launcher": "1.2.0",
+    "fast-xml-parser": "5.12.1",
+    "html-validate": "9.7.1",
+    "jsonld": "9.0.0",
+    "lighthouse": "12.8.2",
+    "markdownlint-cli2": "0.18.1",
+    "png-to-ico": "3.0.2",
+    "sharp": "0.34.5"
+  }
+}

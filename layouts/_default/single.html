@@ -1,0 +1,13 @@
+{{ define "main" }}
+{{ $u := index site.Data.ui site.Language.Lang }}
+<article>
+<h1>{{ .Title }}</h1>
+<p class="intro">{{ .Description }}</p>
+{{ if eq .Section "articles" }}<div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>{{ if ne .Lastmod .Date }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>{{ end }}
+{{ if eq .Section "projects" }}{{ with index site.Data.releases .Params.slugid }}
+<div class="refs"><a href="{{ .repo }}">{{ partial "icon.html" "github" }} {{ $u.source }}</a><a href="{{ .docs }}">{{ $u.docs }}</a><a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a></div>
+{{ else }}<small>{{ $u.dev }}</small>{{ end }}{{ end }}
+<div class="prose">{{ .Content }}</div>
+{{ with .Params.related }}<aside><small>{{ $u.next }}</small>{{ range . }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ partial "icon.html" "arrow" }}</a>{{ end }}{{ end }}</aside>{{ end }}
+</article>
+{{ end }}

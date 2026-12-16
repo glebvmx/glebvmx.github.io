@@ -1,0 +1,24 @@
+# Gleb Orlioglo / Глеб Орлиогло
+
+> Infrastructure reliability, platform engineering and AI-assisted development. English and Russian editions.
+
+- [Home](https://glebvmx.github.io/)
+- [На русском](https://glebvmx.github.io/ru/)
+- [Engineering principles](https://glebvmx.github.io/engineering/)
+- [GitHub](https://github.com/glebvmx)
+
+## Projects
+
+- [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
+- [CTX documentation](https://glebvmx.github.io/ctx/docs/)
+- [CTX release checks](https://glebvmx.github.io/ctx/quality/)
+- [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
+- [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
+- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system in development.
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a virtual infrastructure platform in development.
+
+## Articles
+
+- [Why I Built CTX](https://glebvmx.github.io/articles/why-ctx/)
+- [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
+- [Статьи на русском](https://glebvmx.github.io/ru/articles/)

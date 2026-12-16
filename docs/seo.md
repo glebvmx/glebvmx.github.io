@@ -1,0 +1,28 @@
+# Search visibility and maintenance
+
+## Owner actions after HTTPS deployment
+
+Use the exact URL prefix `https://glebvmx.github.io/`. The hosted site controls its HTML. It does not control DNS for the shared parent domain.
+
+1. Add the URL prefix in [Google Search Console](https://search.google.com/search-console/). Choose HTML tag verification and copy only its public content value into `params.verification.google-site-verification` in `hugo.toml`.
+2. Add the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Import a verified Search Console property if offered, or use meta verification. Set `msvalidate` to the public content value for `msvalidate.01`.
+3. Add the same HTTPS property in [Яндекс Вебмастере](https://webmaster.yandex.ru/). Follow the [HTML verification instructions](https://yandex.ru/support/webmaster/ru/service/rights) and set `yandex-verification`.
+4. Deploy the three configured values through a PR. Check the live homepage source, complete verification in each console and retain the public tags. Keep passwords, API keys and session credentials out of the site.
+5. Submit [the sitemap index](https://glebvmx.github.io/sitemap.xml) in each console. Confirm both language maps can be fetched and processed. Record processing errors separately from the number of indexed URLs.
+
+## Checking discovery
+
+Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, Russian root, both CTX pages and both article pairs. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
+
+Review clicks, impressions and query trends by language and page monthly. Compare equivalent date windows for the two name spellings, the GitHub handle, project names and engineering topics. Investigate crawl errors, unexpected canonicals and localized pages returning a fallback language. No visitor analytics are required for this process.
+
+The [Google guidance for AI search](https://developers.google.com/search/docs/appearance/ai-features) and [Bing sitemap guidance](https://blogs.bing.com/webmaster/2025/7/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search/) inform the use of crawlable links and useful text. [Localized pages](https://developers.google.com/search/docs/specialty/international/localized-versions) use reciprocal absolute alternate URLs with an English default. Check [Yandex sitemap processing](https://yandex.ru/support/webmaster/ru/indexing-options/sitemap) after changes.
+
+The root robots file allows crawlers, including [OAI-SearchBot](https://developers.openai.com/api/docs/bots/), and applies to project paths on this host too. Review changes carefully. The experimental `llms.txt` gives readers a small source directory. It cannot guarantee citations or ranking.
+
+## Adding a project
+
+1. Copy an English and Russian pair in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.
+2. For a public release, verify repository ownership, source authority, license, implementation language, docs, report and release URLs. Extend the allowlist in `scripts/releases.mjs`, seed the verified record and adapt the software schema to the project's language and license. Keep unreleased projects to approved design goals.
+3. Choose durable primary sources. Link the project and relevant articles in both directions. Update the public reading list and any project smoke targets.
+4. Run all checks in the README. Confirm the English and Russian canonicals, alternates, generated image and graph. After deployment use the [Schema.org validator](https://validator.schema.org/) and inspect each new URL in the consoles. Rich-result eligibility is separate from JSON-LD validity.
