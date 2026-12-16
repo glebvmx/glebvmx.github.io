@@ -5,7 +5,7 @@ seotitle: "HOP NOS — Linux Network Operating System in Go"
 description: "I built HOP NOS, a Linux network operating system with my own Go userland. See the operator CLI and the hardware fallback test from Linux 7.3.8 to 6.12.121."
 slugid: "hop-nos"
 date: "2026-12-16"
-lastmod: "2026-12-16T17:27:40Z"
+lastmod: "2026-12-16T19:08:25Z"
 short: "I built a Linux network operating system with a Go userland. I manage routing policy, build the kernel and test image recovery on physical hardware."
 weight: 2
 tech: ["Linux","Go","Netlink","QEMU"]
@@ -46,22 +46,13 @@ I wrote the HOP NOS userland in Go. The gateway manages network changes and chec
 
 Tab completes commands in the interactive console. A question mark lists continuations available at the current privilege level. An ambiguous abbreviation requires more input.
 
-I start an investigation with a few read-only commands.
-
-- `show boot` reports boot state.
-- `show services` reports service state.
-- `show diag` produces a diagnostic summary.
-- `show running-config` shows selected configuration fields in privileged mode.
-
-The last command presents an operator view. Recovery also depends on persisted state and records of unfinished work. To change a policy, the gateway checks rule ownership, computes the required routes and verifies the result against the kernel.
-
-In this session on the test appliance I checked the available commands and the boot state. Slot B was already confirmed. The next two excerpts come from earlier sessions.
+On the test appliance I start with `show diag`. It gives me the active slot, trial boot state and gateway readiness in a single response.
 
 {{< capture "hop-console" >}}
 
-{{< capture "hop-completion" >}}
+Slot B is already confirmed here. To check packet forwarding I send a separate request from a client. If connectivity fails, I use `show boot` to inspect boot state and `show services` to check individual services.
 
-{{< capture "hop-services" >}}
+In privileged mode, `show running-config` displays selected fields from the active configuration. Recovery also requires persisted state and records of unfinished changes.
 
 {{< capture-note >}}
 
@@ -107,17 +98,17 @@ I schedule a separate production window with console access and a tested return 
 
 ## Hardware validation {#validation}
 
-On 14 December 2026 I checked that the appliance could return to the previous kernel after an unconfirmed trial. I then booted the same candidate again and confirmed it. I compared running kernel versions, boot identifiers and image identities. The table covers that hardware run.
+On 14 December 2026 I booted the same candidate twice on physical hardware. I left the first trial unconfirmed and confirmed the second. After each boot I checked the running kernel version, boot ID and image identity.
 
-| Check | Expected and observed behavior | Result |
+| Check | Hardware observation | Result |
 | --- | --- | --- |
-| Trial | Boot B while retaining A as the confirmed slot. Linux 7.3.8 ran in B with A still confirmed. | PASS |
-| Fallback | Return to A after an unconfirmed trial. Linux 6.12.121 booted in A with no trial pending. | PASS |
-| Confirmation | Confirm B after booting it again. B was both active and confirmed with Linux 7.3.8 running. | PASS |
+| Trial boot | The appliance ran B and kept A as the fallback. | PASS |
+| Unconfirmed trial | The next boot returned to A. | PASS |
+| Second trial | Slot B was both active and confirmed. | PASS |
 
 ## Upgrade and recovery testing {#boot-tests}
 
-I kept the boot state, the data availability flag and the running kernel version in these three test report excerpts. The `slot` field identifies the running image. The `confirmed` field tells me which image the bootloader can return to.
+The kernel version tells me which image started. To understand what the appliance will boot next, I compare `slot` with `confirmed`. They differ during the first trial, which lets me run a new kernel while keeping a way back.
 
 {{< capture "hop-trial" >}}
 

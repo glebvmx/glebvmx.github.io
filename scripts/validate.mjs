@@ -8,6 +8,7 @@ import {moves} from './routes.mjs'
 
 const base='https://glebvmx.github.io'
 const captures=JSON.parse(fs.readFileSync('data/captures.json'))
+const referencedCaptures=new Set()
 const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('public/'+f).isFile())
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
@@ -105,26 +106,22 @@ for(const f of html){
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
     assert.equal($('.architecture svg[role="img"] title').length,2)
-    const anchors=hop?['architecture','kernel','userland','cli','failures','status','tradeoffs']:['architecture','failures','recovery','practice']
+    const anchors=hop?['architecture','kernel','userland','boot-tests','failures','status','tradeoffs']:['architecture','interrupted-start','failures','recovery','practice']
     if(hop)assert.equal($('.prose h3').length,8)
-    assert.equal($('#cli,#validation').length,2)
     const shots=$('figure.capture')
-    assert.equal(shots.length,hop?6:4)
+    const expected=hop?['hop-console','hop-trial','hop-fallback','hop-confirmed']:['clavirt-reconcile','clavirt-repeat']
+    assert.deepEqual(shots.toArray().map(shot=>shot.attribs.id),expected)
+    assert.equal($('#cli').length,1)
+    assert.equal($('#validation').length,1)
     for(const shot of shots){
+      referencedCaptures.add(shot.attribs.id)
       const capture=captures[shot.attribs.id]
       const src=$(shot).find('a.capture-source').attr('href')
       assert.equal(src,'/evidence/'+shot.attribs.id+'.png')
       assert.equal($(shot).find('figcaption time').attr('datetime'),capture.date)
       assert($(shot).find('figcaption').text().includes(capture[lang]))
       assert($(shot).find('a.capture-source').text().trim())
-      if(shot.attribs.id==='clavirt-inventory'){
-        const rows=$(shot).find('tr').toArray().map(row=>$(row).children().toArray().map(cell=>$(cell).text()))
-        const expected=capture.text.split('\n').filter((_,i)=>i!==1).map(line=>line.trim().split(/ {2,}/))
-        assert.equal($(shot).find('th[scope="col"]').length,3)
-        assert.deepEqual(rows,expected)
-      }else{
-        assert.equal($(shot).find('pre > code').text(),capture.text)
-      }
+      assert.equal($(shot).find('pre > code').text(),capture.text)
       assert.equal($(shot).find('img, details').length,0)
       const bytes=fs.readFileSync('public'+src)
       const meta=await sharp(bytes).metadata()
@@ -149,6 +146,7 @@ for(const f of html){
     assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
   }
 }
+assert.deepEqual(referencedCaptures,new Set(Object.keys(captures)))
 assert.deepEqual(new Set(files.filter(f=>f.startsWith('evidence/'))),
   new Set(Object.keys(captures).map(k=>'evidence/'+k+'.png')))
 assert.equal(previews.size,urls.size)
