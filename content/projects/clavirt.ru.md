@@ -6,8 +6,8 @@ description: "Я разработал CLAVIRT для управления вир
 slugid: "clavirt"
 date: "2026-12-16"
 lastmod: "2026-12-16T16:15:10Z"
-short: "Мой сервис на Go управляет ВМ на KVM. Журнал SQLite помогает восстановить ход операций. В одной проверке при перезапуске API сохранились процессы всех 14 ВМ."
-weight: 2
+short: "Моя платформа управления виртуальной инфраструктурой на KVM. Сервис на Go ведёт журнал операций в SQLite, чтобы после сбоя можно было восстановить ход миграции."
+weight: 1
 tech: ["Go","KVM","libvirt","SQLite"]
 related: ["/articles/virtual-infrastructure-control-plane","/articles/recoverable-vm-operations"]
 ---

@@ -5,7 +5,7 @@
     "theme": "Switch theme",
     "nav": "Main",
     "crumb": "Breadcrumbs",
-    "role": "Reliability & Platform Engineering",
+    "role": "Senior SRE & Platform Engineer",
     "explore": "Explore projects",
     "notes": "Engineering notes",
     "featured": "Featured projects",
@@ -26,10 +26,10 @@
     "lost": "This address does not point to a page. Browse the projects or return home.",
     "oss": "I publish code, release checks and worked examples on GitHub. For backup and recovery, see my work on",
     "focus": [
-      "Linux, Kubernetes and distributed systems",
-      "Networking, virtualization and infrastructure security",
-      "SRE, observability and platform engineering",
-      "Go, Python, automation and AI agents"
+      "Site reliability and platform engineering",
+      "Linux systems, virtualization and network operating systems",
+      "Go systems programming and infrastructure automation",
+      "Kubernetes and AI infrastructure"
     ],
     "rules": [
       [
@@ -45,7 +45,7 @@
         "Rehearse the restore and decide what evidence will justify reopening traffic."
       ]
     ],
-    "intro": "20+ years building, operating and automating infrastructure.",
+    "intro": "I’ve worked in infrastructure for over 20 years. I build CLAVIRT for virtualization and HOP NOS for network appliances.",
     "toc": "On this page",
     "menu": "Menu",
     "closed": "Closed source",
@@ -55,10 +55,12 @@
     "platform": "Control plane",
     "recovery": "VM recovery",
     "overview": "Overview",
-    "stack": "Linux · Kubernetes · Networking · Virtualization · Go",
+    "stack": "Linux · KVM · Networking · Go · Kubernetes",
     "sections": "Projects and articles",
     "contents": "Contents",
-    "sectionNav": "Section navigation"
+    "sectionNav": "Section navigation",
+    "userland": "Go and Buildroot",
+    "kernel": "Kernel upgrades"
   },
   "ru": {
     "home": "Главная",
@@ -66,7 +68,7 @@
     "theme": "Сменить тему",
     "nav": "Основная",
     "crumb": "Навигационная цепочка",
-    "role": "Надёжность и платформенная инженерия",
+    "role": "Старший инженер по надёжности и платформам",
     "explore": "К проектам",
     "notes": "Заметки инженера",
     "featured": "Избранные проекты",
@@ -87,10 +89,10 @@
     "lost": "По этому адресу страницы нет. Можно посмотреть проекты или вернуться на главную.",
     "oss": "На GitHub я публикую код, результаты проверок релизов и примеры. Резервному копированию и восстановлению посвящён проект",
     "focus": [
-      "Linux, Kubernetes и распределённые системы",
-      "Сети, виртуализация и безопасность инфраструктуры",
-      "SRE, наблюдаемость и платформенная инженерия",
-      "Go, Python, автоматизация и ИИ-агенты"
+      "Надёжность инфраструктуры и разработка платформ",
+      "Linux, виртуализация и сетевые ОС",
+      "Системное программирование на Go и автоматизация",
+      "Kubernetes и инфраструктура для ИИ"
     ],
     "rules": [
       [
@@ -106,7 +108,7 @@
         "Репетирую восстановление и заранее определяю условия возврата трафика."
       ]
     ],
-    "intro": "Более 20 лет проектирую, эксплуатирую и автоматизирую инфраструктуру.",
+    "intro": "Более 20 лет работаю с инфраструктурой. Разрабатываю CLAVIRT для виртуализации и HOP NOS для сетевых устройств.",
     "toc": "На этой странице",
     "menu": "Меню",
     "closed": "Закрытый код",
@@ -116,9 +118,11 @@
     "platform": "Управление ВМ",
     "recovery": "Восстановление ВМ",
     "overview": "Обзор",
-    "stack": "Linux · Kubernetes · Сети · Виртуализация · Go",
+    "stack": "Linux · KVM · Сети · Go · Kubernetes",
     "sections": "Проекты и статьи",
     "contents": "Оглавление",
-    "sectionNav": "Навигация по разделам"
+    "sectionNav": "Навигация по разделам",
+    "userland": "Go и Buildroot",
+    "kernel": "Обновление ядра"
   }
 }
