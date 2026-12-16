@@ -5,7 +5,7 @@ seotitle: "CLAVIRT — Virtual Infrastructure Platform"
 description: "I built CLAVIRT to manage KVM virtual machines on Linux. Its Go control plane tracks ownership, checks storage and records what to recover after a failure."
 slugid: "clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-16T17:28:43Z"
+lastmod: "2026-12-16T19:08:25Z"
 short: "I built a virtual infrastructure platform for KVM. Its Go control plane records operations in SQLite so I can recover interrupted VM migrations."
 weight: 1
 tech: ["Go","KVM","libvirt","SQLite"]
@@ -28,42 +28,33 @@ I use Ansible to bootstrap Linux hosts and roll out components. The CLI, web int
 
 The Go daemon records an operation before the executor changes the host. SQLite stores VM versions, ownership, operation history and audit records. The executor calls libvirt directly. QEMU runs the guest using KVM. Disk contents live in storage, outside the journal. On ZFS-backed paths I verify the identity of the backing dataset before using a volume.
 
-## CLI in action {#cli}
-
-My Go client for the management API is `clavirtctl`. When a request is interrupted, I need two independent observations. I check what the controller decided through its API and what is running on the hypervisor through libvirt.
-
-This hypervisor inventory comes from my test environment on 4 November 2026. Six guests were running and three were shut off. The counts apply only to this snapshot of the test environment.
-
-{{< capture "clavirt-inventory" >}}
-
-{{< capture-note >}}
-
 ## An interrupted VM start {#interrupted-start}
 
-I interrupted a start operation in the lab. The VM was off before the request. By the time I inspected the domain after the interruption, the hypervisor was already running it. The unfinished request alone could not tell me what had happened.
+What should the controller do if a start request is interrupted but the VM is already running? Retrying risks a second execution. Seeing a running guest alone gives me too little evidence to close the original journal entry.
 
-{{< capture "clavirt-domain" >}}
+On 4 November 2026 I reproduced that failure in the lab. The VM was off before the request. I interrupted the start operation and checked the domain through libvirt. By then the hypervisor had already started the guest.
 
-After restart, the controller could not establish the outcome and blocked the operation. The hypervisor knew that the guest process was running. The controller still needed to determine whether it could close the journal entry.
+### What the management API reported {#cli}
+
+I wrote `clavirtctl` in Go to work with the management API. I use it to check what the controller has decided. After restart, the controller could not establish the outcome from the journal and blocked the operation.
 
 {{< capture "clavirt-reconcile" >}}
 
-The reconciliation request returned HTTP 200. The duplicate start returned HTTP 409. I checked that the disk file retained its inode. Verifying the contents of that file would require a separate data integrity check.
+The reconciliation request returned HTTP 200. The controller had processed my request, yet the original start operation remained blocked. To test the guard against duplicate execution, I requested another start in the lab. The API rejected it with HTTP 409.
 
 {{< capture "clavirt-repeat" >}}
 
+{{< capture-note >}}
+
 ## Recovery and failure testing {#validation}
 
-This lab run on 4 November 2026 covered interruption of a VM start and protection against duplicate execution.
-
-| Check | Expected and observed behavior | Result |
+| Check | What I verified | Result |
 | --- | --- | --- |
-| Guest state | Establish the runtime state after interruption. The hypervisor reported a running guest. | PASS |
-| Reconciliation | Stop execution on an uncertain outcome. The controller blocked the operation for review. | PASS |
-| Duplicate start | Refuse a second start. The request returned HTTP 409. | PASS |
-| Recovery completion | Closing the operation requires a verified outcome. The record ends at the blocked state. | PARTIAL |
+| Duplicate protection | The controller refused a second start while the first outcome was unknown. | PASS |
+| Disk file identity | The inode stayed the same. Checking file contents would require a separate integrity test. | PASS |
+| Recovery completion | The journal still showed a blocked operation. I did not verify final closure in this run. | PARTIAL |
 
-Before allowing another change I check ownership, domain state and disks. [An interrupted migration](#failures) is a separate failure scenario.
+Before allowing another change I check ownership, domain state and disks. An [interrupted migration](#failures) adds another question. Which of the two hosts has the right to start the guest?
 
 ## Five decisions that shape operations
 
@@ -122,9 +113,18 @@ A database backup tells me which disks the controller expects. A VM backup suppl
 3. Verify the VM definition and disk identities with the guest off. Exclude the former owner before granting write access.
 4. Boot the isolated guest and check application data. Keep the previous recovery point until the result is understood.
 
-**Design targets.** I use an RPO of up to 24 hours and an RTO of up to four hours as planning targets. Keeping three backup generations is a proposed retention policy. I have tested scheduled capture in a bounded environment. I still need to verify continuous coverage and three-copy rotation across the fleet.
+### Restoring a VM and its application in the lab
 
-**One measured exercise.** I restored a test VM and its application from a separate source into an isolated environment. I verified the data hash and retained volume, with the original writer excluded. The recovery point was 6 minutes 48 seconds old and the recorded recovery time was 49 seconds. Those numbers describe this exercise only. They do not establish a service guarantee or application-level data loss for other workloads.
+In a separate exercise I isolated the previous writer and restored a test VM from a backup on another host. In the isolated environment I checked that the volume was intact and verified the application data hash.
+
+| Measurement | Single restore exercise |
+| --- | --- |
+| Age of the recovery point | 6 minutes 48 seconds |
+| Recorded recovery time | 49 seconds |
+
+This single run cannot predict data loss or downtime for other applications.
+
+**Design targets.** I plan for an RPO of up to 24 hours and an RTO of up to four hours. I tested scheduled backups in the lab. Keeping three generations is a proposed retention policy. I still need to verify coverage across the fleet and automatic rotation.
 
 ## Where I use it {#practice}
 

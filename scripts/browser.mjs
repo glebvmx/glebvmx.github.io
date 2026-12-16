@@ -27,28 +27,22 @@ await serve(async()=>{
         }
         if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
           const blocks=page.locator('figure.capture .transcript')
-          assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?6:4)
+          assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?4:2)
           for(const block of await blocks.all()){
             assert(await block.isVisible())
             const layout=await block.evaluate(el=>{
               const box=el.getBoundingClientRect()
-              const content=el.querySelector('code,td')
-              const cells=[...el.querySelectorAll('th,td')]
+              const content=el.querySelector('code')
               const text=getComputedStyle(el.closest('.prose').querySelector('p'))
               const output=getComputedStyle(content)
               return {
                 size:output.fontSize,
                 compact:parseFloat(output.fontSize)<parseFloat(text.fontSize) &&
                   parseFloat(output.lineHeight)<=parseFloat(text.lineHeight),
-                fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1,
-                columns:cells.every(cell=>{
-                  const rect=cell.getBoundingClientRect()
-                  return rect.left>=box.left && rect.right<=box.right && cell.scrollWidth<=cell.clientWidth+1
-                    && getComputedStyle(cell).whiteSpace==='nowrap'
-                })
+                fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1
               }
             })
-            assert.deepEqual(layout,{size:width<=620?'13px':'14px',compact:true,fits:true,columns:true},name+' '+route)
+            assert.deepEqual(layout,{size:width<=620?'13px':'14px',compact:true,fits:true},name+' '+route)
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
@@ -92,6 +86,9 @@ await serve(async()=>{
         assert.equal(await projects.count(),4)
         const links=projects.nth(0).locator('.links a').or(projects.nth(1).locator('.links a'))
         assert.equal(await links.count(),10)
+        for(const [index,anchor] of [[0,'clavirt/#interrupted-start'],[1,'hop-nos/#cli']]){
+          assert.equal(await projects.nth(index).locator('.links a').nth(1).getAttribute('href'),prefix+'projects/'+anchor)
+        }
         for(let i=0;i<10;i++){
           const expected=await links.nth(i).getAttribute('href')
           assert(expected.startsWith(prefix))

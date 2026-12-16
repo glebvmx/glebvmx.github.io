@@ -12,7 +12,11 @@
     <div class="links">
       {{ if in (slice "clavirt" "hop-nos") $id }}
         <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
-        <a href="{{ .RelPermalink }}#cli">{{ $u.cli }}</a>
+        {{ if eq $id "clavirt" }}
+          <a href="{{ .RelPermalink }}#interrupted-start">{{ $u.failureCase }}</a>
+        {{ else }}
+          <a href="{{ .RelPermalink }}#cli">{{ $u.cli }}</a>
+        {{ end }}
         <a href="{{ .RelPermalink }}#validation">{{ $u.validation }}</a>
       {{ end }}
       {{ if eq $id "clavirt" }}

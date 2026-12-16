@@ -6,27 +6,6 @@
 {{- $src := printf "/evidence/%s.png" $id -}}
 <figure class="capture" id="{{ $id }}">
   <figcaption><time datetime="{{ $item.date }}">{{ $item.date | time.Format ":date_medium" }}</time> · {{ $caption }}</figcaption>
-  {{ if eq $id "clavirt-inventory" }}
-    {{ $lines := split $item.text "\n" }}
-    {{/* Columns use at least two spaces. Preserve multi-word states such as "shut off". */}}
-    <div class="transcript">
-      <table aria-label="{{ $caption }}">
-        <thead>
-          <tr>
-            {{ range split (replaceRE " {2,}" "|" (trim (index $lines 0) " ")) "|" }}<th scope="col">{{ . }}</th>{{ end }}
-          </tr>
-        </thead>
-        <tbody>
-          {{ range after 2 $lines }}
-            <tr>
-              {{ range split (replaceRE " {2,}" "|" (trim . " ")) "|" }}<td>{{ . }}</td>{{ end }}
-            </tr>
-          {{ end }}
-        </tbody>
-      </table>
-    </div>
-  {{ else }}
-    <pre class="transcript"><code>{{ $item.text }}</code></pre>
-  {{ end }}
+  <pre class="transcript"><code>{{ $item.text }}</code></pre>
   <a class="capture-source" href="{{ $src }}" aria-label="{{ $u.captureSource }} · {{ $caption }}">{{ $u.captureSource }}</a>
 </figure>
