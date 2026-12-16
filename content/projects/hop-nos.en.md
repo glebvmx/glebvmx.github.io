@@ -2,14 +2,14 @@
 title: "HOP NOS"
 heading: "HOP NOS — Network Operating System"
 seotitle: "HOP NOS — Linux Network Operating System in Go"
-description: "I built HOP NOS for my own network appliances. I maintain the Linux kernel build, write system services in Go and test recovery from interrupted updates."
+description: "I built HOP NOS, a Linux network operating system with my own Go userland. See the operator CLI and the hardware fallback test from Linux 7.3.8 to 6.12.121."
 slugid: "hop-nos"
 date: "2026-12-16"
-lastmod: "2026-12-16"
+lastmod: "2026-12-16T17:27:40Z"
 short: "I built a Linux network operating system with a Go userland. I manage routing policy, build the kernel and test image recovery on physical hardware."
 weight: 2
-tech: ["Linux","Go","Buildroot","QEMU"]
-related: ["/articles/linux-network-os-go-buildroot","/articles/network-appliance-kernel-upgrades","/projects/clavirt"]
+tech: ["Linux","Go","Netlink","QEMU"]
+related: ["/articles/linux-network-os-go-userland","/articles/network-appliance-kernel-upgrades","/projects/clavirt"]
 ---
 
 ## Why I built HOP NOS {#design-goals}
@@ -40,7 +40,7 @@ I chose Go for the code that has to run as soon as the device boots. I can build
 
 Init starts the gateway and distinguishes a process launch, a readiness signal and an exit with an error. I correlate service state, event history and metrics when investigating a problem. A running process tells me little about whether a client can still send packets.
 
-I use Buildroot to assemble Bash, musl and diagnostic utilities for the operator image. I am moving individual network operations into Go. Third-party components remain part of the image and its maintenance cycle. [How I divide responsibility between Go and Buildroot](/articles/linux-network-os-go-buildroot/).
+I wrote the HOP NOS userland in Go. The gateway manages network changes and checks their effects. I use the console to inspect the state of the appliance. In [Building the HOP NOS Userland in Go](/articles/linux-network-os-go-userland/) I explain why the gateway must distinguish a failed Netlink read from an empty routing table.
 
 ## Network management and CLI {#cli}
 
@@ -54,6 +54,16 @@ I start an investigation with a few read-only commands.
 - `show running-config` shows selected configuration fields in privileged mode.
 
 The last command presents an operator view. Recovery also depends on persisted state and records of unfinished work. To change a policy, the gateway checks rule ownership, computes the required routes and verifies the result against the kernel.
+
+In this session on the test appliance I checked the available commands and the boot state. Slot B was already confirmed. The next two excerpts come from earlier sessions.
+
+{{< capture "hop-console" >}}
+
+{{< capture "hop-completion" >}}
+
+{{< capture "hop-services" >}}
+
+{{< capture-note >}}
 
 ## Reliability and failure modes {#failures}
 
@@ -95,18 +105,38 @@ I version the kernel, userland, gateway and boot images independently. CI ties t
 
 I schedule a separate production window with console access and a tested return path. My acceptance criteria for the new kernel branch include a full day of observation with a scheduled routing data refresh. I keep an interrupted observation period separate from its replacement.
 
-## Operational evidence and status {#status}
+## Hardware validation {#validation}
 
-This summary records checks available on 16 December 2026. The website does not poll running appliances.
+On 14 December 2026 I checked that the appliance could return to the previous kernel after an unconfirmed trial. I then booted the same candidate again and confirmed it. I compared running kernel versions, boot identifiers and image identities. The table covers that hardware run.
 
-| Scope | Confirmed result |
+| Check | Expected and observed behavior | Result |
+| --- | --- | --- |
+| Trial | Boot B while retaining A as the confirmed slot. Linux 7.3.8 ran in B with A still confirmed. | PASS |
+| Fallback | Return to A after an unconfirmed trial. Linux 6.12.121 booted in A with no trial pending. | PASS |
+| Confirmation | Confirm B after booting it again. B was both active and confirmed with Linux 7.3.8 running. | PASS |
+
+## Upgrade and recovery testing {#boot-tests}
+
+I kept the boot state, the data availability flag and the running kernel version in these three test report excerpts. The `slot` field identifies the running image. The `confirmed` field tells me which image the bootloader can return to.
+
+{{< capture "hop-trial" >}}
+
+{{< capture "hop-fallback" >}}
+
+{{< capture "hop-confirmed" >}}
+
+## Kernel qualification and project status {#status}
+
+I qualify a kernel separately from confirming its boot slot. During [a longer observation run](/articles/network-appliance-kernel-upgrades/) the readiness metric was still available while some management requests went unanswered. I stopped the run. That observation alone could not identify the cause.
+
+| Scope | Evidence as of 16 December 2026 |
 | --- | --- |
-| Production appliance | HOP NOS v0.1.6 deployed with Linux 6.12.118-hardened |
-| Hardware stage | Linux 6.12.121-hardened, trial boot, fallback to the earlier image and a second trial followed by confirmation |
-| New kernel branch | Linux 7.3.8-hardened booted on hardware stage. Full acceptance remains open |
-| Build inputs | Buildroot 2025.02.20 for the operator environment. Go 1.26.12 verified in a build of init and the gateway |
+| Production appliance | I deployed HOP NOS v0.1.6 with Linux 6.12.118-hardened. This records the version at rollout. |
+| Hardware stage | I tested a trial boot of Linux 6.12.121-hardened, fallback to the previous image and a second trial with confirmation. |
+| New kernel branch | Linux 7.3.8-hardened booted and was confirmed on stage. Stability validation is partial. Production qualification and deployment remain unverified. |
+| Go userland | I verified Go 1.26.12 in a build of init and the gateway. |
 
-I run HOP NOS on my own hardware. The source is private. I am continuing to qualify the newer kernel branch on stage. Planned work includes trial changes with confirmation for the full configuration and a smaller system image.
+I operate HOP NOS on my own hardware and keep its source private. I plan to support trial changes with confirmation for the full configuration.
 
 ## Engineering trade-offs {#tradeoffs}
 

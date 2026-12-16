@@ -210,3 +210,15 @@ aside a{display:block;padding-block:6px}
   .row a svg{display:none}
   .row h2{font-size:20px}
 }
+
+.capture{margin:26px 0;max-width:660px}
+.capture a{display:block;cursor:zoom-in}
+.capture img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:5px}
+.capture figcaption,.capture-note{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--muted)}
+.capture summary{padding:6px 0;color:var(--blue);font-size:15px;cursor:pointer}
+.capture pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:16px;background:var(--plate);font:15px/1.55 var(--mono)}
+.prose td,.prose th{overflow-wrap:anywhere;vertical-align:top}
+@media(max-width:520px){
+  .prose table{font-size:14px}
+  .prose td,.prose th{padding:7px 5px}
+}

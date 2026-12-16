@@ -4,8 +4,10 @@ import {load} from 'cheerio'
 import {XMLValidator,XMLParser} from 'fast-xml-parser'
 import sharp from 'sharp'
 import jsonld from 'jsonld'
+import {moves} from './routes.mjs'
 
 const base='https://glebvmx.github.io'
+const captures=JSON.parse(fs.readFileSync('data/captures.json'))
 const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('public/'+f).isFile())
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
@@ -35,6 +37,7 @@ const documentLoader=async url=>{
 for(const f of files){
   assert(!/(^|\/)\.|\.rtf$|\.pem$|\.log$|\.map$/i.test(f))
   if(!/\.(html|xml|css|svg|txt|js)$/.test(f)||f.startsWith('fonts/'))continue
+  assert(!/buildroot|kvmctl/i.test(text(f)),f)
   const body=text(f).replace(/ d="[^"]*"/g,"")
   assert(!/(?:BEGIN [A-Z ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|glpat-|hvs\.)[\w-]{15,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:[\w-]+\.)+(?:internal|local|lan|corp)\b|\/data\/codex|\.codex-attachments|tel:|mailto:|\+\d[\s()\d-]{9,})/i.test(body),'Privacy check '+f)
 }
@@ -47,6 +50,14 @@ for(const f of html){
   assert.equal($('h1').length,1)
   if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
+  if(moves.has(f)){
+    const path=moves.get(f)
+    assert.equal($('link[rel=canonical]').attr('href'),base+path)
+    assert.equal($('meta[http-equiv=refresh]').attr('content'),'0;url='+path)
+    assert.equal($('main a').attr('href'),path)
+    check(path,url)
+    continue
+  }
   assert.equal($('link[rel=canonical]').attr('href'),url)
   assert.equal($('img:not([alt])').length,0)
   for(const [l,h] of Object.entries({en,ru:en.replace(base,base+'/ru'),'x-default':en})){
@@ -96,9 +107,28 @@ for(const f of html){
     assert.equal($('.architecture svg[role="img"] title').length,2)
     const anchors=hop?['architecture','kernel','userland','cli','failures','status','tradeoffs']:['architecture','failures','recovery','practice']
     if(hop)assert.equal($('.prose h3').length,8)
+    assert.equal($('#cli,#validation').length,2)
+    const shots=$('figure.capture')
+    assert.equal(shots.length,hop?6:4)
+    for(const shot of shots){
+      const img=$(shot).find('img')
+      const src=img.attr('src')
+      assert.equal(src,'/evidence/'+shot.attribs.id+'.png')
+      assert.equal($(shot).find('a').attr('href'),src)
+      assert(img.attr('alt') && $(shot).find('time').attr('datetime'))
+      assert.equal($(shot).find('pre').text(),captures[shot.attribs.id].text)
+      const bytes=fs.readFileSync('public'+src)
+      const meta=await sharp(bytes).metadata()
+      assert.equal(meta.format,'png')
+      assert.equal(meta.width,Number(img.attr('width')))
+      assert.equal(meta.height,Number(img.attr('height')))
+      for(let offset=8;offset<bytes.length;offset+=12+bytes.readUInt32BE(offset)){
+        assert(['IHDR','IDAT','IEND'].includes(bytes.toString('ascii',offset+4,offset+8)))
+      }
+    }
     for(const id of anchors)assert.equal($('#'+id).length,1)
   }
-  if(/\/articles\/(linux-network-os-go-buildroot|network-appliance-kernel-upgrades)\//.test(url)){
+  if(/\/articles\/(linux-network-os-go-userland|network-appliance-kernel-upgrades)\//.test(url)){
     assert.equal(page.mainEntity.about['@id'],base+'/projects/hop-nos/#software')
     assert.equal(page.mainEntity.about.url,base+(lang==='ru'?'/ru':'')+'/projects/hop-nos/')
     assert.equal($('article a[href^="http"]').length,0)
@@ -110,6 +140,8 @@ for(const f of html){
     assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
   }
 }
+assert.deepEqual(new Set(files.filter(f=>f.startsWith('evidence/'))),
+  new Set(Object.keys(captures).map(k=>'evidence/'+k+'.png')))
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 for(const [,raw] of text('llms.txt').matchAll(/\]\((https:[^)]+)\)/g))check(raw,base)
@@ -122,6 +154,7 @@ const map=new Set()
 for(const m of xml('sitemap.xml').sitemapindex.sitemap){
   check(m.loc,base)
   for(const item of xml(new URL(m.loc).pathname.slice(1)).urlset.url){
+    assert(item.loc.startsWith(new URL('.',m.loc).href),item.loc+' outside '+m.loc)
     assert(!map.has(item.loc))
     map.add(item.loc)
     assert(item.lastmod)
@@ -132,7 +165,7 @@ assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
 for(const f of ['index.xml','ru/index.xml']){
   const items=xml(f).rss.channel.item
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','linux-network-os-go-buildroot','network-appliance-kernel-upgrades']){
+  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','linux-network-os-go-userland','network-appliance-kernel-upgrades']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))

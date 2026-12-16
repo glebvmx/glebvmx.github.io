@@ -54,7 +54,8 @@ def check(obj, nodes):
                     check(value, nodes)
 
 
-pages = list(Path('public').rglob('index.html'))
+pages = [p for p in Path('public').rglob('index.html')
+         if '<meta http-equiv="refresh"' not in p.read_text()]
 for page in pages:
     doc = Graph()
     doc.feed(page.read_text())

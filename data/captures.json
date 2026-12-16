@@ -1,0 +1,82 @@
+{
+  "hop-console": {
+    "date": "2026-12-16",
+    "ru": "Справка и диагностика на стенде. Слот B подтверждён, сетевая служба готова.",
+    "en": "Console help and diagnostics on stage. Slot B is confirmed and the gateway reports ready.",
+    "width": 1410,
+    "height": 1524,
+    "text": "HOP NOS\nNetwork Operating System\nDATA  persistent\nHelp  ?\n\nhop> help\nenable  exit  help  show  terminal\nhop> show diag\nSLOT B\nHOP NOS\nNetwork Operating System\nOS [release]\nConfirmed B  |  Trial none\nBoot ID [boot]\nDATA persistent  |  Gateway ready"
+  },
+  "hop-completion": {
+    "date": "2026-12-14",
+    "ru": "Подсказка для show. Повтор слова show появился при перерисовке строки. В списке видна команда running-config.",
+    "en": "Completions for show include running-config. The second show comes from the console redrawing the line.",
+    "width": 1914,
+    "height": 432,
+    "text": "show ? show\ndata  diag  dns  gateway  logs  network\nrunning-config  services  state  update  version"
+  },
+  "hop-services": {
+    "date": "2026-12-13",
+    "ru": "Первая запись из show services. Служба сообщает о готовности. Идентификатор процесса заменён.",
+    "en": "First record from show services. The service reports ready. The process identifier is masked.",
+    "width": 1986,
+    "height": 339,
+    "text": "show services\n{\"pid\":\"[id]\",\"phase\":\"ready\",\"runtime\":\"builtin\"}"
+  },
+  "hop-trial": {
+    "date": "2026-12-14",
+    "ru": "Пробная загрузка Linux 7.3.8 в слоте B. Подтверждённым остаётся A.",
+    "en": "Trial boot of Linux 7.3.8 in B. Slot A remains confirmed.",
+    "width": 1386,
+    "height": 888,
+    "text": "{\n  \"slot\": \"B\",\n  \"confirmed\": \"A\",\n  \"trial\": \"running trial\",\n  \"data\": true\n}\n\nKERNEL 7.3.8-hardened"
+  },
+  "hop-fallback": {
+    "date": "2026-12-14",
+    "ru": "Возврат к Linux 6.12.121 в слоте A. Пробная загрузка снята.",
+    "en": "Fallback to Linux 6.12.121 in A. No trial is pending.",
+    "width": 1386,
+    "height": 978,
+    "text": "Confirmed fallback restored\n{\n  \"slot\": \"A\",\n  \"confirmed\": \"A\",\n  \"trial\": \"none\",\n  \"data\": true\n}\n\nKERNEL 6.12.121-hardened"
+  },
+  "hop-confirmed": {
+    "date": "2026-12-14",
+    "ru": "Повторная загрузка Linux 7.3.8. Слот B активен и подтверждён.",
+    "en": "Second boot of Linux 7.3.8. Slot B is active and confirmed.",
+    "width": 1386,
+    "height": 888,
+    "text": "{\n  \"confirmed\": \"B\",\n  \"data\": true,\n  \"slot\": \"B\",\n  \"trial\": \"none\"\n}\n\nKERNEL 7.3.8-hardened"
+  },
+  "clavirt-inventory": {
+    "date": "2026-11-04",
+    "ru": "Инвентарь libvirt на стенде. Шесть работающих ВМ и три выключенные.",
+    "en": "Test inventory from libvirt. Six guests are running and three are off.",
+    "width": 1878,
+    "height": 1161,
+    "text": " Id   Name                           State\n-----------------------------------------------\n 1    vm-01                          running\n 2    vm-02                          running\n 3    vm-03                          running\n 4    vm-04                          running\n 5    vm-05                          running\n 6    vm-06                          running\n -    vm-07                          shut off\n -    vm-08                          shut off\n -    vm-09                          shut off"
+  },
+  "clavirt-domain": {
+    "date": "2026-11-04",
+    "ru": "Выбранные поля libvirt для одной ВМ до запроса запуска и после прерывания операции.",
+    "en": "Selected libvirt fields for one guest before the start request and after the interruption.",
+    "width": 1386,
+    "height": 1524,
+    "text": "Name:           vm-lab\nOS Type:        hvm\nState:          shut off\nCPU(s):         1\nMax memory:     1048576 KiB\nUsed memory:    1048576 KiB\nPersistent:     yes\n\nName:           vm-lab\nOS Type:        hvm\nState:          running\nCPU(s):         1\nMax memory:     1048576 KiB\nUsed memory:    1048576 KiB\nPersistent:     yes"
+  },
+  "clavirt-reconcile": {
+    "date": "2026-11-04",
+    "ru": "Поля ответа API после сверки. Операция запуска заблокирована, результат неизвестен.",
+    "en": "API response fields after reconciliation. The start operation is blocked with an unknown outcome.",
+    "width": 1386,
+    "height": 705,
+    "text": "{\n  \"error_code\": \"unknown_state\",\n  \"op_type\": \"start\",\n  \"stage\": \"reconcile_unknown\",\n  \"status\": \"blocked\"\n}"
+  },
+  "clavirt-repeat": {
+    "date": "2026-11-04",
+    "ru": "Сводка лабораторного испытания. Запрос сверки выполнен, повторный запуск отклонён.",
+    "en": "Lab test summary. The reconciliation request succeeded and the duplicate start was refused.",
+    "width": 1386,
+    "height": 705,
+    "text": "RECONCILE_HTTP=200\nDISK_INO_SAME=1\nUNIT_RESTORED=1\nMARKER_OK=1\nDUP_START_HTTP=409\nDUP_FENCE_REFUSE=1"
+  }
+}
