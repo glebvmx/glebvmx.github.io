@@ -111,17 +111,19 @@ for(const f of html){
     const shots=$('figure.capture')
     assert.equal(shots.length,hop?6:4)
     for(const shot of shots){
-      const img=$(shot).find('img')
-      const src=img.attr('src')
+      const capture=captures[shot.attribs.id]
+      const src=$(shot).find('a.capture-source').attr('href')
       assert.equal(src,'/evidence/'+shot.attribs.id+'.png')
-      assert.equal($(shot).find('a').attr('href'),src)
-      assert(img.attr('alt') && $(shot).find('time').attr('datetime'))
-      assert.equal($(shot).find('pre').text(),captures[shot.attribs.id].text)
+      assert.equal($(shot).find('figcaption time').attr('datetime'),capture.date)
+      assert($(shot).find('figcaption').text().includes(capture[lang]))
+      assert($(shot).find('a.capture-source').text().trim())
+      assert.equal($(shot).find('pre[tabindex="0"] > code').text(),capture.text)
+      assert.equal($(shot).find('img, details').length,0)
       const bytes=fs.readFileSync('public'+src)
       const meta=await sharp(bytes).metadata()
       assert.equal(meta.format,'png')
-      assert.equal(meta.width,Number(img.attr('width')))
-      assert.equal(meta.height,Number(img.attr('height')))
+      assert.equal(meta.width,capture.width)
+      assert.equal(meta.height,capture.height)
       for(let offset=8;offset<bytes.length;offset+=12+bytes.readUInt32BE(offset)){
         assert(['IHDR','IDAT','IEND'].includes(bytes.toString('ascii',offset+4,offset+8)))
       }

@@ -26,10 +26,22 @@ await serve(async()=>{
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
-          for(const shot of await page.locator('figure.capture img').all()){
-            await shot.scrollIntoViewIfNeeded()
-            await shot.evaluate(el=>el.decode())
-            assert(await shot.evaluate(el=>el.naturalWidth>=1200 && el.getBoundingClientRect().right<=innerWidth))
+          const blocks=page.locator('figure.capture pre')
+          assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?6:4)
+          for(const block of await blocks.all()){
+            assert(await block.isVisible())
+            const layout=await block.evaluate(el=>{
+              const style=getComputedStyle(el.querySelector('code'))
+              return {
+                scroll:getComputedStyle(el).overflowX,
+                wrap:style.whiteSpace,
+                size:style.fontSize,
+                withinViewport:el.getBoundingClientRect().right<=innerWidth
+              }
+            })
+            assert.deepEqual(layout,{
+              scroll:'auto',wrap:'pre',size:width<=620?'14px':'15px',withinViewport:true
+            })
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
