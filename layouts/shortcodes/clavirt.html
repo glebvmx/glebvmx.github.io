@@ -1,0 +1,58 @@
+{{ $ru := eq site.Language.Lang "ru" }}
+{{ $labels := slice
+  (cond $ru "Оператор" "Operator")
+  "CLI"
+  (cond $ru "API управления" "Management API")
+  (cond $ru "Демон на Go" "Go daemon")
+  "SQLite"
+  (cond $ru "Восстановление" "Backup & restore")
+  "libvirt"
+  "QEMU / KVM"
+  (cond $ru "Гостевые ВМ" "Virtual machines")
+  (cond $ru "Хранилище" "Storage") }}
+{{ $detail := slice
+  (cond $ru "план изменения" "change plan")
+  (cond $ru "версия ВМ" "VM version")
+  "HTTP / TLS"
+  (cond $ru "исполнитель" "executor")
+  (cond $ru "журнал и версии" "state & journal")
+  (cond $ru "резервные копии" "integrity checks")
+  (cond $ru "управление ВМ" "domain control")
+  (cond $ru "исполнение" "guest runtime")
+  (cond $ru "приложения" "applications")
+  (cond $ru "тома и диски" "volumes & disks") }}
+{{ $title := cond $ru "Архитектура CLAVIRT" "CLAVIRT architecture" }}
+{{ $desc := cond $ru "Оператор передаёт запрос из CLI в API. Демон на Go ведёт журнал SQLite и управляет ВМ через libvirt. QEMU и KVM исполняют гостевые системы. Для восстановления нужны управляющее состояние и содержимое дисков." "The operator uses the CLI to call the API. The Go daemon journals changes in SQLite and controls VMs through libvirt. QEMU and KVM run the guests. Recovery requires both the journal and disk contents." }}
+<figure class="architecture">
+{{ range $mode := slice "wide" "compact" }}
+{{ $small := eq $mode "compact" }}
+{{ $width := cond $small 344 720 }}
+{{ $height := cond $small 624 496 }}
+{{ $half := cond $small 73 94 }}
+{{ $positions := slice (slice 130 78) (slice 360 78) (slice 590 78) (slice 360 184) (slice 130 184) (slice 590 184) (slice 360 272) (slice 360 426) (slice 130 426) (slice 590 426) }}
+{{ $edges := slice "M224 78H262" "M454 78H492" "M590 108V131H360V150" "M266 184H228" "M454 184H492" "M360 214V238" "M360 302V392" "M266 426H228" "M454 426H492" }}
+{{ if $small }}
+  {{ $positions = slice (slice 88 72) (slice 256 72) (slice 256 158) (slice 256 244) (slice 88 244) (slice 88 330) (slice 256 330) (slice 256 478) (slice 256 564) (slice 88 478) }}
+  {{ $edges = slice "M161 72H179" "M256 102V124" "M256 188V210" "M183 244H165" "M88 274V296" "M256 274V296" "M256 360V444" "M256 508V530" "M183 478H165" }}
+{{ end }}
+<svg class="map-{{ $mode }}" viewBox="0 0 {{ $width }} {{ $height }}" role="img" aria-labelledby="title-{{ $mode }}" aria-describedby="desc-{{ $mode }}" xmlns="http://www.w3.org/2000/svg">
+<title id="title-{{ $mode }}">{{ $title }}</title><desc id="desc-{{ $mode }}">{{ $desc }}</desc>
+<defs><marker id="tip-{{ $mode }}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="var(--blue)"/></marker></defs>
+<rect width="{{ $width }}" height="{{ cond $small 382 328 }}" rx="14" fill="var(--tint)"/>
+<rect y="{{ cond $small 392 340 }}" width="{{ $width }}" height="{{ cond $small 232 156 }}" rx="14" fill="var(--plate)"/>
+<g class="plane"><text x="18" y="26">{{ if $ru }}УПРАВЛЕНИЕ{{ else }}CONTROL PLANE{{ end }}</text>
+<text x="18" y="{{ cond $small 420 368 }}">{{ if $ru }}ДАННЫЕ · LINUX{{ else }}DATA PLANE · LINUX{{ end }}</text></g>
+<g stroke="var(--blue)" stroke-width="1.7" fill="none" marker-end="url(#tip-{{ $mode }})">
+{{ range $edges }}<path d="{{ . }}"/>{{ end }}
+<path d="{{ if $small }}M88 360V444{{ else }}M590 214V392{{ end }}" stroke-dasharray="5 5"/>
+</g>
+{{ range $i,$pos := $positions }}
+<g transform="translate({{ index $pos 0 }} {{ index $pos 1 }})" text-anchor="middle" class="component{{ if eq $i 3 }} controller{{ end }}">
+<rect x="-{{ $half }}" y="-30" width="{{ mul 2 $half }}" height="60" rx="9"/>
+<text y="-3">{{ index $labels $i }}</text><text class="detail" y="17">{{ index $detail $i }}</text>
+</g>
+{{ end }}
+</svg>
+{{ end }}
+<figcaption>{{ if $ru }}Сплошные линии показывают управление и зависимости. Пунктир связывает резервную копию с данными дисков. Журнал и диски восстанавливаются раздельно.{{ else }}Solid lines show control and dependencies. The dashed line marks the disk data needed for recovery. The journal and disk contents are restored separately.{{ end }}</figcaption>
+</figure>

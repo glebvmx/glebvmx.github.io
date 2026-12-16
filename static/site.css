@@ -53,3 +53,35 @@ article{max-width:780px;margin:auto}.intro{font-size:20px;max-width:68ch;line-he
 .lead{text-wrap:balance}
 article h1,.post div{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:370px){article h1{font-size:30px}.tools{gap:10px}}
+
+/* The title covers the card. The reading links keep their own hit areas. */
+.card{position:relative}
+.project-link{color:inherit}
+.project-link::after{position:absolute;inset:0;content:"";border-radius:14px}
+.card-reading{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:15px;font-size:14px}
+.card-reading a{position:relative;padding-block:4px;text-decoration:underline;text-underline-offset:3px}
+.clavirt>small{display:block;margin-bottom:12px;font-size:16px}
+.clavirt h2{scroll-margin-top:20px}
+.clavirt h3{margin:32px 0 0;border-top:1px solid var(--line);padding-top:24px;line-height:1.28;letter-spacing:-.025em}
+.clavirt h3+p{margin-top:9px}
+.clavirt h3+p strong{color:var(--blue);font-weight:620}
+.architecture{margin:26px 0}
+.architecture svg{display:block;width:100%;height:auto}
+.architecture .map-compact{display:none}
+.architecture .plane{font:14px var(--mono);letter-spacing:1px;fill:var(--blue)}
+.component rect{stroke:var(--body);stroke-opacity:.5;fill:var(--card)}
+.component text{font-size:16px;font-weight:620;fill:var(--ink)}
+.component .detail{font-size:14px;font-weight:430;fill:var(--body)}
+.controller rect{fill:#214fd8;stroke:none}
+.controller text{fill:white}
+.architecture figcaption{font-size:15px;line-height:1.55;color:var(--body);margin-top:12px}
+@media(max-width:680px){
+  .architecture .map-compact{display:block;max-width:420px;margin:auto}
+  .architecture .map-wide{display:none}
+  .map-compact .component text{font-size:14px}
+  .map-compact .component .detail{font-size:13px}
+  .map-compact .plane{font-size:12px}
+  .clavirt .refs{flex-direction:row;gap:10px 18px}
+  .clavirt h3{font-size:21px}
+  .clavirt h1{font-size:clamp(25px,7.1vw,38px)}
+}

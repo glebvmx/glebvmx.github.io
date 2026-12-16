@@ -1,10 +1,20 @@
 {{ define "main" }}
 {{ $u := index site.Data.ui site.Language.Lang }}
-<article>
-<h1>{{ .Title }}</h1>
+{{ $cv := eq .Params.slugid "clavirt" }}
+{{ $ru := eq site.Language.Lang "ru" }}
+<article{{ if $cv }} class="clavirt"{{ end }}>
+{{ if $cv }}<small lang="en">Resilient by Design</small>{{ end }}
+<h1>{{ .Params.heading | default .Title }}</h1>
 <p class="intro">{{ .Description }}</p>
 {{ if eq .Section "articles" }}<div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>{{ if ne .Lastmod .Date }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>{{ end }}
-{{ if eq .Section "projects" }}{{ with index site.Data.releases .Params.slugid }}
+{{ if $cv }}
+<nav class="refs" aria-label="{{ if $ru }}Разделы CLAVIRT{{ else }}CLAVIRT sections{{ end }}">
+<a href="#architecture">{{ if $ru }}Архитектура{{ else }}Architecture{{ end }}</a>
+<a href="#failures">{{ if $ru }}Отказы{{ else }}Failure modes{{ end }}</a>
+<a href="#recovery">{{ if $ru }}Восстановление{{ else }}Recovery{{ end }}</a>
+<a href="#practice">{{ if $ru }}Эксплуатация{{ else }}In practice{{ end }}</a>
+</nav>
+{{ else if eq .Section "projects" }}{{ with index site.Data.releases .Params.slugid }}
 <div class="refs"><a href="{{ .repo }}">{{ partial "icon.html" "github" }} {{ $u.source }}</a><a href="{{ .docs }}">{{ $u.docs }}</a><a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a></div>
 {{ else }}<small>{{ $u.dev }}</small>{{ end }}{{ end }}
 <div class="prose">{{ .Content }}</div>

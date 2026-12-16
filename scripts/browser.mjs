@@ -24,12 +24,34 @@ await serve(async()=>{
         if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
+        if(route.endsWith('/projects/clavirt/')){
+          const diagram=page.locator('figure.architecture svg:visible')
+          assert.equal(await diagram.count(),1)
+          assert.equal(await diagram.locator('.component').count(),10)
+          const overflow=await diagram.locator('.component text').evaluateAll(labels =>
+            labels.filter(label => label.getBBox().width > label.parentNode.querySelector('rect').getBBox().width - 6)
+              .map(label => label.textContent))
+          assert.deepEqual(overflow,[])
+          await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
+        }
         if(js){
           const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
           for(const v of audit.violations){
             console.error(route,v.id,v.nodes.slice(0,2).map(n=>n.target))
             errors++
           }
+        }
+      }
+      for(const prefix of ['/','/ru/']){
+        await page.goto(origin+prefix)
+        const links=page.locator('.card-reading a')
+        assert.equal(await links.count(),3)
+        for(let i=0;i<3;i++){
+          const expected=await links.nth(i).getAttribute('href')
+          assert(expected.startsWith(prefix))
+          await links.nth(i).click()
+          assert.equal(page.url(),origin+expected)
+          await page.goto(origin+prefix)
         }
       }
       if(js){

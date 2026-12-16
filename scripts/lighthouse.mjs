@@ -9,7 +9,7 @@ const results=[]
 await serve(async()=>{
  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
  try{
-  for(const route of ['/','/ru/','/projects/ctx/','/articles/evaluating-llms/']){
+  for(const route of ['/','/ru/','/projects/ctx/','/articles/evaluating-llms/','/projects/clavirt/','/ru/projects/clavirt/','/articles/virtual-infrastructure-control-plane/','/ru/articles/recoverable-vm-operations/']){
    for(const mode of ['mobile','desktop']){
     const {lhr}=await lighthouse(origin+route,{port:chrome.port,logLevel:'error',onlyCategories:['performance','accessibility','best-practices','seo']},mode==='desktop'?desktop:undefined)
     const scores=Object.fromEntries(Object.entries(lhr.categories).map(([key,value])=>[key,Math.round(value.score*100)]))
