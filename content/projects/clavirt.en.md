@@ -2,45 +2,43 @@
 title: "CLAVIRT"
 heading: "CLAVIRT — Virtual Infrastructure Platform"
 seotitle: "CLAVIRT — Virtual Infrastructure Platform"
-description: "I built CLAVIRT to manage KVM virtual machines on Linux. Its Go control plane tracks ownership, checks storage and records what to recover after a failure."
+description: "CLAVIRT manages KVM virtual machines on Linux. Its Go control plane journals operations in SQLite and prevents conflicting changes while an outcome is unknown."
 slugid: "clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:08:25Z"
-short: "I built a virtual infrastructure platform for KVM. Its Go control plane records operations in SQLite so I can recover interrupted VM migrations."
+lastmod: "2026-12-16T19:45:42Z"
+short: "A KVM management platform. A Go controller tracks VM ownership across hosts and records each step of a migration in SQLite."
 weight: 1
 tech: ["Go","KVM","libvirt","SQLite"]
 related: ["/articles/virtual-infrastructure-control-plane","/articles/recoverable-vm-operations"]
 ---
 
-## Why I built a control plane
+## Ownership during a cold migration {#why-i-built-a-control-plane}
 
-Existing virtualization platforms handle everyday work well, from provisioning a VM to moving it between hosts. For my own infrastructure, I wanted to decide exactly when automation could resume after a failure and when it had to stop and wait for me.
+A client can lose its connection just as the last disk finishes copying. Both hosts now have the files they need to start the guest. Neither copy establishes which host owns the VM.
 
-Suppose the disks finish copying just as the migration client loses its connection. Both hosts now have enough data to start the guest. Which one has the right to do so? Repeating the command could make recovery harder.
+CLAVIRT separates disk transfer, ownership handover and startup. The destination stays off until the operation journal and the state of both hosts agree on ownership.
 
-That question shaped CLAVIRT. I separated copying the disks, handing over control and starting the guest. The journal records the original request and the steps I can verify. If ownership is still unclear, the destination stays off while I compare the journal with what actually happened on both hosts.
-
-## Architecture {#architecture}
+## Architecture
 
 {{< clavirt >}}
 
-I use Ansible to bootstrap Linux hosts and roll out components. The CLI, web interface and Terraform provider submit changes through the management API. The API checks the caller’s project, role and permission for the operation. An authenticated connection alone gives no authority to move a VM.
+Ansible prepares Linux hosts and installs components. The `clavirtctl` client, web interface and Terraform provider submit changes through a common HTTP API. The server checks the caller’s project, role and permission for each operation.
 
-The Go daemon records an operation before the executor changes the host. SQLite stores VM versions, ownership, operation history and audit records. The executor calls libvirt directly. QEMU runs the guest using KVM. Disk contents live in storage, outside the journal. On ZFS-backed paths I verify the identity of the backing dataset before using a volume.
+The Go daemon records an operation before the executor changes the host. SQLite holds VM versions, ownership, operation history and audit records. The executor calls libvirt directly. QEMU runs the guest with KVM acceleration.
+
+Storage holds the disk contents separately from the journal. For ZFS volumes, the identity of the backing dataset matters. After recovery, the same path may lead to a different volume.
 
 ## An interrupted VM start {#interrupted-start}
 
-What should the controller do if a start request is interrupted but the VM is already running? Retrying risks a second execution. Seeing a running guest alone gives me too little evidence to close the original journal entry.
+A lab test on 4 November 2026 interrupted a start operation. The guest was off before the request. By the time libvirt reported the domain state, the hypervisor had started the guest and the controller still had an open journal entry.
 
-On 4 November 2026 I reproduced that failure in the lab. The VM was off before the request. I interrupted the start operation and checked the domain through libvirt. By then the hypervisor had already started the guest.
+### The controller’s decision {#cli}
 
-### What the management API reported {#cli}
-
-I wrote `clavirtctl` in Go to work with the management API. I use it to check what the controller has decided. After restart, the controller could not establish the outcome from the journal and blocked the operation.
+After restart, the controller could not establish the outcome and blocked the operation. The API response identifies the stage at which reconciliation stopped.
 
 {{< capture "clavirt-reconcile" >}}
 
-The reconciliation request returned HTTP 200. The controller had processed my request, yet the original start operation remained blocked. To test the guard against duplicate execution, I requested another start in the lab. The API rejected it with HTTP 409.
+HTTP 200 applied to the reconciliation request. The original start operation remained `blocked`. A second start request returned HTTP 409.
 
 {{< capture "clavirt-repeat" >}}
 
@@ -48,94 +46,94 @@ The reconciliation request returned HTTP 200. The controller had processed my re
 
 ## Recovery and failure testing {#validation}
 
-| Check | What I verified | Result |
+| Check | Acceptance criterion | Result |
 | --- | --- | --- |
-| Duplicate protection | The controller refused a second start while the first outcome was unknown. | PASS |
-| Disk file identity | The inode stayed the same. Checking file contents would require a separate integrity test. | PASS |
-| Recovery completion | The journal still showed a blocked operation. I did not verify final closure in this run. | PARTIAL |
+| Duplicate protection | The controller rejects a second start while the first outcome is unknown. | PASS |
+| Disk file identity | The inode stays the same. File contents require a separate integrity check. | PASS |
+| Recovery completion | The journal records a verified outcome. This run ended with the operation still blocked. | PARTIAL |
 
-Before allowing another change I check ownership, domain state and disks. An [interrupted migration](#failures) adds another question. Which of the two hosts has the right to start the guest?
+Before releasing the block, the operator needs to establish ownership, domain state and disk identity. An [interrupted migration](/articles/recoverable-vm-operations/) requires that evidence from two hosts.
 
-## Five decisions that shape operations
+## Conditions for a safe change {#five-decisions-that-shape-operations}
 
-- **Safety by default.** I separate defining a VM from powering it on. A prepared destination stays off while ownership is unresolved.
-- **Predictable operations.** I require a matching version for a change. A stale request has to be reviewed against current state.
-- **Failure-aware design.** I keep a guard on the affected VM when the outcome is uncertain. A new request cannot simply take over.
-- **Recoverability.** I bind a consistent control-plane checkpoint to a selected VM backup and verify both before recovery.
-- **Infrastructure control.** I give lifecycle changes one route through the API. Host setup and guest ownership have separate responsibilities.
+- **Authority.** The API applies the same permission checks to every client.
+- **Plan validity.** Each change carries the VM version it was prepared against.
+- **Exclusion.** An unresolved operation guards the VM against conflicting changes.
+- **Startup.** Defining a domain at the destination leaves it off pending handover.
+- **Recovery.** A consistent control-plane checkpoint refers to a specific VM backup.
 
-## Failure-aware design {#failures}
+## Partial failures {#failures}
 
-A SQLite transaction cannot commit a change inside libvirt. I treat the gap between them as an ordinary operating condition. The cases below describe specific recovery paths. Some end with an operator decision.
+A SQLite transaction ends at the database boundary. A libvirt call can change a host just before the final journal write fails. Recovery depends on which steps still have verifiable results.
 
 ### The client loses the response
 
-**Preserve one operation.** After a timeout I look up the original request. On paths that support replay, I send the same parameters with the original idempotency key. A changed request needs a fresh review. If the journal cannot establish the outcome, I inspect the host before authorizing another effect.
+The client looks up the original request before retrying. Operations that support replay take the same idempotency key and parameters. An unknown outcome requires a host check before another change.
 
 ### A daemon restarts during a backup
 
-**Keep one writer.** A local process lock excludes another cooperating daemon using the same lock. Recovery checks whether the worker still owns the operation. It leaves a live owner alone and blocks an abandoned attempt for inspection. I check the output and the former writer before resuming. A local lock cannot isolate a different host.
+A local lock excludes another daemon using the same lock. Recovery leaves work with a live owner and blocks an abandoned attempt for inspection. The operator checks the output and the previous writer before resuming. A local lock cannot isolate another host.
 
 ### Two operators change the same VM
 
-**Reject stale work.** Both clients can read the same VM version. The store checks the version and any operation already holding the VM. A conflicting request fails admission. I reread the VM, compare the pending work with the intended change and decide whether the second action is still necessary.
+The store checks both the VM version and any operation holding the resource. A conflict forces the second client to reread the VM. Substituting the latest version without [reviewing the plan](/articles/virtual-infrastructure-control-plane/) would defeat the check.
 
 ### A cold migration stops after copying
 
-**Keep a single owner.** I check source power, destination identity and the copied bytes. An uncertain transfer keeps the operation blocked and the source protected. I can resume the original request once the evidence agrees. The destination is defined off. Ownership changes in the journal before I issue a separate start.
+The operator verifies source power, destination identity and the copied data. An uncertain transfer keeps the source protected. Once the evidence agrees, the original operation can resume. The journal records the new owner before a separate request starts the guest.
 
 ### The host changed but the journal did not
 
-**Preserve evidence of partial work.** A domain definition may exist even though the final write failed. On the retained-copy path I verify the definition, storage and stopped state. A matching definition can be accepted without redefining it. A different or running domain keeps the operation blocked. I preserve both copies until I can explain the mismatch.
+A domain definition may already exist after a failed journal write. When the source copy is retained, a matching definition, storage identity and stopped state allow recovery to accept the result without defining the domain again. A mismatch or a running guest keeps the operation blocked and both copies intact for inspection.
 
 ### Storage disappears or changes identity
 
-**Never attach the wrong data.** A familiar mount path can point to a different dataset after recovery. If the expected storage identity or files cannot be verified, I stop the start or attachment, restore access and compare identities again. Creating an empty replacement at the same path would hide the failure.
+Startup or attachment stops if the expected storage or files cannot be verified. Restoring access requires another identity check. Creating an empty replacement at the old path would hide the failure.
 
 ### A backup ends with incomplete output
 
-**Keep the last verified recovery point.** I check the manifest, content hashes and completion record. An incomplete transfer is ineligible for restore. I retain the previous verified copy and inspect the interrupted attempt before resuming or taking another backup. A checksum alone cannot show that the application will start.
+Restore requires a manifest, matching hashes and a completion record. The previous verified copy remains available while the interrupted transfer is investigated. A trial restore tests whether the application can actually start.
 
 ### An update fails halfway through
 
-**Keep the binary and state compatible.** I check the recorded upgrade phase, schema and active writer. Before a supported rollback boundary I can return to the pinned earlier package with the writer stopped. Once the journal has advanced beyond that boundary, I must use a compatible recovery path and verify the inventory before admitting writes.
+The upgrade phase and database schema determine whether rollback is safe. While the old package remains compatible, the operator can stop the writer and restore that package. Once the journal has crossed the compatibility boundary, recovery needs a compatible reader and an inventory check before writes resume.
 
 ### The control-plane database is lost
 
-**Re-establish who can write.** I isolate the previous writer, restore a consistent snapshot separately and verify the inventory against the selected VM recovery point. I start with read-only checks. If I cannot exclude the previous writer or account for changed disks, I keep the replacement inactive.
+The previous writer must be isolated first. A separate restore opens for inspection against the selected VM recovery point. A possible second owner or an unexplained disk change keeps the replacement controller from writing.
 
 ## Backup and disaster recovery {#recovery}
 
-A database backup tells me which disks the controller expects. A VM backup supplies their contents. I need both, and I need to know whether they describe a compatible moment.
+A SQLite checkpoint describes the expected disks. A VM archive supplies their contents. Recovery needs a pair that agrees on guest state and ownership version.
 
-1. Capture SQLite consistently and associate the checkpoint with the selected VM archive and owner version.
-2. Verify hashes, schema and inventory in isolation. Check the recovered API before allowing changes.
-3. Verify the VM definition and disk identities with the guest off. Exclude the former owner before granting write access.
-4. Boot the isolated guest and check application data. Keep the previous recovery point until the result is understood.
+1. Associate a consistent SQLite snapshot with the VM archive and owner version.
+2. Verify hashes, schema, inventory and the recovered API in isolation.
+3. With the guest off, match the domain definition to its disks and exclude the former writer.
+4. Boot the isolated guest and check application data. Retain the previous recovery point until verification finishes.
 
 ### Restoring a VM and its application in the lab
 
-In a separate exercise I isolated the previous writer and restored a test VM from a backup on another host. In the isolated environment I checked that the volume was intact and verified the application data hash.
+In a separate exercise, a test VM was restored from a backup on another host with the previous writer isolated. After startup the expected volume was present and the application data hash matched.
 
-| Measurement | Single restore exercise |
+| Measurement | Single lab restore |
 | --- | --- |
 | Age of the recovery point | 6 minutes 48 seconds |
 | Recorded recovery time | 49 seconds |
 
-This single run cannot predict data loss or downtime for other applications.
+**Design targets** are an RPO of up to 24 hours and an RTO of up to four hours. A single test VM cannot predict downtime for other applications. Scheduled backups have been tested in the lab. Three generations are a proposed retention policy. Fleet coverage and automatic rotation remain unverified.
 
-**Design targets.** I plan for an RPO of up to 24 hours and an RTO of up to four hours. I tested scheduled backups in the lab. Keeping three generations is a proposed retention policy. I still need to verify coverage across the fleet and automatic rotation.
+## Operational experience {#practice}
 
-## Where I use it {#practice}
+The platform runs application and database services on the author’s own hardware. Production workloads are separate from staging. A dedicated lab supports migrations, upgrades and recovery exercises.
 
-I run production and staging workloads separately on my own hardware, including application and database services. I use a dedicated test environment for migrations, upgrades and recovery exercises. During one API restart I checked that all 14 running VM processes survived. That count belongs to the restart check. It says nothing about the current total or the health of each application.
+During one API restart all 14 running VM processes survived. That observation covers process continuity during the restart. Application availability inside each guest requires a separate probe.
 
-I use the operation journal to trace changes and Prometheus metrics to follow execution and reconciliation. A healthy API can coexist with a blocked operation. During review I look at both, then verify the guest separately.
+The operation journal records changes. Prometheus metrics track execution and reconciliation. A responsive API can coexist with a blocked operation.
 
 ## Trade-offs and limits
 
-**Go** lets me share typed operation contracts across the daemon and CLI. The native libvirt integration still needs system libraries. **libvirt** gives me a structured interface for reading and changing domains. I still have to account for work that finishes after the client stops waiting.
+**Go and libvirt.** The daemon and CLI share request types. Native libvirt calls still depend on system libraries. After a disconnect, work on the host can outlive the client session.
 
-**SQLite** keeps the journal local and makes isolated recovery manageable. The price is one authoritative writer and explicit handover. If independent sites needed to accept writes during a partition, I would revisit the ownership protocol and the database together.
+**SQLite.** A local journal simplifies isolated recovery. One writer holds authority at a time. Accepting independent writes at multiple sites during a partition would require changes to both storage and the handover protocol.
 
-Cold migration buys me a clear point at which to verify the disks. It costs downtime. Once the destination has started, the retained source may be stale. I then need a verified reverse transfer or a restore with an explicit loss budget. CLAVIRT offers no automatic failover or distributed consensus.
+**Cold migration.** Downtime provides a window to inspect the disks. The first write at the destination can make the source copy stale. Returning then requires a reverse transfer or a restore with an agreed loss budget. CLAVIRT provides no automatic failover or distributed consensus.

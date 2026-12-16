@@ -26,6 +26,10 @@ For a new version with changed inputs use Hugo Extended 0.145.0 and the locked N
 
 ## Editing
 
+Use first person only on the homepage and About page. In technical material, describe the event, the component that acted and the evidence for the outcome. Keep design goals, lab observations and production results distinct. Preserve existing heading IDs when renaming sections.
+
+The validation suite checks rendered prose, labels, metadata, feeds and the machine-readable guide. It excludes code, terminal output and marked quotations from the prose check. Review both languages manually for repetition and implied first-person verbs.
+
 - Pair every English Markdown file with a Russian one at the same path. Use `date` for first publication and change `lastmod` for substantive edits. Before the first deployment, confirm that these dates reflect publication.
 - Add articles under `content/articles/`. Use a short `seotitle` for long headlines, set a distinct description and list related page paths without language prefixes. The site builds both feeds, cards, structured data and sitemaps automatically. Add selected reading to `static/llms.txt`.
 - Keep project paths under `content/projects/`. The repository never owns the project sites under `/ctx/` or `/llm-bench/`. See [search and maintenance](docs/seo.md).

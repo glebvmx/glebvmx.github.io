@@ -1,28 +1,28 @@
 ---
 title: "Engineering"
-description: "Before automating an operation, I write down its preconditions, the evidence of success and the way back. These are my engineering notes on applying that rule."
+description: "Conditions for safe retries, recovering from partial failures and reproducing a review across infrastructure projects."
 slugid: "engineering"
 date: "2026-12-16"
-lastmod: "2026-12-16"
+lastmod: "2026-12-16T19:49:49Z"
 related: ["/articles/why-ctx","/articles/evaluating-llms"]
 ---
 
-## Make the safe path the default
+## Safe defaults {#make-the-safe-path-the-default}
 
-Start a recovery tool in inspection mode. Show which namespace and revision it resolved. Require an explicit action to change the active revision. If two operators read the same state, a stale write should fail visibly.
+In inspection mode a recovery tool shows the selected namespace and data revision. Changing the active revision requires a separate action. If a second operator has already changed the state, a stale write should return an explicit conflict.
 
-## Design for a partial failure
+## Partial failures {#design-for-a-partial-failure}
 
-A healthy HTTP process can still be serving an unexpected dataset. Separate liveness from readiness and test a known read. In [CTX](/projects/ctx/), I can check a citation against the selected Git revision and inspect the task that depends on it.
+A responsive HTTP service can still read the wrong dataset. A known read in [CTX](/projects/ctx/) connects a citation to the expected Git revision and the task that depends on it. This catches a mistaken switch even when the process is healthy.
 
-## Decide when traffic can return
+## When traffic can return {#decide-when-traffic-can-return}
 
-1. Restore into isolation and confirm the schema and intended permissions.
-2. Read a known record and compare its revision with the expected recovery point.
-3. Check a dependent operation. Keep traffic closed until the evidence agrees.
+1. The schema and access grants match expectations in an isolated restore.
+2. A known record belongs to the selected recovery point.
+3. A dependent operation produces the expected result.
 
-A rehearsal should record the exact checks and the point at which it is safe to stop or retry.
+Traffic can return once all three conditions hold. A rehearsal should also establish how far recovery can proceed while still allowing a safe interruption and retry.
 
-## Keep automated reviews reproducible
+## Reproducible reviews {#keep-automated-reviews-reproducible}
 
-For AI-assisted development, capture the task definition, tool versions and observable outputs. A model response can change on a second attempt. A stored manifest lets another engineer inspect the first one. [LLM Bench](/projects/llm-bench/) separates tool output from the judgment of a second model.
+Generating a fresh model answer changes the subject of the test. Keeping the original response alongside the task and tool versions allows another engineer to reproduce the review. [LLM Bench](/projects/llm-bench/) reports validator output separately from a second model’s assessment.

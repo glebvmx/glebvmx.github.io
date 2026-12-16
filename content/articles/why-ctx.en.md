@@ -1,18 +1,18 @@
 ---
-seotitle: "Why I Built CTX for AI Agents"
-title: "Why I Built CTX: Persistent Engineering Context for AI Agents"
-description: "A release can still be blocked after the code is fixed. How a fresh agent can recover the decision, check its source and pick up the right task."
+seotitle: "Engineering Context for AI Agents with CTX"
+title: "Persistent Engineering Context for AI Agents with CTX"
+description: "A fix can land while a release remains blocked. CTX ties the decision to a task revision and specific lines of code in Git."
 slugid: "why-ctx"
 date: "2026-12-16"
-lastmod: "2026-12-16"
+lastmod: "2026-12-16T19:49:49Z"
 related: ["/projects/ctx","/articles/evaluating-llms"]
 ---
 
 ## A handoff with three different answers
 
-Is the retry delay implemented? Can we release? Can someone start the documentation? In the public CTX handoff example the answers are yes, no and yes. The release still depends on a failover rehearsal. A summary such as “retry work complete” loses the distinction that matters to the next engineer.
+In the CTX handoff example, the retry delay has already changed. Release still depends on a failover rehearsal. Documentation can proceed immediately. A summary such as “task complete” hides two distinct decisions about what can happen next.
 
-I built CTX because independent development sessions kept needing the same context. I wanted a new agent to inspect the basis of a decision without having to reconstruct an earlier conversation. The rehearsal scenario is a synthetic example of that problem.
+The rehearsal is a synthetic example. [CTX](/projects/ctx/) grew out of a practical handoff problem. A new agent needs to inspect the basis of a decision even when the previous development session is unavailable.
 
 ## Two clocks in the same project
 
@@ -20,11 +20,9 @@ Source code and operational state advance independently. A commit describes the 
 
 That distinction imposes a constraint. Freezing everything at the start of a session would hide new blockers. Looking up everything against the latest branch would silently change the evidence for older decisions.
 
-## Design decision: pin the evidence, version the work
+## Stable citations and versioned tasks {#design-decision-pin-the-evidence-version-the-work}
 
 CTX imports a Git revision into a corpus. Each text span records its source path, line range and hash. PostgreSQL also holds task events and operational context revisions. The namespace resolves to an active corpus, but an agent can retain the concrete corpus ID for the duration of an investigation.
-
-Consider this sequence.
 
 1. Agent A reads the active corpus and saves its ID alongside the task revision.
 2. A new corpus passes verification and becomes active. Agent B begins work against it.
@@ -34,19 +32,19 @@ If B has changed the task, A needs to reread the state and reconcile the change.
 
 ## Reading a real citation
 
-The Linux example asks whether a disconnect reaches every configured network block device connection. Open [the pinned driver source](https://github.com/gregkh/linux/blob/7fdb7c1824a1f9979d648d7ae28ac446bcee9c6e/drivers/block/nbd.c#L1333-L1346). The command assignment at line 1335 tells you what will be sent. The iteration at 1341 and send call at 1346 explain which connections the code attempts to notify.
+The Linux example asks which connections a network block device driver tries to notify on disconnect. In [the pinned driver source](https://github.com/gregkh/linux/blob/7fdb7c1824a1f9979d648d7ae28ac446bcee9c6e/drivers/block/nbd.c#L1333-L1346), line 1335 sets the command. The loop at line 1341 and the send call at line 1346 establish which connections the driver attempts to notify.
 
-This is why I want a range of lines. A search hit on the command name alone misses the loop. Even the whole range establishes an attempt to send, not successful delivery to every peer. The recorded example lets you compare the retrieved passages with Git before deciding how much of the answer they support.
+A search hit on the command name alone misses the loop. The full range establishes an attempted send. Successful delivery to every peer would require additional evidence.
 
 ## Costs and failure modes
 
-Pinned corpora need storage and a retention policy. A stable citation can also point to obsolete behavior. When the question is about the current release, resolve that release separately and compare the relevant code. A matching hash establishes the identity of the passage. It cannot establish the quality of an interpretation.
+Pinned corpora require storage and a retention policy. An exact citation can still describe obsolete behavior. A question about the current release requires a comparison with that release’s code. A matching hash establishes the identity of a passage. Its interpretation still needs review.
 
-A rollback of the active corpus fixes a bad promotion. It cannot recover missing task history. For that, restore PostgreSQL in isolation, confirm the intended grants, read a known citation and compare task and context revisions before bringing clients back.
+Rolling the active corpus back fixes a bad promotion. Lost task history requires an isolated PostgreSQL restore. Before clients reconnect, the recovery checks cover access grants, a known citation and the associated task and context revisions.
 
-## What I want from the next session
+## The next session {#what-i-want-from-the-next-session}
 
-A useful handoff ends with a decision someone else can challenge. In the rehearsal example I would leave the release blocked, identify the missing evidence and let the documentation task proceed. The next agent has a specific condition to check when the rehearsal finishes.
+In the rehearsal example, documentation remains open for work. The release retains a specific condition for proceeding — the result of the failover rehearsal. The next agent can check that condition independently of any intervening code changes.
 
 ## References
 

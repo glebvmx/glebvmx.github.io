@@ -2,113 +2,109 @@
 title: "HOP NOS"
 heading: "HOP NOS — Network Operating System"
 seotitle: "HOP NOS — Linux Network Operating System in Go"
-description: "I built HOP NOS, a Linux network operating system with my own Go userland. See the operator CLI and the hardware fallback test from Linux 7.3.8 to 6.12.121."
+description: "HOP NOS is a Linux network operating system with a Go userland. A trial boot keeps the previous kernel available if the replacement fails on the appliance."
 slugid: "hop-nos"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:08:25Z"
-short: "I built a Linux network operating system with a Go userland. I manage routing policy, build the kernel and test image recovery on physical hardware."
+lastmod: "2026-12-16T19:44:18Z"
+short: "A Linux network operating system with a Go userland. It manages routing policy and supports trial boots with a fallback image."
 weight: 2
 tech: ["Linux","Go","Netlink","QEMU"]
 related: ["/articles/linux-network-os-go-userland","/articles/network-appliance-kernel-upgrades","/projects/clavirt"]
 ---
 
-## Why I built HOP NOS {#design-goals}
+## Three kinds of change on one appliance {#design-goals}
 
-When an appliance stops responding during an update, the path to its console may disappear with it. I wanted control over the entire cycle from the kernel build to the next boot. How would I select a known working image, preserve configuration and find out where a change stopped?
+An update can interrupt the very network path an operator needs to reach the router. The recovery procedure depends on which part of the system changed.
 
-I separated three things that change at different rates. Replacing the kernel takes a reboot. The gateway service has its own lifecycle. Routing data can change while the system is running. Each change needs its own way to verify success and recover from failure.
+Replacing a kernel requires a reboot. The gateway service can restart independently. Routes change while the system is running. Going back to an earlier OS image leaves a separate question about which routing policy the gateway should restore.
 
 ## System architecture {#architecture}
 
 {{< hop >}}
 
-The first userspace process is an init program I wrote in Go. It mounts filesystems, brings up persistent storage, serves the console and supervises the gateway service. Configuration and operation records live outside the replaceable system images.
+The first userspace process mounts filesystems, brings persistent storage online, serves the console and supervises the gateway. The appliance stores configuration and operation records outside the replaceable system images.
 
-The gateway manages interfaces, addresses, policy routing and filtering. I use Netlink for a subset of the network operations. The Linux kernel forwards packets. I check a change by reading routes back from the kernel and testing connectivity from a client.
+The gateway manages interfaces, addresses, policy routing and packet filters. It uses Netlink for a subset of these operations. Linux forwards packets. After a route change the gateway reads back the kernel tables and compares them with the intended result.
 
 ## Linux kernel engineering {#kernel}
 
-I pin the Linux source revision and define required settings for the normal and recovery images. The profiles cover drivers, filesystem support and kernel hardening. Once Kconfig resolves dependencies, the build checks the resulting configuration against the requirements of each profile.
+The normal and recovery images each have a profile of required drivers, filesystems and kernel hardening options. The build pins the Linux source revision and checks the final Kconfig output against each profile.
 
-During the move to 7.x, a network driver gained a dependency. The driver was still in my input profile but missing from the resulting configuration. The build stopped. I corrected both profiles because I would need the same adapter during recovery.
+During the transition to Linux 7.x, a network driver disappeared from the final configuration even though the input profile still enabled it. The driver had acquired a new dependency. The build caught the omission before the image reached the appliance. Both profiles needed the fix because recovery depends on the same adapter.
 
-I boot the image in QEMU first. On a physical test appliance I check the running kernel version, interface availability, address assignment, DNS and traffic from a client. [How I validate a kernel branch change](/articles/network-appliance-kernel-upgrades/).
+[How a kernel dependency changed the build](/articles/network-appliance-kernel-upgrades/)
 
 ## Go userland {#userland}
 
-I chose Go for the code that has to run as soon as the device boots. I can build init and the gateway separately and exercise their state transitions with simulated failures. For instance, I can interrupt route installation between recording a change and committing the result.
+The Go init process and gateway service have separate builds. Tests can exercise service failures independently of a device reboot. For instance, a test can interrupt route installation after the gateway records its intent but before it commits the result.
 
-Init starts the gateway and distinguishes a process launch, a readiness signal and an exit with an error. I correlate service state, event history and metrics when investigating a problem. A running process tells me little about whether a client can still send packets.
+Init distinguishes a process launch, a readiness signal and an exit with an error. Event history and metrics help diagnose a failed service. The [gateway implementation](/articles/linux-network-os-go-userland/) also has to distinguish a failed Netlink read from an empty routing table.
 
-I wrote the HOP NOS userland in Go. The gateway manages network changes and checks their effects. I use the console to inspect the state of the appliance. In [Building the HOP NOS Userland in Go](/articles/linux-network-os-go-userland/) I explain why the gateway must distinguish a failed Netlink read from an empty routing table.
+## Operator console {#cli}
 
-## Network management and CLI {#cli}
-
-Tab completes commands in the interactive console. A question mark lists continuations available at the current privilege level. An ambiguous abbreviation requires more input.
-
-On the test appliance I start with `show diag`. It gives me the active slot, trial boot state and gateway readiness in a single response.
+The `show diag` command combines boot state and gateway readiness. Tab completes a command. A question mark lists valid continuations at the current privilege level. Ambiguous abbreviations require more input.
 
 {{< capture "hop-console" >}}
 
-Slot B is already confirmed here. To check packet forwarding I send a separate request from a client. If connectivity fails, I use `show boot` to inspect boot state and `show services` to check individual services.
+The gateway itself reports `Gateway ready`. A request from a client tests whether packets actually traverse the appliance. For troubleshooting, `show boot` and `show services` separate boot state from individual process state.
 
-In privileged mode, `show running-config` displays selected fields from the active configuration. Recovery also requires persisted state and records of unfinished changes.
+In privileged mode, `show running-config` displays selected fields from the active configuration. Recovery also depends on persisted state and the operation journal.
 
 {{< capture-note >}}
 
-## Reliability and failure modes {#failures}
+## Partial failures {#failures}
 
-### A policy fails validation
+### A rule conflicts with another component {#a-policy-fails-validation}
 
-If a requested rule conflicts with an existing rule owned by another component, I need to preserve that component’s state. The gateway reads the rules and rejects the change before installing the new policy. I investigate the conflict and revise the request before retrying.
+The gateway reads existing rules and checks ownership before installing a policy. A conflict with another component’s rule stops the change. A retry requires resolving that conflict first.
 
 ### Only some routes changed
 
-An old journal entry cannot tell me which routes the kernel has already accepted. The gateway records a pending change before writing the first route. On failure the record remains and blocks a competing policy change. I check ownership of the operation, restore the committed baseline and inspect the routes before retrying.
+The gateway records a pending operation before the first write to the kernel. If a write fails, the record blocks competing policy changes. Before a retry, the operator checks ownership of the pending work, restores the committed baseline and compares it with the kernel tables.
 
 ### The gateway process exits
 
-Init records the exit and reports the failure. I want diagnostics to remain available even if forwarding has stopped. I inspect the event history and update state, restart the service if necessary and test client traffic. This recovery path depends on init itself still working.
+Init records the reason for the exit. As long as init is running, the console, event history and update state remain available for diagnosis. A client traffic test follows any service restart.
 
 ### A new image fails to boot
 
-I retain the confirmed image while trying its replacement. If the trial remains unconfirmed, the next ordinary boot can return to that image. A hung machine may still need a reset from the console. After fallback I check image identity, persistent data and network service.
+The next ordinary boot can return to the confirmed image. A hung appliance may still need a reset from the console. Recovery checks cover the running image, persistent storage and connectivity from a client.
 
-### A kernel change breaks hardware compatibility
+### The kernel fails to initialize an adapter {#a-kernel-change-breaks-hardware-compatibility}
 
-The build check catches missing driver dependencies. A failure to initialize the adapter can still surface only on real hardware. I stop promotion, return to the tested version and repeat the hardware exercise after correcting the issue.
+A driver can be present in the build and still fail on hardware. That failure stops promotion. The device returns to a tested version and the corrected image must pass the hardware exercise again.
 
 ### The management connection drops
 
-A closed connection leaves the outcome unknown. The service interface distinguishes a complete reply from a disconnect. After reconnecting I check the service and update records first. If those are inconclusive, I need the console. Losing a session does not cancel the operation.
+A disconnect leaves the client uncertain about the outcome. The operation may still be running. After reconnecting, the operator checks service state and update records. An inconclusive result requires console access.
 
 ### Installed routes differ from the plan
 
-The gateway reads routes after applying a change and reports a mismatch. A request for the same generation still has to account for actual kernel state. I check whether an interface changed or another rule appeared. The gateway cannot safely overwrite rules owned by another writer.
+An interface may have changed or another rule may have appeared between planning and installation. The gateway reports the discrepancy on readback. A matching policy version alone cannot authorize overwriting another writer’s route.
 
-### Restoring the last working configuration
+### Restoring routing policy {#restoring-the-last-working-configuration}
 
-At boot the gateway restores the committed routing generation. When a policy change is pending, recovery checks whether the recorded operation owns that work. A mismatch stops recovery. I inspect the journal and the original inputs. Reverting the OS image and restoring routing policy are separate operations.
+At boot the gateway restores the last committed routing generation. If the journal contains unfinished work, recovery checks that the pending change belongs to the recorded operation. A mismatch stops recovery until the operator reviews the journal and original inputs.
 
-## Release engineering {#reproducible-images}
+## From build to release {#reproducible-images}
 
-I version the kernel, userland, gateway and boot images independently. CI ties the artifacts together by checksum. I reuse those exact files for repeat tests. In QEMU I exercise installation, trial boot and fallback. On hardware I check a signed update, data persistence, a subsequent reboot and network service from a client.
+The kernel, userland, gateway and boot images have independent versions. CI associates the artifacts by checksum. Repeat tests use the same files.
 
-I schedule a separate production window with console access and a tested return path. My acceptance criteria for the new kernel branch include a full day of observation with a scheduled routing data refresh. I keep an interrupted observation period separate from its replacement.
+QEMU exercises installation, trial boot and fallback. Hardware tests cover the signed update, adapter initialization, address assignment, DNS, client traffic and data persistence across a reboot. A production rollout needs a separate maintenance window with console access.
 
 ## Hardware validation {#validation}
 
-On 14 December 2026 I booted the same candidate twice on physical hardware. I left the first trial unconfirmed and confirmed the second. After each boot I checked the running kernel version, boot ID and image identity.
+On 14 December 2026 the same Linux 7.3.8-hardened image booted twice on the test appliance. Leaving the first trial unconfirmed exercised the return path to Linux 6.12.121-hardened.
 
-| Check | Hardware observation | Result |
+| Step | Active slot / confirmed slot | Result |
 | --- | --- | --- |
-| Trial boot | The appliance ran B and kept A as the fallback. | PASS |
-| Unconfirmed trial | The next boot returned to A. | PASS |
-| Second trial | Slot B was both active and confirmed. | PASS |
+| First trial | B / A | PASS |
+| Fallback | A / A | PASS |
+| Second trial with confirmation | B / B | PASS |
 
-## Upgrade and recovery testing {#boot-tests}
+### How the bootloader selects an image {#boot-tests}
 
-The kernel version tells me which image started. To understand what the appliance will boot next, I compare `slot` with `confirmed`. They differ during the first trial, which lets me run a new kernel while keeping a way back.
+The `slot` field identifies the running image. The `confirmed` field identifies the last accepted image. While they differ, the next ordinary boot can return to the previous kernel. Once B is confirmed it becomes the new fallback.
 
 {{< capture "hop-trial" >}}
 
@@ -118,17 +114,18 @@ The kernel version tells me which image started. To understand what the applianc
 
 ## Kernel qualification and project status {#status}
 
-I qualify a kernel separately from confirming its boot slot. During [a longer observation run](/articles/network-appliance-kernel-upgrades/) the readiness metric was still available while some management requests went unanswered. I stopped the run. That observation alone could not identify the cause.
+**Stability testing of Linux 7.3.8-hardened remains partial.** During a [longer run](/articles/network-appliance-kernel-upgrades/#what-one-successful-boot-misses), the gateway continued to report readiness while some management requests went unanswered. The run stopped there. The cause remains unknown.
 
-| Scope | Evidence as of 16 December 2026 |
-| --- | --- |
-| Production appliance | I deployed HOP NOS v0.1.6 with Linux 6.12.118-hardened. This records the version at rollout. |
-| Hardware stage | I tested a trial boot of Linux 6.12.121-hardened, fallback to the previous image and a second trial with confirmation. |
-| New kernel branch | Linux 7.3.8-hardened booted and was confirmed on stage. Stability validation is partial. Production qualification and deployment remain unverified. |
-| Go userland | I verified Go 1.26.12 in a build of init and the gateway. |
+Qualification requires a continuous 24-hour run that includes a scheduled routing data refresh. Production approval and deployment of Linux 7.3.8 remain unverified.
 
-I operate HOP NOS on my own hardware and keep its source private. I plan to support trial changes with confirmation for the full configuration.
+### Component versions as of 16 December 2026
+
+- **Production appliance at rollout** — HOP NOS v0.1.6 with Linux 6.12.118-hardened.
+- **Hardware test appliance** — Linux 6.12.121-hardened completed its own trial, fallback and confirmation sequence.
+- **Init and gateway** — the verified build used Go 1.26.12.
+
+HOP NOS runs on the author’s own hardware. The source is private. Trial changes with confirmation for the full configuration are planned.
 
 ## Engineering trade-offs {#tradeoffs}
 
-Each additional adapter expands the test matrix for both the normal and recovery images. I own compatibility across the kernel, bootloader, gateway and persistent data. Removing a familiar diagnostic utility means deciding how I will investigate a failure without it. That makes the ability to diagnose a broken appliance part of my release criteria.
+Each additional adapter expands the hardware tests for both images. Removing utilities from the system shifts some diagnostic work into the HOP NOS console. That choice matters most when the network fails and the appliance can no longer fetch extra tools.

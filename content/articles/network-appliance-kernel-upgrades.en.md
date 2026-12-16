@@ -1,50 +1,52 @@
 ---
 topic: "hop-nos"
-seotitle: "Kernel Upgrades on Network Appliances"
-title: "Kernel Upgrades in Network Appliances: Validation, Failure Modes and Recovery"
-description: "A network driver disappeared from the resolved configuration during the HOP NOS move from Linux 6.12 to 7.x. How I caught it and what I test on hardware."
+seotitle: "Linux Kernel Upgrades in Network Appliances"
+title: "Linux Kernel Upgrades in Network Appliances"
+description: "A network driver disappeared from the HOP NOS configuration on Linux 7.3.8. A Kconfig dependency, two hardware fallback tests and an unfinished stability run explain the release decision."
 slugid: "network-appliance-kernel-upgrades"
 date: "2026-12-16T16:39:01Z"
-lastmod: "2026-12-16T17:27:40Z"
+lastmod: "2026-12-16T19:48:30Z"
 related: ["/projects/hop-nos","/articles/linux-network-os-go-userland","/articles/recoverable-vm-operations"]
 ---
 
 ## The missing driver
 
-While preparing Linux 7.3.8 for [HOP NOS](/projects/hop-nos/), the build stopped at a required network driver. I opened the input profile and found the driver enabled. It was absent from the configuration Kconfig had produced.
+The Linux 7.3.8 build for [HOP NOS](/projects/hop-nos/) stopped at a required network driver. The input profile enabled it. The configuration Kconfig produced omitted it.
 
-On the new branch the driver needed additional support for the ethtool interface over Netlink. I added the dependency to both the normal and recovery profiles. Fixing only the first could have left me with a recovery environment that booted perfectly and could not see the adapter I needed.
+The new branch required additional support for the ethtool interface over Netlink. Both the normal and recovery profiles needed that dependency. Fixing only the normal image could have left an appliance with a recovery environment that booted successfully and could not see its network adapter.
 
-## Which configurations I compare
+## Three inputs to a configuration review {#which-configurations-i-compare}
 
-My input profile expresses requirements. Resolving dependencies can change which options are available. I retain the resulting configuration with the build and check that each required value survived. That includes drivers, filesystems and kernel hardening settings.
+The input profile sets requirements. Kconfig resolves dependencies and determines which options reach the kernel build. A branch change calls for comparing three records.
 
-When changing branches I compare three records.
+1. **Appliance requirements.** Mandatory drivers, filesystems and hardening settings for each boot mode.
+2. **The previous kernel’s resolved configuration.** Features available in the tested image.
+3. **The candidate’s resolved configuration.** Changed values, missing options and new dependencies.
 
-1. **Appliance requirements.** Which devices and capabilities must be available during normal operation and recovery?
-2. **The resolved configuration of the previous kernel.** What did the tested image actually provide?
-3. **The resolved candidate configuration.** Which options disappeared, changed value or gained new dependencies?
-
-Byte-for-byte equality across branches would be a poor acceptance test. I need to account for every difference that affects the appliance.
+A byte comparison will find many differences. The release decision depends on which of them removes a required capability. Keeping the resolved configuration with each build makes that assessment possible later.
 
 ## Isolating a kernel change
 
-For a comparable run I hold the gateway and userland versions constant. I record the kernel version and component checksums with the image. If I need to change the service while investigating a problem, I start a new series and keep the original observations.
+The gateway and userland stay at fixed versions throughout a test series. The image record includes the kernel version and component checksums. If investigation requires a service change, that change starts a new series and preserves the earlier observations separately.
 
-In QEMU I check that the bootloader selects the intended image, init starts and persistent data survives a reboot. A virtual adapter cannot reproduce the behavior of a physical card. On hardware I check the running kernel, device discovery, addresses, routes and responses seen by a client.
+QEMU exercises image selection, PID 1 startup and data persistence across reboots. A physical adapter adds its own constraints. On hardware the checks extend to device discovery, address assignment, installed routes and responses seen by a client.
 
 ## What one successful boot misses
 
-During one observation period on Linux 7.3.8, the readiness metric remained available while some management requests went unanswered. I stopped the acceptance run. That evidence alone could not establish the kernel as the cause.
+During an extended Linux 7.3.8 run, the readiness metric remained available while some management requests went unanswered. The run stopped. The observations establish a discrepancy between readiness and management availability. Its connection to the kernel change remains unknown.
 
-I keep the interrupted run, correlate the timing with kernel events and check whether a client continued receiving replies. For the next qualification run I require a full day on the same boot, including a scheduled routing data refresh. A reboot midway through changes the experiment.
+Further investigation requires comparing the timing of kernel events with client responses during the same interval. Qualification calls for a full day on one boot, including a scheduled routing data refresh. Adding together two intervals on either side of a reboot would change the experiment.
 
 ## Exercising the return path
 
-I ran the full cycle on hardware with Linux 6.12.121-hardened. After the first trial I returned to 6.12.118-hardened, booted the candidate a second time and confirmed it. At each transition I checked which image was actually running and whether the saved data was available.
+Two separate hardware runs tested fallback. In the first, a trial of Linux 6.12.121-hardened returned to 6.12.118-hardened. A second boot of 6.12.121 ended in confirmation.
 
-On 14 December I booted Linux 7.3.8 on hardware, returned to 6.12.121 after the unconfirmed trial, then booted and confirmed 7.3.8. [Three records from that run](/projects/hop-nos/#boot-tests) show the active and confirmed slots at each step. A second boot entry helps only if the appliance can hand control back to the bootloader. A hung device may require console access and a reset. The independent recovery environment needs its own test.
+On 14 December 2026, version 6.12.121 itself served as the fallback for Linux 7.3.8. [Three boot records](/projects/hop-nos/#boot-tests) show the trial, fallback and confirmation on the second attempt. Each transition included a check of the running kernel and access to saved data.
 
-## Deciding whether to release
+Fallback requires the appliance to hand control back to the bootloader. A hung device may need console access and a reset. The independent recovery environment also needs its own test.
 
-I treat the build checks, a demonstrated return path and sustained observation as separate conditions. That is why I describe Linux 7.3.8-hardened as a hardware trial with acceptance still open. The documented production rollout used 6.12.118-hardened. A production kernel change needs a separate decision and a maintenance window with a tested recovery path.
+## Release criteria {#deciding-whether-to-release}
+
+Build checks establish which capabilities the image includes. A hardware trial exercises the return path. Sustained observation catches failures that surface only after startup. This last condition remains open for Linux 7.3.8-hardened.
+
+The documented production rollout used 6.12.118-hardened. Changing branches on the production appliance requires a separate decision and a maintenance window with a tested recovery path.
