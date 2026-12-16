@@ -63,8 +63,7 @@
     "kernel": "Kernel upgrades",
     "cli": "CLI demonstration",
     "validation": "Validation results",
-    "transcript": "Transcript",
-    "expand": "Full size",
+    "captureSource": "View screenshot",
     "captureNote": "Captured from real systems. Infrastructure identifiers have been anonymized. I selected relevant fields and wrapped long lines for readability."
   },
   "ru": {
@@ -131,8 +130,7 @@
     "kernel": "Обновление ядра",
     "cli": "Консоль",
     "validation": "Испытания",
-    "transcript": "Текст снимка",
-    "expand": "Полный размер",
+    "captureSource": "Открыть снимок",
     "captureNote": "Снимки из реальных систем. Идентификаторы инфраструктуры обезличены. Для чтения я выбрал отдельные поля и перенёс длинные строки."
   }
 }
