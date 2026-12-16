@@ -20,6 +20,7 @@
 <link rel="alternate" hreflang="ru" href="{{ printf "/ru%s" $eng | absURL }}">
 <link rel="alternate" hreflang="x-default" href="{{ $eng | absURL }}">
 <link rel="alternate" type="application/rss+xml" title="RSS" href="{{ site.Home.Permalink }}index.xml">
+{{ if not $err }}
 <meta property="og:type" content="{{ if and .IsPage (eq .Section "articles") }}article{{ else }}website{{ end }}">
 <meta property="og:locale" content="{{ if eq $lang "en" }}en_US{{ else }}ru_RU{{ end }}">
 <meta property="og:title" content="{{ $title }}">
@@ -34,6 +35,7 @@
 <meta name="twitter:title" content="{{ $title }}">
 <meta name="twitter:description" content="{{ $desc }}">
 <meta name="twitter:image" content="{{ $og }}">
+{{ end }}
 {{ if .IsHome }}{{ range $k,$v := site.Params.verification }}{{ with $v }}<meta name="{{ if eq $k "msvalidate" }}msvalidate.01{{ else }}{{ $k }}{{ end }}" content="{{ . }}">{{ end }}{{ end }}{{ end }}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -46,7 +48,7 @@
 <body>
 <a class="skip" href="#main">{{ $u.skip }}</a>
 <header><div class="wrap bar">
-<a class="brand" href="{{ site.Home.RelPermalink }}">{{ partial "icon.html" "brand" }}{{ site.Title }}</a>
+<a class="brand" href="{{ site.Home.RelPermalink }}">{{ partial "icon.html" "brand" }}glebvmx</a>
 <nav class="primary" aria-label="{{ $u.nav }}">{{ partial "menu.html" . }}</nav>
 <div class="tools">
 {{ if eq $lang "en" }}<a href="/ru{{ $eng }}" hreflang="ru" lang="ru" aria-label="RU — Русский">{{ partial "icon.html" "globe" }}RU</a>{{ else }}<a href="{{ $eng }}" hreflang="en" lang="en" aria-label="EN — English">{{ partial "icon.html" "globe" }}EN</a>{{ end }}
@@ -61,5 +63,5 @@
 {{ if and (not .IsHome) (not $err) }}<nav class="crumb" aria-label="{{ $u.crumb }}">{{ range .Ancestors.Reverse }}<a href="{{ .RelPermalink }}">{{ if .IsHome }}{{ $u.home }}{{ else }}{{ .Title }}{{ end }}</a><span>/</span>{{ end }}{{ .Title }}</nav>{{ end }}
 {{ block "main" . }}{{ end }}
 </main>
-<footer><div class="wrap"><span>© {{ site.Title }}</span> <a href="{{ site.Params.github }}">GitHub {{ partial "icon.html" "out" }}</a><a href="{{ site.Home.RelPermalink }}index.xml">RSS</a></div></footer>
+<footer><div class="wrap"><span>© glebvmx</span> <a href="{{ site.Params.github }}">GitHub {{ partial "icon.html" "out" }}</a><a href="{{ site.Home.RelPermalink }}index.xml">RSS</a></div></footer>
 </body></html>

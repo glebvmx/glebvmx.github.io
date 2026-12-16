@@ -28,9 +28,9 @@ try{
   @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font('cyrillic')});unicode-range:U+0400-045F}
   body{font:500 30px Inter;color:#202b36;margin:0}
   header,footer{display:flex;align-items:center;padding-inline:68px}
-  header{gap:18px;background:#172b40;color:#fff;height:112px}
+  header{background:#172b40;color:#fff;height:112px}
   header svg{width:48px}header path{fill:white}
-  strong{font-weight:600}small{margin-left:auto;font-size:22px;letter-spacing:3px;text-transform:uppercase}
+  small{margin-left:auto;font-size:22px;letter-spacing:3px;text-transform:uppercase}
   main{margin:0 68px;height:408px;display:flex;flex-direction:column;justify-content:center}
   h1{font-weight:660;line-height:1.22;letter-spacing:-.038em;margin:0;text-wrap:balance}
   p{margin:22px 0 0;font-size:36px;line-height:1.3;color:#225da8;text-wrap:balance}
@@ -39,22 +39,22 @@ try{
   .home main,.info main{background:#f5f7fa;margin:0;padding:0 68px}
   .home p{font-size:44px}.project p{font-size:43px}
   .article p{order:-1;font-size:29px;margin:0 0 22px}
-  </style><header>${logo}<strong></strong><small></small></header>
+  </style><header>${logo}<small></small></header>
   <main><h1></h1><p></p></main><footer><span></span><span></span></footer>`)
   for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html'))){
     const $=load(fs.readFileSync('public/'+file))
+    if($('meta[name="robots"]').attr('content')==='noindex')continue
     const path=new URL($('meta[property="og:image"]').attr('content')).pathname
     const url=new URL($('link[rel=canonical]').attr('href'))
     const [section,id]=url.pathname.replace(/^\/(ru\/)?/,'').split('/')
     const ru=$('html').attr('lang')==='ru'
-    const author=$('.brand').text().trim()
-    const title=$('title').text().replace(' — '+author,'')
+    const title=$('title').text().split(' — ').slice(0,-1).join(' — ')
     const pageTitle=$('h1').text()
     const category=$('.crumb a').last().text()
     const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
       sub:'',link:url.host+url.pathname,detail:''}
     if(!section){
-      Object.assign(card,{kind:'home',label:'glebvmx',headline:author,sub:$('.role').text(),detail:$('.stack').text()})
+      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:$('.stack').text()})
     }else if(section==='articles' && id){
       Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
         link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
@@ -65,12 +65,11 @@ try{
     }else{
       card.sub=$('.intro').text()
     }
-    await page.evaluate(async ({author,kind,label,headline,sub,link,detail})=>{
+    await page.evaluate(async ({kind,label,headline,sub,link,detail})=>{
       const el=s=>document.querySelector(s)
       document.body.className=kind
       const h=el('h1')
       h.textContent=headline
-      el('strong').textContent=author
       el('small').textContent=label
       el('p').textContent=sub
       el('footer span').textContent=link
@@ -84,7 +83,7 @@ try{
         if(fits())return
       }
       throw Error('Cover text overflow: '+headline)
-    },{author,...card})
+    },card)
     await page.screenshot({path:'public'+path})
   }
 } finally{await browser.close()}

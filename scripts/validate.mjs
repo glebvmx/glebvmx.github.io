@@ -10,6 +10,7 @@ const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('pub
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
 const external=new Set()
+const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
 let links=0
 function check(raw,from){
@@ -53,6 +54,14 @@ for(const f of html){
     assert(v && !s.has(v),f+' duplicate metadata')
     s.add(v)
   }
+  assert.equal($('meta[name="author"]').attr('content'),'Gleb Orlioglo')
+  assert(($('body').text().match(/Gleb Orlioglo|Глеб Орлиогло/g) || []).length<=1)
+  for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
+  if(f.endsWith('404.html')){
+    assert.equal($('meta[name=robots]').attr('content'),'noindex')
+    assert.equal($('meta[property^="og:"],meta[name^="twitter:"]').length,0)
+    continue
+  }
   for(const prop of ['og:title','og:url','og:image','og:description','og:type','twitter:card','twitter:image','twitter:title','twitter:description']){
     const value=$('meta[property="'+prop+'"],meta[name="'+prop+'"]').attr('content')
     assert(value,prop)
@@ -60,13 +69,9 @@ for(const f of html){
   }
   const og=$('meta[property="og:image"]').attr('content')
   assert.equal(og,$('meta[name="twitter:image"]').attr('content'))
+  previews.add(new URL(og).pathname.slice(1))
   const img=await sharp('public'+new URL(og).pathname).metadata()
   assert.deepEqual([img.width,img.height,img.format],[1200,630,'png'])
-  for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
-  if(f.endsWith('404.html')){
-    assert.equal($('meta[name=robots]').attr('content'),'noindex')
-    continue
-  }
   urls.add(url)
   const ld=JSON.parse($('script[type="application/ld+json"]').text())
   assert.equal(ld['@context'],ctx)
@@ -95,6 +100,8 @@ for(const f of html){
     assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
   }
 }
+assert.equal(previews.size,urls.size)
+assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 for(const [,raw] of text('llms.txt').matchAll(/\]\((https:[^)]+)\)/g))check(raw,base)
 for(const [,raw] of text('site.css').matchAll(/url\(([^)]+)\)/g))check(raw,base)
 const xml=f=>{
