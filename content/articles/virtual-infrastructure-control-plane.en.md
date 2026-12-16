@@ -2,22 +2,31 @@
 topic: "clavirt"
 seotitle: "Why I Built a Virtual Infrastructure Control Plane"
 title: "Why I Built My Own Virtual Infrastructure Control Plane"
-description: "I wanted the CLI, Terraform and a recovering daemon to agree on who could change a VM. That requirement shaped the boundary between Go, SQLite and libvirt."
+description: "I built CLAVIRT to decide when a plan to change a VM has gone stale and what evidence I need before resuming an interrupted operation."
 slugid: "virtual-infrastructure-control-plane"
 date: "2026-12-16T15:47:00Z"
-lastmod: "2026-12-16T15:47:00Z"
+lastmod: "2026-12-16T16:15:10Z"
 related: ["/projects/clavirt","/articles/recoverable-vm-operations"]
 ---
 
+## What I wanted to control
+
+An existing virtualization platform saves me a considerable amount of work. Its maintainers have already worked out how VM management, storage and backups fit together. Building [CLAVIRT](/projects/clavirt/) meant taking responsibility for keeping those pieces working together through upgrades and restores.
+
+For my own infrastructure, I wanted to set two rules myself.
+
+1. **When a plan expires.** If I change a VM from the command line after reviewing a Terraform plan, I want to see the difference and reassess the plan before applying it.
+2. **When an operation can resume.** If the daemon restarts halfway through a migration, I need a record of the steps that completed. I can then check that record against the host before deciding what to do next.
+
+KVM and QEMU run the guests. I use libvirt to interact with the hypervisor. In CLAVIRT I implemented the checks that every client goes through before changing a VM and the rules for recovering an interrupted operation.
+
 ## The second client changes the problem
 
-A script can ask libvirt whether a VM is running, stop it and wait. That works well enough to explain the mechanics of a shutdown. Now give a second client a plan made five minutes earlier. The VM might still be running, yet its disks, configuration or owner may have changed.
-
-The question I wanted my infrastructure to answer was narrower than “can this command run?” I wanted to know whether the change I reviewed still applied to this particular VM. That requirement led me to build [CLAVIRT](/projects/clavirt/).
+Suppose I prepare a plan to change a VM’s disks. Five minutes later the guest is still running, but another operator may have attached a volume in the meantime. A power state check will pass. Even if I acquire a lock now, it tells me nothing about what changed in those five minutes.
 
 ## Where I put authority
 
-I could have given each client a lock and a set of checks. That would leave my CLI, automation and recovery tooling responsible for implementing the same rules. A new client could easily get the order wrong. A lock acquired today also says very little about the plan I reviewed yesterday.
+I could have given each client a lock and a set of checks. That would leave my CLI, automation and recovery tooling responsible for implementing the same rules. A new client could easily get the order wrong.
 
 I kept Ansible responsible for preparing the host. I moved VM lifecycle decisions behind an HTTP API. The Terraform provider and CLI can differ in how they present a plan, but neither gets to decide that a stale version is close enough. The server checks project permissions and the expected version against its own records.
 
