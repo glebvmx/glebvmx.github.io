@@ -26,10 +26,29 @@ await serve(async()=>{
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
-          for(const shot of await page.locator('figure.capture img').all()){
-            await shot.scrollIntoViewIfNeeded()
-            await shot.evaluate(el=>el.decode())
-            assert(await shot.evaluate(el=>el.naturalWidth>=1200 && el.getBoundingClientRect().right<=innerWidth))
+          const blocks=page.locator('figure.capture .transcript')
+          assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?6:4)
+          for(const block of await blocks.all()){
+            assert(await block.isVisible())
+            const layout=await block.evaluate(el=>{
+              const box=el.getBoundingClientRect()
+              const content=el.querySelector('code,td')
+              const cells=[...el.querySelectorAll('th,td')]
+              const text=getComputedStyle(el.closest('.prose').querySelector('p'))
+              const output=getComputedStyle(content)
+              return {
+                size:output.fontSize,
+                compact:parseFloat(output.fontSize)<parseFloat(text.fontSize) &&
+                  parseFloat(output.lineHeight)<=parseFloat(text.lineHeight),
+                fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1,
+                columns:cells.every(cell=>{
+                  const rect=cell.getBoundingClientRect()
+                  return rect.left>=box.left && rect.right<=box.right && cell.scrollWidth<=cell.clientWidth+1
+                    && getComputedStyle(cell).whiteSpace==='nowrap'
+                })
+              }
+            })
+            assert.deepEqual(layout,{size:width<=620?'13px':'14px',compact:true,fits:true,columns:true},name+' '+route)
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
