@@ -1,6 +1,6 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Senior SRE and Platform Engineer. I design and operate a KVM platform and a Linux network operating system. English and Russian editions.
+> Senior SRE and Platform Engineer. Developer of CLAVIRT, HOP NOS, CTX and LLM Bench. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
@@ -11,7 +11,7 @@
 
 - [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
-- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is my closed-source Linux network operating system. I wrote its userland in Go and test kernel upgrades and fallback on hardware.
+- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a closed-source Linux network operating system with a Go userland and hardware-tested boot image fallback.
 - [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
@@ -26,17 +26,18 @@
 
 ## Articles
 
-- [Building the HOP NOS Userland in Go](https://glebvmx.github.io/articles/linux-network-os-go-userland/)
-- [Kernel upgrades in network appliances](https://glebvmx.github.io/articles/network-appliance-kernel-upgrades/)
-- [Why I Built My Own Virtual Infrastructure Control Plane](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
+- [Linux Kernel Upgrades in Network Appliances](https://glebvmx.github.io/articles/network-appliance-kernel-upgrades/)
+- [Building a Network Operating System Userland in Go](https://glebvmx.github.io/articles/linux-network-os-go-userland/)
 - [Designing Recoverable Virtual Machine Operations](https://glebvmx.github.io/articles/recoverable-vm-operations/)
-- [Why I Built CTX](https://glebvmx.github.io/articles/why-ctx/)
+- [Designing a KVM Control Plane in Go](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
+- [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
 
+- [Обновление ядра Linux на сетевом устройстве](https://glebvmx.github.io/ru/articles/network-appliance-kernel-upgrades/)
 - [Пользовательское окружение HOP NOS на Go](https://glebvmx.github.io/ru/articles/linux-network-os-go-userland/)
-- [Обновление ядра на сетевом устройстве](https://glebvmx.github.io/ru/articles/network-appliance-kernel-upgrades/)
-- [Зачем я разработал платформу виртуализации](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
-- [Восстанавливаемые операции с ВМ](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
-- [Статьи на русском](https://glebvmx.github.io/ru/articles/)
+- [Восстанавливаемые операции с виртуальными машинами](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
+- [Архитектура управления виртуальной инфраструктурой на KVM и Go](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
+- [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
+- [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)

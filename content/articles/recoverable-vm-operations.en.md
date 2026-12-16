@@ -2,58 +2,52 @@
 topic: "clavirt"
 seotitle: "Designing Recoverable Virtual Machine Operations"
 title: "Designing Recoverable Virtual Machine Operations"
-description: "A cold migration can leave two intact disks and one unanswered request. I use ownership, version checks and a separate start to decide what can safely happen next."
+description: "An interrupted cold migration can leave two intact copies of a VM. Ownership, revision history and the first destination boot determine whether rollback is safe."
 slugid: "recoverable-vm-operations"
 date: "2026-12-16T15:47:01Z"
-lastmod: "2026-12-16T15:47:01Z"
+lastmod: "2026-12-16T19:47:18Z"
 related: ["/projects/clavirt","/articles/virtual-infrastructure-control-plane"]
 ---
 
-## A timeout is an incomplete observation
+## Three outcomes behind one timeout {#a-timeout-is-an-incomplete-observation}
 
-Consider a stopped VM moving between two hosts. The operator’s terminal loses its connection. The copy may be incomplete, the destination may already be defined, or the journal may have committed the handover just before the connection closed.
+A VM is off for a cold migration. The client disconnects. From the terminal, three outcomes look identical. The transfer could still be running, the destination could already be registered, or the ownership change could have committed just before the reply was lost.
 
-Rerunning the whole transfer is tempting. I could overwrite a good copy, create a second request for the same change or bring back a machine whose replacement has already accepted writes. My recovery procedure starts by reconstructing the original operation.
+Repeating the entire transfer could overwrite a good copy. Starting the old guest could discard writes already accepted by its replacement. In [CLAVIRT](/projects/clavirt/), recovery starts with the original operation.
 
-## Three identities worth keeping separate
+## Request, VM and storage identity {#three-identities-worth-keeping-separate}
 
-**Request identity** answers whether this is the same intended change. I keep the idempotency key and the original parameters together. The same key with a different destination cannot stand for the same migration.
+**Request identity** combines the idempotency key with the original parameters. Changing the destination under the same key describes a different migration.
 
-**VM identity and version** tell me which machine the operation was allowed to change. A matching name is insufficient. A later start and stop can leave the same visible power state with a different history.
+**VM identity** includes the machine identifier and revision. A guest can start and stop again while keeping the same name and apparent power state.
 
-**Storage identity** tells me whether I am looking at the right bytes. I check the disk set and its backing dependencies. For a layered disk image, copying just the top image can leave it dependent on a backing file that the destination cannot read.
+**Storage identity** extends to the dependencies of every disk. A top layer can copy cleanly and pass a hash check while its backing file remains accessible only on the source. The destination still lacks part of the data.
 
-## Why I separate registration from startup
+## The pause before startup {#why-i-separate-registration-from-startup}
 
-One approach would combine copy, registration and boot into a single user action. That is convenient until the operator needs to distinguish “ready to run” from “has already written data.” I keep a deliberate pause between those two states in the cold migration path.
+Cold migration includes copy and verification time in the outage. That interval gives the operator a chance to inspect the destination before the guest can write to it.
 
-1. Verify that the source is off, check capacity and rule out a conflicting destination.
-2. Copy and verify the disk set. Keep the original intact.
-3. Register the destination with libvirt while it is off. Confirm the definition and record the ownership change.
-4. Read back the owner and version. Issue a separate start, then check the guest and application.
+1. Verify that the source is off, confirm capacity and rule out a conflicting destination.
+2. Copy and verify the disk set and its dependencies. Keep the original intact.
+3. Register the destination domain with libvirt while it is off. Verify its definition and record the ownership change.
+4. Read back the owner and revision. Start the guest separately and check the application.
 
-The downtime includes the copy and verification. I accept that cost when I need a clear opportunity to inspect the result before a guest can write.
+## Two ways to lose the reply {#working-through-the-interruption}
 
-## Working through the interruption
+Suppose the destination domain exists while the journal still shows a transfer in progress. Resuming requires tying the verified copy to the original request and establishing the state of both hosts. Any discrepancy keeps the source protected and the destination intact for inspection.
 
-Suppose the destination already has a domain definition and the journal still shows the move in progress. I look up the original operation, its recorded progress and the actual state on both hosts. The existence of the domain proves very little on its own.
+A reply can also disappear after handover. If the journal already names the destination at the expected new revision, issuing another transfer would repeat completed work. The original record identifies the next unfinished step.
 
-If the operation owns the verified copy and the required checks pass, I can resume the original intent. If the transfer outcome is unknown, I keep the source protected and the partial destination intact. A fresh key would describe another operation and make the evidence harder to interpret.
+## When the rollback window closes {#a-rollback-window-that-closes-on-first-use}
 
-There is a second interruption worth testing. The ownership commit may have succeeded while its response was lost. The useful check now is whether the journal already names the destination at the expected new revision. Sending another move would be the wrong recovery action.
+Suppose the move committed at revision 18. If that revision is still current and the destination has never started, the retained source may still be usable. Both sides must be off, identities and disk contents must match, and the reverse handover must commit before startup.
 
-## A rollback window that closes on first use
+Now suppose the new guest started, wrote a single database row and stopped. Both machines are off again. The old copy lacks that row. Even if the operator cannot see the individual write, a start followed by a stop is enough to rule out a simple return to the source.
 
-Imagine that the move committed at revision 18 and the destination has never started. A return to the retained source is a candidate only while the committed revision remains unchanged. I check both sides are off, verify identities and disk contents again, and wait for a confirmed reverse ownership change before allowing a start.
+Recovery preserves the current owner and both copies. The choices are to move the current data back or restore a known recovery point within an explicit data loss budget.
 
-Now start the destination, let the application write one record, then stop it. Both machines are off again. Their histories differ by at least one write. Even if I cannot observe that write directly, a start followed by a stop has already closed the simple rollback window.
+## Testing the boundary {#how-i-test-the-boundary}
 
-I retain the current owner and both copies. The next decision is whether to transfer the current bytes back or restore a known recovery point with an explicit data-loss budget. Automatically picking the older copy would turn a recoverable interruption into silent data loss.
+Tests cover refusal of a running source, insufficient capacity and an occupied destination. A separate case rejects cleanup of an unfinished transfer. An unknown outcome must keep the operation guarded.
 
-## How I test the boundary
-
-I use tests that refuse a running source, insufficient capacity, an occupied destination and cleanup of an unfinished transfer. I also check that an uncertain outcome keeps the operation guarded. These are useful tests even when no VM boots.
-
-On a test system I need more evidence. I check that only one side is authorized, start the guest separately and read a known application record. A successful transfer and a running QEMU process answer different questions. Neither tells me whether the application sees the expected data.
-
-That distinction also guides my [disaster recovery checks](/projects/clavirt/#recovery). I keep the older recovery point until I know which application state I have actually recovered.
+Lab validation requires more evidence. Only one host may start the guest, the guest must boot and the application must read a known record. The same principle applies to [disaster recovery](/projects/clavirt/#recovery). The previous recovery point stays available until the application data has been verified.

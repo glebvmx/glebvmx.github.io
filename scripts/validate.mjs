@@ -4,8 +4,13 @@ import {load} from 'cheerio'
 import {XMLValidator,XMLParser} from 'fast-xml-parser'
 import sharp from 'sharp'
 import jsonld from 'jsonld'
+import {firstPerson,technicalCopy} from './voice.mjs'
 import {moves} from './routes.mjs'
 
+function checkVoice(copy,path){
+  const match=firstPerson(copy)
+  assert.equal(match,undefined,path+' contains first-person wording: '+match)
+}
 const base='https://glebvmx.github.io'
 const captures=JSON.parse(fs.readFileSync('data/captures.json'))
 const referencedCaptures=new Set()
@@ -51,6 +56,8 @@ for(const f of html){
   assert.equal($('h1').length,1)
   if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
+  const technical=en!==base+'/' && en!==base+'/about/'
+  if(technical)checkVoice(technicalCopy($),f)
   if(moves.has(f)){
     const path=moves.get(f)
     assert.equal($('link[rel=canonical]').attr('href'),base+path)
@@ -94,6 +101,7 @@ for(const f of html){
   const graph=ld['@graph'], page=graph.at(-1)
   assert.equal(graph[0]['@id'],base+'/#person')
   assert.equal(page.author['@id'],graph[0]['@id'])
+  if(technical)checkVoice([page.name,page.description,page.mainEntity?.headline].join(' '),f+' JSON-LD')
   assert.equal(page.url,url)
   assert.equal(page.inLanguage,lang)
   assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
@@ -107,7 +115,7 @@ for(const f of html){
     assert.equal($('article a[href^="https://github.com/"]').length,0)
     assert.equal($('.architecture svg[role="img"] title').length,2)
     const anchors=hop?['architecture','kernel','userland','boot-tests','failures','status','tradeoffs']:['architecture','interrupted-start','failures','recovery','practice']
-    if(hop)assert.equal($('.prose h3').length,8)
+    if(hop)assert.equal($('#failures').nextUntil('h2','h3').length,8)
     const shots=$('figure.capture')
     const expected=hop?['hop-console','hop-trial','hop-fallback','hop-confirmed']:['clavirt-reconcile','clavirt-repeat']
     assert.deepEqual(shots.toArray().map(shot=>shot.attribs.id),expected)
@@ -151,6 +159,7 @@ assert.deepEqual(new Set(files.filter(f=>f.startsWith('evidence/'))),
   new Set(Object.keys(captures).map(k=>'evidence/'+k+'.png')))
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
+checkVoice(text('llms.txt').replace(/https?:\/\/\S+/g,''),'llms.txt')
 for(const [,raw] of text('llms.txt').matchAll(/\]\((https:[^)]+)\)/g))check(raw,base)
 for(const [,raw] of text('site.css').matchAll(/url\(([^)]+)\)/g))check(raw,base)
 const xml=f=>{
@@ -170,7 +179,9 @@ for(const m of xml('sitemap.xml').sitemapindex.sitemap){
 assert.deepEqual(map,urls)
 assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
 for(const f of ['index.xml','ru/index.xml']){
-  const items=xml(f).rss.channel.item
+  const channel=xml(f).rss.channel
+  const items=channel.item
+  checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
   for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','linux-network-os-go-userland','network-appliance-kernel-upgrades']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))

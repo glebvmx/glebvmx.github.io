@@ -3,8 +3,8 @@ title: "CTX"
 description: "CTX is engineering context infrastructure for AI agents. It stores tasks, decisions and evidence in PostgreSQL and ties citations to a specific Git commit."
 slugid: "ctx"
 date: "2026-12-16"
-lastmod: "2026-12-16"
-short: "Engineering context platform for AI agents. Hand off tasks, decisions and evidence tied to exact Git commits."
+lastmod: "2026-12-16T19:49:49Z"
+short: "An engineering context platform for AI agents. Tasks and decisions retain links to evidence at specific Git commits."
 weight: 3
 tech: ["PostgreSQL","Python","FastAPI","Git"]
 related: ["/articles/why-ctx"]
@@ -12,7 +12,7 @@ related: ["/articles/why-ctx"]
 
 ## Why CTX exists
 
-I built CTX to keep engineering work moving between independent agents and development sessions. I needed a new session to recover what had already been investigated, which decisions were current and what still blocked a release.
+CTX grew out of the need to continue engineering work across independent agents and development sessions. A new session needs the results of earlier investigations, the decisions still in force and the conditions blocking a release.
 
 ## The engineering problem
 
@@ -24,9 +24,9 @@ A Python service exposes a FastAPI interface to agents, the CLI and a read-only 
 
 ## How it works
 
-1. Import files from a pinned Git commit. Each passage carries a path, line range and content hash.
-2. Verify a candidate corpus and promote it transactionally. Resolve the namespace to a concrete corpus ID for the session.
-3. Search with PostgreSQL full-text ranking or exact path and symbol matches. Fetch a passage by ID to verify the citation.
+1. CTX imports files from a pinned Git commit. Each passage carries a path, line range and content hash.
+2. A verified corpus becomes active in one transaction. Each session resolves the namespace to a specific corpus ID.
+3. PostgreSQL ranks full-text matches and supports exact path and symbol lookups. An agent can retrieve the passage by ID to verify a citation.
 
 ## Agent integration
 
@@ -34,7 +34,7 @@ A second agent reads the task history, checks dependencies and attaches evidence
 
 ## Reliability and recovery
 
-The previous corpus pointer supports rollback. Database loss needs a different procedure. Restore PostgreSQL in isolation, reconnect with the intended grants, and compare the active corpus, a known citation and the associated task and context revisions.
+The previous corpus pointer supports rollback. Recovering lost task history requires an isolated PostgreSQL restore, verification of access grants and a comparison of the active corpus, a known citation and the associated task and context revisions.
 
 ## Quality and evaluation
 

@@ -1,50 +1,48 @@
 ---
 topic: "hop-nos"
-seotitle: "The HOP NOS Userland in Go"
-title: "Building the HOP NOS Userland in Go"
-description: "How I split startup between PID 1 and a Go gateway in HOP NOS, read Linux routes through Netlink and recover from an interrupted routing policy change."
+seotitle: "Building a Network Operating System Userland in Go"
+title: "Building a Network Operating System Userland in Go"
+description: "Replacing a Linux route can invalidate a pending deletion. The HOP NOS gateway reads kernel state through Netlink before committing a routing policy."
 slugid: "linux-network-os-go-userland"
 date: "2026-12-16T16:39:00Z"
-lastmod: "2026-12-16T17:27:40Z"
+lastmod: "2026-12-16T19:47:52Z"
 related: ["/projects/hop-nos","/articles/network-appliance-kernel-upgrades","/articles/virtual-infrastructure-control-plane"]
 ---
 
-## What has to work first?
+## A console before the gateway starts {#what-has-to-work-first}
 
-When I assemble a [HOP NOS](/projects/hop-nos/) image, I imagine stopping boot just before the gateway starts. I already need a console and a way to find out whether persistent storage mounted. If diagnostics depend on a healthy gateway, I lose them just when I need them.
+Suppose the gateway fails to start. The operator needs a console to find out whether persistent storage mounted. Putting the gateway in charge of the console would remove that diagnostic path at precisely the wrong time.
 
-I split machine startup from network configuration. My Go init program runs as PID 1. It mounts filesystems, serves the console and supervises child processes. The gateway has a separate job. It restores committed network state and reports readiness.
+[HOP NOS](/projects/hop-nos/) separates machine startup from network recovery. A Go init program runs as PID 1, mounts filesystems, serves the console and supervises child processes. The gateway restores committed network state and reports readiness.
 
-## Where the console hands off to the gateway {#userland}
+## What the console can tell an operator {#userland}
 
-Can I delete an old route? To answer that, I need to know who owns the entry and what the kernel installed in its place. A short summary works for a person at the console. The gateway needs to distinguish an empty result from a failed read. If the read failed, I cannot assume the route is gone.
+The [recorded session](/projects/hop-nos/#cli) shows `Gateway ready`. The service has reported readiness. Deciding whether an old route can be removed takes more detailed evidence about ownership and the entry the kernel currently holds.
 
-I use Netlink directly from Go for part of this work. The gateway decodes the kernel response, compares the route key and reads the table back after writing. Maintaining my own userland means testing that code and its error paths across kernel releases.
+The gateway implements some network operations directly in Go over Netlink. A successful read with no entries and a failed read can both leave the caller with an empty list. A failed read leaves the route state unknown. Treating that as permission to proceed would be unsafe.
 
-The [recorded console session](/projects/hop-nos/#cli) illustrates another boundary. The console reports that the gateway is ready. I still need a request from a client to verify packet forwarding.
+## How cleanup can remove a new route {#why-i-read-routes-back}
 
-## Why I read routes back
+The gateway computes the desired set, reads existing rules and checks ownership of the entries it needs to change. It records the operation before writing. New routes go in before obsolete ones come out.
 
-Consider a policy change that replaces some routes and retires others. The gateway computes the desired set, reads existing rules and checks that it owns the entries it needs to change.
+A replacement under the same key can displace the previous route immediately. A deletion list prepared before the replacement still contains that key. Executing it blindly could delete the route the gateway just installed.
 
-It records the operation before applying changes. It installs new routes before removing stale ones. Replacing an entry with the same key can displace the old route immediately. Blindly executing a deletion list prepared before the replacement could remove the result of the operation itself.
+Before committing the next policy generation, the gateway reads the kernel tables again and compares them with the computed set. An acknowledgement for an individual write covers only that write.
 
-The final check compares routes read from the kernel with the computed set. Only after that check can the gateway record the new generation as active.
+## Interrupting a route write {#testing-recovery}
 
-## Testing recovery
+A test interrupts the policy change during a route write. Persistent storage holds the committed generation and a record of unfinished work. Recovery depends on how the two relate.
 
-In a test I interrupt a policy change during a route write. Persistent storage holds the committed generation and a record of unfinished work. I exercise three cases.
-
-| Failure point | What I check |
+| Failure point | Expected behavior |
 | --- | --- |
-| Before the new generation commits | Boot can restore the committed baseline if the pending work belongs to this change |
-| After commit, while the record still exists | Recovery recognizes a completed step. A competing write stays blocked until recovery finishes |
-| The pending operation belongs to another change | Recovery stops and leaves the other record intact |
+| Before the new generation commits | Boot can restore the committed baseline if the pending change belongs to this operation. |
+| After commit, before cleanup | Recovery recognizes the completed step. A competing write waits for reconciliation to finish. |
+| The record belongs to another operation | Recovery stops and preserves the other record. |
 
-A separate test replaces the available data file between attempts. A retry must use the snapshot pinned to the original operation. Otherwise the retry could install a different set of routes while appearing to finish the same change.
+A separate test replaces the available input file between attempts. A retry must use the snapshot pinned to the initial request. Otherwise the same operation could install two different sets of routes.
 
-## What still needs hardware
+## From fault injection to client traffic {#what-still-needs-hardware}
 
-A test lets me stop a write at a precise point. QEMU lets me check that the assembled image boots and preserves state across reboots. On a physical appliance I add a client traffic check and repeat it after refreshing routing data.
+A test can interrupt a write at a precise point. QEMU adds a complete image boot and a persistence check across restarts. On hardware, a client request exercises the physical adapter. The appliance must carry that traffic again after a routing data refresh.
 
-I keep three questions separate during an investigation. Is the process running? Do the installed routes match the plan? Does the client receive a reply? Each answer comes from a different observation. I need all three before I can close the investigation.
+The three observations distinguish a failed process, an unexpected kernel table and a connectivity failure despite a matching configuration.
