@@ -1,0 +1,13 @@
+{{- $id := .Get 0 -}}
+{{- $item := index site.Data.captures $id -}}
+{{- $lang := site.Language.Lang -}}
+{{- $u := index site.Data.ui $lang -}}
+{{- $caption := index $item $lang -}}
+{{- $src := printf "/evidence/%s.png" $id -}}
+<figure class="capture" id="{{ $id }}">
+  <figcaption><time datetime="{{ $item.date }}">{{ $item.date | time.Format ":date_medium" }}</time> · {{ $caption }}</figcaption>
+  <a href="{{ $src }}" aria-label="{{ $u.expand }} · {{ $caption }}">
+    <img src="{{ $src }}" width="{{ $item.width }}" height="{{ $item.height }}" loading="lazy" decoding="async" alt="{{ $caption }}">
+  </a>
+  <details><summary>{{ $u.transcript }}</summary><pre>{{ $item.text }}</pre></details>
+</figure>
