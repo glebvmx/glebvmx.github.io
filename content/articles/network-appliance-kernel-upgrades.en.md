@@ -5,8 +5,8 @@ title: "Kernel Upgrades in Network Appliances: Validation, Failure Modes and Rec
 description: "A network driver disappeared from the resolved configuration during the HOP NOS move from Linux 6.12 to 7.x. How I caught it and what I test on hardware."
 slugid: "network-appliance-kernel-upgrades"
 date: "2026-12-16T16:39:01Z"
-lastmod: "2026-12-16T16:39:01Z"
-related: ["/projects/hop-nos","/articles/linux-network-os-go-buildroot","/articles/recoverable-vm-operations"]
+lastmod: "2026-12-16T17:27:40Z"
+related: ["/projects/hop-nos","/articles/linux-network-os-go-userland","/articles/recoverable-vm-operations"]
 ---
 
 ## The missing driver
@@ -43,7 +43,7 @@ I keep the interrupted run, correlate the timing with kernel events and check wh
 
 I ran the full cycle on hardware with Linux 6.12.121-hardened. After the first trial I returned to 6.12.118-hardened, booted the candidate a second time and confirmed it. At each transition I checked which image was actually running and whether the saved data was available.
 
-For the 7.x trial, 6.12.121 served as the return path. A second boot entry helps only if the appliance can hand control back to the bootloader. A hung device may require console access and a reset. The independent recovery environment needs its own test.
+On 14 December I booted Linux 7.3.8 on hardware, returned to 6.12.121 after the unconfirmed trial, then booted and confirmed 7.3.8. [Three records from that run](/projects/hop-nos/#boot-tests) show the active and confirmed slots at each step. A second boot entry helps only if the appliance can hand control back to the bootloader. A hung device may require console access and a reset. The independent recovery environment needs its own test.
 
 ## Deciding whether to release
 

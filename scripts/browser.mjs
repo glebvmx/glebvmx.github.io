@@ -3,7 +3,8 @@ import {AxeBuilder} from '@axe-core/playwright'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {serve,origin} from './server.mjs'
-const paths=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html')).map(f=>'/'+f.replace(/index\.html$/,''))
+import {moves} from './routes.mjs'
+const paths=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html')&&!moves.has(f)).map(f=>'/'+f.replace(/index\.html$/,''))
 fs.mkdirSync('reports',{recursive:true})
 await serve(async()=>{
   const browser=await chromium.launch()
@@ -25,6 +26,11 @@ await serve(async()=>{
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
+          for(const shot of await page.locator('figure.capture img').all()){
+            await shot.scrollIntoViewIfNeeded()
+            await shot.evaluate(el=>el.decode())
+            assert(await shot.evaluate(el=>el.naturalWidth>=1200 && el.getBoundingClientRect().right<=innerWidth))
+          }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
           assert.equal(await diagram.locator('.component').count(),route.endsWith('/hop-nos/')?9:10)
@@ -52,13 +58,22 @@ await serve(async()=>{
           }
         }
       }
+      for(const [file,path] of moves){
+        await page.goto(origin+'/'+file.replace(/index.html$/,''))
+        await page.waitForURL(origin+path,{timeout:7000})
+        if(js){
+          const oldSection=file.startsWith('ru/')?'какие-компоненты-я-оставил-в-buildroot':'what-i-kept-in-buildroot'
+          await page.goto(origin+'/'+file.replace(/index.html$/,'')+'#'+oldSection)
+          await page.waitForURL(origin+path+'#userland',{timeout:7000})
+        }
+      }
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
         assert.equal(await projects.count(),4)
         const links=projects.nth(0).locator('.links a').or(projects.nth(1).locator('.links a'))
-        assert.equal(await links.count(),6)
-        for(let i=0;i<6;i++){
+        assert.equal(await links.count(),10)
+        for(let i=0;i<10;i++){
           const expected=await links.nth(i).getAttribute('href')
           assert(expected.startsWith(prefix))
           await links.nth(i).click()

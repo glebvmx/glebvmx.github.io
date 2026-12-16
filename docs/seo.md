@@ -8,11 +8,11 @@ Use the exact URL prefix `https://glebvmx.github.io/`. The hosted site controls 
 2. Add the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Import a verified Search Console property if offered, or use meta verification. Set `msvalidate` to the public content value for `msvalidate.01`.
 3. Add the same HTTPS property in [Яндекс Вебмастере](https://webmaster.yandex.ru/). Follow the [HTML verification instructions](https://yandex.ru/support/webmaster/ru/service/rights) and set `yandex-verification`.
 4. Deploy the three configured values through a PR. Check the live homepage source, complete verification in each console and retain the public tags. Keep passwords, API keys and session credentials out of the site.
-5. Submit [the sitemap index](https://glebvmx.github.io/sitemap.xml) in each console. Confirm both language maps can be fetched and processed. Record processing errors separately from the number of indexed URLs.
+5. Submit [the sitemap index](https://glebvmx.github.io/sitemap.xml) in each console. Confirm the English map at `/sitemap-en.xml` and Russian map at `/ru/sitemap.xml` can be fetched and processed. Keep the default language map at the site root so all listed URLs fall under its directory. Record processing errors separately from the number of indexed URLs.
 
 ## Checking discovery
 
-Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, Russian root, both CTX pages and both article pairs. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
+Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, Russian root, both CLAVIRT and HOP NOS pages, the Go userland article in each language and the CTX pages. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
 
 Review clicks, impressions and query trends by language and page monthly. Compare equivalent date windows for the two name spellings, the GitHub handle, project names and engineering topics. Investigate crawl errors, unexpected canonicals and localized pages returning a fallback language. No visitor analytics are required for this process.
 
