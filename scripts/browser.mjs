@@ -24,16 +24,19 @@ await serve(async()=>{
         if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
-        if(route.endsWith('/projects/clavirt/')){
+        if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
-          assert.equal(await diagram.locator('.component').count(),10)
+          assert.equal(await diagram.locator('.component').count(),route.endsWith('/hop-nos/')?9:10)
           assert.equal(await diagram.locator('.controller .detail').evaluate(el=>getComputedStyle(el).fill),'rgb(255, 255, 255)')
           const overflow=await diagram.locator('.component text').evaluateAll(labels =>
             labels.filter(label => label.getBBox().width > label.parentNode.querySelector('rect').getBBox().width - 6)
               .map(label => label.textContent))
           assert.deepEqual(overflow,[])
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
+        }
+        if(await page.locator('.project').count()){
+          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench'])
         }
         if(await page.locator('.docs').count()){
           const headings=await page.locator('.prose h2').count()
@@ -52,10 +55,10 @@ await serve(async()=>{
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
-        assert.deepEqual(await projects.locator('h3').allTextContents(),['CTX','CLAVIRT','LLM Bench','HOP NOS'])
-        const links=projects.nth(1).locator('.links a')
-        assert.equal(await links.count(),3)
-        for(let i=0;i<3;i++){
+        assert.equal(await projects.count(),4)
+        const links=projects.nth(0).locator('.links a').or(projects.nth(1).locator('.links a'))
+        assert.equal(await links.count(),6)
+        for(let i=0;i<6;i++){
           const expected=await links.nth(i).getAttribute('href')
           assert(expected.startsWith(prefix))
           await links.nth(i).click()

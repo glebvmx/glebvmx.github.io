@@ -22,7 +22,7 @@
         <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
         <a href="{{ if and (eq site.Language.Lang "ru") (eq $.Params.slugid "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ .docs }}{{ end }}">{{ $u.docs }}</a>
         <a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a>
-      {{ else }}<small>{{ if $cv }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
+      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
       </div>
       <div class="stack">{{ delimit .Params.tech " · " }}</div>
     {{ end }}
