@@ -5,7 +5,7 @@ seotitle: "CLAVIRT — Virtual Infrastructure Platform"
 description: "I built CLAVIRT to manage KVM virtual machines on Linux. Its Go control plane tracks ownership, checks storage and records what to recover after a failure."
 slugid: "clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-16"
+lastmod: "2026-12-16T16:15:10Z"
 short: "I built a Go control plane for KVM with a SQLite recovery journal. In one API restart check, all 14 VM processes kept running."
 weight: 2
 tech: ["Go","KVM","libvirt","SQLite"]
@@ -14,9 +14,11 @@ related: ["/articles/virtual-infrastructure-control-plane","/articles/recoverabl
 
 ## Why I built a control plane
 
-A client asks to move a virtual machine. The connection drops just as the destination finishes copying its disks. I now have two copies, a silent client and a question that matters more than the transfer speed. Which copy can I safely start?
+Existing virtualization platforms handle everyday work well, from provisioning a VM to moving it between hosts. For my own infrastructure, I wanted to decide exactly when automation could resume after a failure and when it had to stop and wait for me.
 
-I wanted one place to answer that question across CLI sessions, automated changes and daemon restarts. CLAVIRT keeps the requested change, its owner and the evidence of completed work together. I use it on my own physical infrastructure. The source remains private.
+Suppose the disks finish copying just as the migration client loses its connection. Both hosts now have enough data to start the guest. Which one has the right to do so? Repeating the command could make recovery harder.
+
+That question shaped CLAVIRT. I separated copying the disks, handing over control and starting the guest. The journal records the original request and the steps I can verify. If ownership is still unclear, the destination stays off while I compare the journal with what actually happened on both hosts.
 
 ## Architecture {#architecture}
 
