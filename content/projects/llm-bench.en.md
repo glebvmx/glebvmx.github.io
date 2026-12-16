@@ -5,7 +5,7 @@ slugid: "llm-bench"
 date: "2026-12-16"
 lastmod: "2026-12-16"
 short: "Reproducible LLM evaluation on real DevOps and SRE tasks using infrastructure tools and independent judging."
-weight: 2
+weight: 3
 tech: ["Terraform","Kubernetes","Go","Python"]
 related: ["/articles/evaluating-llms"]
 ---

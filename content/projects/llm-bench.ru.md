@@ -5,7 +5,7 @@ slugid: "llm-bench"
 date: "2026-12-16"
 lastmod: "2026-12-16"
 short: "Воспроизводимая оценка языковых моделей на задачах DevOps и SRE с проверкой кода и независимой оценкой ответов."
-weight: 2
+weight: 3
 tech: ["Terraform","Kubernetes","Go","Python"]
 related: ["/articles/evaluating-llms"]
 ---

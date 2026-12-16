@@ -5,7 +5,7 @@ slugid: "hop-nos"
 date: "2026-12-16"
 lastmod: "2026-12-16"
 short: "A Linux-based network operating system for appliances, with a focus on routing and configuration management."
-weight: 3
+weight: 4
 tech: ["Linux","Go","Routing"]
 related: ["/engineering"]
 ---
