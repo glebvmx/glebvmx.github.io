@@ -1,11 +1,11 @@
 ---
 topic: "hop-nos"
-seotitle: "A Linux Network OS with Go and Buildroot"
-title: "Building a Linux-based Network Operating System with Go and Buildroot"
-description: "How I split boot and network management between Go and a Buildroot userland, then test what happens when a route change stops halfway through."
-slugid: "linux-network-os-go-buildroot"
+seotitle: "The HOP NOS Userland in Go"
+title: "Building the HOP NOS Userland in Go"
+description: "How I split startup between PID 1 and a Go gateway in HOP NOS, read Linux routes through Netlink and recover from an interrupted routing policy change."
+slugid: "linux-network-os-go-userland"
 date: "2026-12-16T16:39:00Z"
-lastmod: "2026-12-16T16:39:00Z"
+lastmod: "2026-12-16T17:27:40Z"
 related: ["/projects/hop-nos","/articles/network-appliance-kernel-upgrades","/articles/virtual-infrastructure-control-plane"]
 ---
 
@@ -15,13 +15,13 @@ When I assemble a [HOP NOS](/projects/hop-nos/) image, I imagine stopping boot j
 
 I split machine startup from network configuration. My Go init program runs as PID 1. It mounts filesystems, serves the console and supervises child processes. The gateway has a separate job. It restores committed network state and reports readiness.
 
-## What I kept in Buildroot
+## Where the console hands off to the gateway {#userland}
 
-An operator still needs a shell, system libraries and diagnostic tools. I pin Buildroot and its inputs, build that environment and include it alongside my own programs. This image uses Bash and musl. My init program retains control of the boot sequence.
+Can I delete an old route? To answer that, I need to know who owns the entry and what the kernel installed in its place. A short summary works for a person at the console. The gateway needs to distinguish an empty result from a failed read. If the read failed, I cannot assume the route is gone.
 
-I draw the boundary by asking who consumes the output. For a utility an operator uses during an occasional investigation, the cost of a replacement may outweigh the benefit. When a program repeatedly parses text to decide whether to remove a route, I care about the exact fields returned and the distinction between an empty result and a failed read. I use Netlink directly from Go for some of those operations.
+I use Netlink directly from Go for part of this work. The gateway decodes the kernel response, compares the route key and reads the table back after writing. Maintaining my own userland means testing that code and its error paths across kernel releases.
 
-Taking that path makes me responsible for decoding kernel messages, handling errors and checking behavior across kernel releases. I move one operation at a time and keep an independent way to verify its effect.
+The [recorded console session](/projects/hop-nos/#cli) illustrates another boundary. The console reports that the gateway is ready. I still need a request from a client to verify packet forwarding.
 
 ## Why I read routes back
 

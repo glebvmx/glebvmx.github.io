@@ -5,7 +5,7 @@ seotitle: "CLAVIRT — Virtual Infrastructure Platform"
 description: "I built CLAVIRT to manage KVM virtual machines on Linux. Its Go control plane tracks ownership, checks storage and records what to recover after a failure."
 slugid: "clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-16T16:15:10Z"
+lastmod: "2026-12-16T17:28:43Z"
 short: "I built a virtual infrastructure platform for KVM. Its Go control plane records operations in SQLite so I can recover interrupted VM migrations."
 weight: 1
 tech: ["Go","KVM","libvirt","SQLite"]
@@ -27,6 +27,43 @@ That question shaped CLAVIRT. I separated copying the disks, handing over contro
 I use Ansible to bootstrap Linux hosts and roll out components. The CLI, web interface and Terraform provider submit changes through the management API. The API checks the caller’s project, role and permission for the operation. An authenticated connection alone gives no authority to move a VM.
 
 The Go daemon records an operation before the executor changes the host. SQLite stores VM versions, ownership, operation history and audit records. The executor calls libvirt directly. QEMU runs the guest using KVM. Disk contents live in storage, outside the journal. On ZFS-backed paths I verify the identity of the backing dataset before using a volume.
+
+## CLI in action {#cli}
+
+My Go client for the management API is `clavirtctl`. When a request is interrupted, I need two independent observations. I check what the controller decided through its API and what is running on the hypervisor through libvirt.
+
+This hypervisor inventory comes from my test environment on 4 November 2026. Six guests were running and three were shut off. The counts apply only to this snapshot of the test environment.
+
+{{< capture "clavirt-inventory" >}}
+
+{{< capture-note >}}
+
+## An interrupted VM start {#interrupted-start}
+
+I interrupted a start operation in the lab. The VM was off before the request. By the time I inspected the domain after the interruption, the hypervisor was already running it. The unfinished request alone could not tell me what had happened.
+
+{{< capture "clavirt-domain" >}}
+
+After restart, the controller could not establish the outcome and blocked the operation. The hypervisor knew that the guest process was running. The controller still needed to determine whether it could close the journal entry.
+
+{{< capture "clavirt-reconcile" >}}
+
+The reconciliation request returned HTTP 200. The duplicate start returned HTTP 409. I checked that the disk file retained its inode. Verifying the contents of that file would require a separate data integrity check.
+
+{{< capture "clavirt-repeat" >}}
+
+## Recovery and failure testing {#validation}
+
+This lab run on 4 November 2026 covered interruption of a VM start and protection against duplicate execution.
+
+| Check | Expected and observed behavior | Result |
+| --- | --- | --- |
+| Guest state | Establish the runtime state after interruption. The hypervisor reported a running guest. | PASS |
+| Reconciliation | Stop execution on an uncertain outcome. The controller blocked the operation for review. | PASS |
+| Duplicate start | Refuse a second start. The request returned HTTP 409. | PASS |
+| Recovery completion | Closing the operation requires a verified outcome. The record ends at the blocked state. | PARTIAL |
+
+Before allowing another change I check ownership, domain state and disks. [An interrupted migration](#failures) is a separate failure scenario.
 
 ## Five decisions that shape operations
 

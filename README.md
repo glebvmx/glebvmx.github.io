@@ -31,6 +31,12 @@ For a new version with changed inputs use Hugo Extended 0.145.0 and the locked N
 - Keep project paths under `content/projects/`. The repository never owns the project sites under `/ctx/` or `/llm-bench/`. See [search and maintenance](docs/seo.md).
 - Use only public sources. Never place resumes, contact information, internal addresses, credentials or operational logs in source files or the deploy directory.
 
+## Publishing operational evidence
+
+Use only reviewed, anonymized excerpts. Remove identifiers before rendering and keep the originals and private evidence ledger outside the repository. Inspect every image visually and with OCR. Store the metadata-free PNG in `static/evidence/` and its approved text, dimensions, date and localized captions in `data/captures.json`. Use the `capture` shortcode with the matching key. Keep lab results separate from production observations.
+
+The build moves the default language sitemap to the root and creates compatibility redirects after generating previews. To move an article, update the route map and redirect checks along with both translations.
+
 ## Deployment
 
 Use a public repository named `glebvmx.github.io` under `glebvmx`. Choose **Settings → Pages → GitHub Actions**. Preserve any existing history. Submit changes through a branch and PR. Check the deployment environment allows the main branch.
