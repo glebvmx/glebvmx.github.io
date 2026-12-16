@@ -8,10 +8,8 @@ lastmod: "2026-12-16"
 
 ## How to read the projects
 
-Start with [CTX](/projects/ctx/) for a worked example of carrying an engineering decision between sessions. Follow a citation to the source code, then check the release report to see which tests ran against that version.
+In [CLAVIRT](/projects/clavirt/) I explain who can start a VM after an interrupted migration. In [HOP NOS](/projects/hop-nos/) I cover kernel upgrades and recovery from a partial routing policy change. I keep both codebases private and publish architectural decisions and operational lessons here.
 
-For model evaluation, [LLM Bench](/projects/llm-bench/) links the task definitions, toolchain and public reports. The [articles](/articles/) examine what those tests can establish and where human review is still needed.
+## Open source {#public-sources}
 
-## Public sources
-
-Code, documentation and release history are available on [GitHub](https://github.com/glebvmx). For [CLAVIRT](/projects/clavirt/), I share the architecture and operating experience while keeping the source private. The HOP NOS page covers its design goals.
+[CTX](/projects/ctx/) preserves tasks and decisions across AI agent sessions. I use [LLM Bench](/projects/llm-bench/) to evaluate models on infrastructure tasks. You can find the code, documentation and releases for these projects on [GitHub](https://github.com/glebvmx).

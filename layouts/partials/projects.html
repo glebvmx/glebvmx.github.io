@@ -6,7 +6,7 @@
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if $release }}{{ $u.public }}{{ else if eq $id "clavirt" }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
+      <small>{{ if $release }}{{ $u.public }}{{ else if in (slice "clavirt" "hop-nos") $id }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
     </div>
     <p>{{ .Params.short }}</p>
     <div class="links">
@@ -14,6 +14,10 @@
         <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
         <a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ $u.platform }}</a>
         <a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ $u.recovery }}</a>
+      {{ else if eq $id "hop-nos" }}
+        <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
+        <a href="{{ "articles/linux-network-os-go-buildroot/" | relLangURL }}">{{ $u.userland }}</a>
+        <a href="{{ "articles/network-appliance-kernel-upgrades/" | relLangURL }}">{{ $u.kernel }}</a>
       {{ else if $release }}
         <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
         {{ if eq $id "ctx" }}

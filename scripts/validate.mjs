@@ -87,13 +87,21 @@ for(const f of html){
   assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
   if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
   if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
-  if(en===base+'/projects/clavirt/'){
+  const hop=en===base+'/projects/hop-nos/'
+  if(hop||en===base+'/projects/clavirt/'){
     assert.equal(page.mainEntity['@type'],'SoftwareApplication')
     assert.equal(page.mainEntity.operatingSystem,'Linux')
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
     assert.equal($('.architecture svg[role="img"] title').length,2)
-    for(const id of ['architecture','failures','recovery','practice'])assert.equal($('#'+id).length,1)
+    const anchors=hop?['architecture','kernel','userland','cli','failures','status','tradeoffs']:['architecture','failures','recovery','practice']
+    if(hop)assert.equal($('.prose h3').length,8)
+    for(const id of anchors)assert.equal($('#'+id).length,1)
+  }
+  if(/\/articles\/(linux-network-os-go-buildroot|network-appliance-kernel-upgrades)\//.test(url)){
+    assert.equal(page.mainEntity.about['@id'],base+'/projects/hop-nos/#software')
+    assert.equal(page.mainEntity.about.url,base+(lang==='ru'?'/ru':'')+'/projects/hop-nos/')
+    assert.equal($('article a[href^="http"]').length,0)
   }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
     const source=graph.find(n=>n['@type']==='SoftwareSourceCode')
@@ -124,7 +132,7 @@ assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
 for(const f of ['index.xml','ru/index.xml']){
   const items=xml(f).rss.channel.item
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations']){
+  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','linux-network-os-go-buildroot','network-appliance-kernel-upgrades']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))
