@@ -5,7 +5,7 @@ slugid: "hop-nos"
 date: "2026-12-16"
 lastmod: "2026-12-16"
 short: "Сетевая операционная система на Linux для управления маршрутизацией и конфигурацией сетевых устройств."
-weight: 3
+weight: 4
 tech: ["Linux","Go","Routing"]
 related: ["/engineering"]
 ---

@@ -1,7 +1,15 @@
 {{ $u := index site.Data.ui site.Language.Lang }}
+{{ $ru := eq site.Language.Lang "ru" }}
 <div class="cards">{{ range (site.GetPage "/projects").RegularPages.ByWeight }}
-<a class="card" href="{{ .RelPermalink }}">
-<div class="top"><span class="glyph">{{ partial "icon.html" .Params.slugid }}</span><h3>{{ .Title }}</h3>
-<small>{{ if index site.Data.releases .Params.slugid }}{{ $u.public }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ partial "icon.html" "out" }}</div>
+<div class="card">
+<div class="top"><span class="glyph">{{ partial "icon.html" .Params.slugid }}</span><h3><a class="project-link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+<small>{{ if index site.Data.releases .Params.slugid }}{{ $u.public }}{{ else if eq .Params.slugid "clavirt" }}{{ if $ru }}Закрытый код{{ else }}Closed source{{ end }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ partial "icon.html" "out" }}</div>
 <p>{{ .Params.short }}</p><div class="tags">{{ range .Params.tech }}<span>{{ . }}</span>{{ end }}</div>
-</a>{{ end }}</div>
+{{ if eq .Params.slugid "clavirt" }}
+<div class="card-reading">
+<a href="{{ .RelPermalink }}#architecture">{{ if $ru }}Архитектура{{ else }}Architecture{{ end }}</a>
+<a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ if $ru }}Зачем своя платформа{{ else }}Control plane{{ end }}</a>
+<a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ if $ru }}Восстановление ВМ{{ else }}VM recovery{{ end }}</a>
+</div>
+{{ end }}
+</div>{{ end }}</div>

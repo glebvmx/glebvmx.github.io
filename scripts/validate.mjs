@@ -75,6 +75,14 @@ for(const f of html){
   assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
   if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
   if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
+  if(en===base+'/projects/clavirt/'){
+    assert.equal(page.mainEntity['@type'],'SoftwareApplication')
+    assert.equal(page.mainEntity.operatingSystem,'Linux')
+    assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
+    assert.equal($('article a[href^="https://github.com/"]').length,0)
+    assert.equal($('.architecture svg[role="img"] title').length,2)
+    for(const id of ['architecture','failures','recovery','practice'])assert.equal($('#'+id).length,1)
+  }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
     const source=graph.find(n=>n['@type']==='SoftwareSourceCode')
     for(const key of ['license','codeRepository'])check(source[key],url)
@@ -101,7 +109,10 @@ assert.deepEqual(map,urls)
 assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
 for(const f of ['index.xml','ru/index.xml']){
   const items=xml(f).rss.channel.item
-  assert(items.length>=2)
+  const prefix=f.startsWith('ru/')?'/ru/':'/'
+  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations']){
+    assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
+  }
   for(const item of items)assert(urls.has(item.link))
 }
 console.log({html:html.length,structured:urls.size,sitemap:map.size,internal:links,external:external.size})
