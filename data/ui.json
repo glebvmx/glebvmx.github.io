@@ -1,0 +1,98 @@
+{
+  "en": {
+    "home": "Home",
+    "skip": "Skip to content",
+    "theme": "Switch theme",
+    "nav": "Main",
+    "crumb": "Breadcrumbs",
+    "role": "Reliability & Platform Engineering",
+    "explore": "Explore projects",
+    "notes": "Engineering notes",
+    "featured": "Featured projects",
+    "all": "All projects",
+    "public": "Open source",
+    "dev": "In development",
+    "principles": "Engineering principles",
+    "expertise": "Areas of expertise",
+    "latest": "Latest engineering articles",
+    "allPosts": "All articles",
+    "source": "Source code",
+    "docs": "Documentation",
+    "release": "Latest release",
+    "updated": "Updated",
+    "published": "Published",
+    "next": "Related reading",
+    "missing": "Page not found",
+    "lost": "This address does not point to a page. Browse the projects or return home.",
+    "oss": "I publish code, release checks and worked examples on GitHub. For backup and recovery, see my work on",
+    "focus": [
+      "Linux, Kubernetes and distributed systems",
+      "Networking, virtualization and infrastructure security",
+      "SRE, observability and platform engineering",
+      "Go, Python, automation and AI agents"
+    ],
+    "rules": [
+      [
+        "Safe defaults",
+        "Make a read the simplest operation. Require an explicit choice before changing state."
+      ],
+      [
+        "Predictable operations",
+        "Describe the expected state and check it again before committing a change."
+      ],
+      [
+        "Recovery by design",
+        "Rehearse the restore and decide what evidence will justify reopening traffic."
+      ]
+    ],
+    "intro": "20+ years building, operating and automating infrastructure."
+  },
+  "ru": {
+    "home": "Главная",
+    "skip": "К содержанию",
+    "theme": "Сменить тему",
+    "nav": "Основная",
+    "crumb": "Навигационная цепочка",
+    "role": "Надёжность и платформенная инженерия",
+    "explore": "К проектам",
+    "notes": "Заметки инженера",
+    "featured": "Избранные проекты",
+    "all": "Все проекты",
+    "public": "Открытый код",
+    "dev": "В разработке",
+    "principles": "Инженерные принципы",
+    "expertise": "Области работы",
+    "latest": "Новые статьи",
+    "allPosts": "Все статьи",
+    "source": "Исходный код",
+    "docs": "Документация",
+    "release": "Последний релиз",
+    "updated": "Обновлено",
+    "published": "Опубликовано",
+    "next": "По теме",
+    "missing": "Страница не найдена",
+    "lost": "По этому адресу страницы нет. Можно посмотреть проекты или вернуться на главную.",
+    "oss": "На GitHub я публикую код, результаты проверок релизов и примеры. Резервному копированию и восстановлению посвящён проект",
+    "focus": [
+      "Linux, Kubernetes и распределённые системы",
+      "Сети, виртуализация и безопасность инфраструктуры",
+      "SRE, наблюдаемость и платформенная инженерия",
+      "Go, Python, автоматизация и ИИ-агенты"
+    ],
+    "rules": [
+      [
+        "Безопасные настройки",
+        "По умолчанию система читает данные. Изменение состояния требует явного выбора."
+      ],
+      [
+        "Предсказуемые операции",
+        "Фиксирую ожидаемое состояние и повторно проверяю его перед записью."
+      ],
+      [
+        "Возможность восстановления",
+        "Репетирую восстановление и заранее определяю условия возврата трафика."
+      ]
+    ],
+    "intro": "Более 20 лет проектирую, эксплуатирую и автоматизирую инфраструктуру."
+  }
+}

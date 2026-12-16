@@ -1,0 +1,7 @@
+{{ $u := index site.Data.ui site.Language.Lang }}
+<div class="cards">{{ range (site.GetPage "/projects").RegularPages.ByWeight }}
+<a class="card" href="{{ .RelPermalink }}">
+<div class="top"><span class="glyph">{{ partial "icon.html" .Params.slugid }}</span><h3>{{ .Title }}</h3>
+<small>{{ if index site.Data.releases .Params.slugid }}{{ $u.public }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ partial "icon.html" "out" }}</div>
+<p>{{ .Params.short }}</p><div class="tags">{{ range .Params.tech }}<span>{{ . }}</span>{{ end }}</div>
+</a>{{ end }}</div>
