@@ -26,22 +26,25 @@ await serve(async()=>{
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
-          const blocks=page.locator('figure.capture pre')
+          const blocks=page.locator('figure.capture .transcript')
           assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?6:4)
           for(const block of await blocks.all()){
             assert(await block.isVisible())
             const layout=await block.evaluate(el=>{
-              const style=getComputedStyle(el.querySelector('code'))
+              const box=el.getBoundingClientRect()
+              const content=el.querySelector('code,td')
+              const cells=[...el.querySelectorAll('th,td')]
               return {
-                scroll:getComputedStyle(el).overflowX,
-                wrap:style.whiteSpace,
-                size:style.fontSize,
-                withinViewport:el.getBoundingClientRect().right<=innerWidth
+                size:getComputedStyle(content).fontSize,
+                fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1,
+                columns:cells.every(cell=>{
+                  const rect=cell.getBoundingClientRect()
+                  return rect.left>=box.left && rect.right<=box.right && cell.scrollWidth<=cell.clientWidth+1
+                    && getComputedStyle(cell).whiteSpace==='nowrap'
+                })
               }
             })
-            assert.deepEqual(layout,{
-              scroll:'auto',wrap:'pre',size:width<=620?'14px':'15px',withinViewport:true
-            })
+            assert.deepEqual(layout,{size:width<=620?'14px':'15px',fits:true,columns:true},name+' '+route)
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
