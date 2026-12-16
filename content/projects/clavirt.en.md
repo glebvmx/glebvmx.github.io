@@ -6,8 +6,8 @@ description: "I built CLAVIRT to manage KVM virtual machines on Linux. Its Go co
 slugid: "clavirt"
 date: "2026-12-16"
 lastmod: "2026-12-16T16:15:10Z"
-short: "I built a Go control plane for KVM with a SQLite recovery journal. In one API restart check, all 14 VM processes kept running."
-weight: 2
+short: "I built a virtual infrastructure platform for KVM. Its Go control plane records operations in SQLite so I can recover interrupted VM migrations."
+weight: 1
 tech: ["Go","KVM","libvirt","SQLite"]
 related: ["/articles/virtual-infrastructure-control-plane","/articles/recoverable-vm-operations"]
 ---

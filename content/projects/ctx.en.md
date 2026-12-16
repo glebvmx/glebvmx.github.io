@@ -4,8 +4,8 @@ description: "CTX is engineering context infrastructure for AI agents. It stores
 slugid: "ctx"
 date: "2026-12-16"
 lastmod: "2026-12-16"
-short: "Persistent engineering context for AI agents. Hand off tasks, decisions and evidence tied to exact Git commits."
-weight: 1
+short: "Engineering context platform for AI agents. Hand off tasks, decisions and evidence tied to exact Git commits."
+weight: 3
 tech: ["PostgreSQL","Python","FastAPI","Git"]
 related: ["/articles/why-ctx"]
 ---

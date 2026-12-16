@@ -1,6 +1,6 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Infrastructure reliability, platform engineering and AI-assisted development. English and Russian editions.
+> Senior SRE and Platform Engineer. I design and operate a KVM platform and a Linux network operating system. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
@@ -9,21 +9,29 @@
 
 ## Projects
 
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
+- [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
+- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is my closed-source Linux network operating system. I cover Go services, Buildroot, kernel qualification and recovery.
+- [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
-- [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
 - [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
-- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system in development.
 
 ## Articles
 
+- [Building a Linux-based Network Operating System with Go and Buildroot](https://glebvmx.github.io/articles/linux-network-os-go-buildroot/)
+- [Kernel upgrades in network appliances](https://glebvmx.github.io/articles/network-appliance-kernel-upgrades/)
 - [Why I Built My Own Virtual Infrastructure Control Plane](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
 - [Designing Recoverable Virtual Machine Operations](https://glebvmx.github.io/articles/recoverable-vm-operations/)
 - [Why I Built CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
+
+## Статьи на русском
+
+- [Сетевая ОС на Linux, Go и Buildroot](https://glebvmx.github.io/ru/articles/linux-network-os-go-buildroot/)
+- [Обновление ядра на сетевом устройстве](https://glebvmx.github.io/ru/articles/network-appliance-kernel-upgrades/)
 - [Зачем я разработал платформу виртуализации](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
 - [Восстанавливаемые операции с ВМ](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
 - [Статьи на русском](https://glebvmx.github.io/ru/articles/)

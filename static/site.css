@@ -128,7 +128,7 @@ aside a{display:block;padding-block:6px}
 .architecture{margin:26px 0;container-type:inline-size}
 .architecture svg{display:block;width:100%;height:auto}
 .architecture .map-compact{display:none}
-.architecture .plane{font:14px var(--mono);letter-spacing:1px;fill:var(--blue)}
+.architecture .plane,.architecture .hop-plane{font:14px var(--mono);letter-spacing:1px;fill:var(--blue)}
 .component rect{stroke:var(--muted);stroke-opacity:.65;fill:var(--paper)}
 .component text{font-size:16px;font-weight:620;fill:var(--ink)}
 .component .detail{font-size:14px;font-weight:430;fill:var(--body)}
@@ -140,7 +140,7 @@ aside a{display:block;padding-block:6px}
   .architecture .map-wide{display:none}
   .map-compact .component text{font-size:14px}
   .map-compact .component .detail{font-size:13px}
-  .map-compact .plane{font-size:12px}
+  .map-compact .plane,.map-compact .hop-plane{font-size:12px}
   .map-compact .plane text:last-child{transform:translateX(154px);text-anchor:middle}
 }
 @media(max-width:1120px){
