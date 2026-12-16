@@ -9,7 +9,7 @@ await serve(async()=>{
   const browser=await chromium.launch()
   try{
     let errors=0
-    for(const [name,width,height,colorScheme,js] of [['desktop',1440,980,'light',true],['mobile',390,844,'dark',true],['small',320,650,'light',false]]){
+    for(const [name,width,height,colorScheme,js] of [['desktop',1440,980,'light',true],['laptop',1024,768,'light',false],['tablet',768,1024,'dark',false],['mobile',390,844,'dark',true],['small',320,650,'light',false]]){
       const context=await browser.newContext({viewport:{width,height},colorScheme,javaScriptEnabled:js})
       const page=await context.newPage()
       for(const route of paths){
@@ -35,6 +35,12 @@ await serve(async()=>{
           assert.deepEqual(overflow,[])
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
         }
+        if(await page.locator('.docs').count()){
+          const headings=await page.locator('.prose h2').count()
+          assert(headings>0)
+          assert.equal(await page.locator('.toc a').count(),headings)
+          assert.equal(await page.locator('.drawers details:last-child a').count(),headings)
+        }
         if(js){
           const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
           for(const v of audit.violations){
@@ -45,7 +51,9 @@ await serve(async()=>{
       }
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
-        const links=page.locator('.card-reading a')
+        const projects=page.locator('.project')
+        assert.deepEqual(await projects.locator('h3').allTextContents(),['CTX','CLAVIRT','LLM Bench','HOP NOS'])
+        const links=projects.nth(1).locator('.links a')
         assert.equal(await links.count(),3)
         for(let i=0;i<3;i++){
           const expected=await links.nth(i).getAttribute('href')
@@ -54,6 +62,19 @@ await serve(async()=>{
           assert.equal(page.url(),origin+expected)
           await page.goto(origin+prefix)
         }
+        if(width<=940){
+          await page.locator('.menu summary').press('Enter')
+          assert(await page.locator('.menu nav').isVisible())
+          await page.locator('.menu summary').press('Space')
+        }
+        await page.goto(origin+prefix+'projects/clavirt/')
+        if(width<=1120){
+          await page.locator('.drawers summary').last().press('Enter')
+        }
+        const jump=page.locator('nav:visible a[href="#architecture"]')
+        await jump.click()
+        assert(page.url().endsWith('#architecture'))
+        assert(await page.locator('#architecture').evaluate(el=>Math.abs(el.getBoundingClientRect().top-24)<2))
       }
       if(js){
         await page.goto(origin+'/')

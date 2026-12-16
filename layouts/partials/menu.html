@@ -1,0 +1,5 @@
+{{ range slice "/projects" "/engineering" "/articles" "/about" }}
+  {{ with site.GetPage . }}
+    <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ else if .IsAncestor $ }} aria-current="true"{{ end }}>{{ .Title }}</a>
+  {{ end }}
+{{ end }}

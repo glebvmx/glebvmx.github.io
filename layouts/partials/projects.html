@@ -1,15 +1,31 @@
 {{ $u := index site.Data.ui site.Language.Lang }}
 {{ $ru := eq site.Language.Lang "ru" }}
-<div class="cards">{{ range (site.GetPage "/projects").RegularPages.ByWeight }}
-<div class="card">
-<div class="top"><span class="glyph">{{ partial "icon.html" .Params.slugid }}</span><h3><a class="project-link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-<small>{{ if index site.Data.releases .Params.slugid }}{{ $u.public }}{{ else if eq .Params.slugid "clavirt" }}{{ if $ru }}Закрытый код{{ else }}Closed source{{ end }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ partial "icon.html" "out" }}</div>
-<p>{{ .Params.short }}</p><div class="tags">{{ range .Params.tech }}<span>{{ . }}</span>{{ end }}</div>
-{{ if eq .Params.slugid "clavirt" }}
-<div class="card-reading">
-<a href="{{ .RelPermalink }}#architecture">{{ if $ru }}Архитектура{{ else }}Architecture{{ end }}</a>
-<a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ if $ru }}Зачем своя платформа{{ else }}Control plane{{ end }}</a>
-<a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ if $ru }}Восстановление ВМ{{ else }}VM recovery{{ end }}</a>
-</div>
+{{ range (site.GetPage "/projects").RegularPages.ByWeight }}
+  {{ $id := .Params.slugid }}
+  {{ $release := index site.Data.releases $id }}
+  <div class="project">
+    <div class="project-heading">
+      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      <small>{{ if $release }}{{ $u.public }}{{ else if eq $id "clavirt" }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
+    </div>
+    <p>{{ .Params.short }}</p>
+    <div class="links">
+      {{ if eq $id "clavirt" }}
+        <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
+        <a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ $u.platform }}</a>
+        <a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ $u.recovery }}</a>
+      {{ else if $release }}
+        <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
+        {{ if eq $id "ctx" }}
+          <a href="{{ .RelPermalink }}#{{ if $ru }}архитектура{{ else }}architecture{{ end }}">{{ $u.architecture }}</a>
+          <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
+        {{ else }}
+          <a href="https://glebvmx.github.io/llm-bench/sample-report.html">{{ $u.bench }}</a>
+        {{ end }}
+        <a href="{{ $release.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
+      {{ else }}
+        <a href="{{ .RelPermalink }}">{{ $u.overview }} {{ partial "icon.html" "arrow" }}</a>
+      {{ end }}
+    </div>
+  </div>
 {{ end }}
-</div>{{ end }}</div>

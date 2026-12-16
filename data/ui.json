@@ -14,7 +14,7 @@
     "dev": "In development",
     "principles": "Engineering principles",
     "expertise": "Areas of expertise",
-    "latest": "Latest engineering articles",
+    "latest": "Latest articles",
     "allPosts": "All articles",
     "source": "Source code",
     "docs": "Documentation",
@@ -45,7 +45,17 @@
         "Rehearse the restore and decide what evidence will justify reopening traffic."
       ]
     ],
-    "intro": "20+ years building, operating and automating infrastructure."
+    "intro": "20+ years building, operating and automating infrastructure.",
+    "toc": "On this page",
+    "menu": "Menu",
+    "closed": "Closed source",
+    "quality": "Quality",
+    "architecture": "Architecture",
+    "bench": "Sample report",
+    "platform": "Control plane",
+    "recovery": "VM recovery",
+    "overview": "Overview",
+    "stack": "Linux · Kubernetes · Networking · Virtualization · Go"
   },
   "ru": {
     "home": "Главная",
@@ -93,6 +103,16 @@
         "Репетирую восстановление и заранее определяю условия возврата трафика."
       ]
     ],
-    "intro": "Более 20 лет проектирую, эксплуатирую и автоматизирую инфраструктуру."
+    "intro": "Более 20 лет проектирую, эксплуатирую и автоматизирую инфраструктуру.",
+    "toc": "На этой странице",
+    "menu": "Меню",
+    "closed": "Закрытый код",
+    "quality": "Качество",
+    "architecture": "Архитектура",
+    "bench": "Пример отчёта",
+    "platform": "Управление ВМ",
+    "recovery": "Восстановление ВМ",
+    "overview": "Обзор",
+    "stack": "Linux · Kubernetes · Сети · Виртуализация · Go"
   }
 }

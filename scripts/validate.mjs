@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {XMLValidator,XMLParser} from 'fast-xml-parser'
+import sharp from 'sharp'
 import jsonld from 'jsonld'
 
 const base='https://glebvmx.github.io'
@@ -57,6 +58,10 @@ for(const f of html){
     assert(value,prop)
     if(prop.endsWith(':image'))check(value,url)
   }
+  const og=$('meta[property="og:image"]').attr('content')
+  assert.equal(og,$('meta[name="twitter:image"]').attr('content'))
+  const img=await sharp('public'+new URL(og).pathname).metadata()
+  assert.deepEqual([img.width,img.height,img.format],[1200,630,'png'])
   for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
   if(f.endsWith('404.html')){
     assert.equal($('meta[name=robots]').attr('content'),'noindex')

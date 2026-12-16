@@ -1,4 +1,10 @@
-{{ $pages := (site.GetPage "/articles").RegularPages.ByDate.Reverse }}
-{{ if .IsHome }}{{ $pages = first 3 $pages }}{{ end }}
-{{ range $pages }}<a class="post" href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
-<div>{{ if $.IsHome }}<h3>{{ .Title }}</h3>{{ else }}<h2>{{ .Title }}</h2>{{ end }}<p>{{ .Description }}</p></div>{{ partial "icon.html" "arrow" }}</a>{{ end }}
+{{ range (site.GetPage "/articles").RegularPages.ByDate.Reverse }}
+<div class="post">
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+  {{ if $.IsHome }}
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{ else }}
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description }}</p>
+  {{ end }}
+</div>
+{{ end }}

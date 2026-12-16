@@ -38,8 +38,8 @@
 <svg class="map-{{ $mode }}" viewBox="0 0 {{ $width }} {{ $height }}" role="img" aria-labelledby="title-{{ $mode }}" aria-describedby="desc-{{ $mode }}" xmlns="http://www.w3.org/2000/svg">
 <title id="title-{{ $mode }}">{{ $title }}</title><desc id="desc-{{ $mode }}">{{ $desc }}</desc>
 <defs><marker id="tip-{{ $mode }}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="var(--blue)"/></marker></defs>
-<rect width="{{ $width }}" height="{{ cond $small 382 328 }}" rx="14" fill="var(--tint)"/>
-<rect y="{{ cond $small 392 340 }}" width="{{ $width }}" height="{{ cond $small 232 156 }}" rx="14" fill="var(--plate)"/>
+<rect width="{{ $width }}" height="{{ cond $small 382 328 }}" rx="4" fill="var(--tint)"/>
+<rect y="{{ cond $small 392 340 }}" width="{{ $width }}" height="{{ cond $small 232 156 }}" rx="4" fill="var(--plate)"/>
 <g class="plane"><text x="18" y="26">{{ if $ru }}УПРАВЛЕНИЕ{{ else }}CONTROL PLANE{{ end }}</text>
 <text x="18" y="{{ cond $small 420 368 }}">{{ if $ru }}ДАННЫЕ · LINUX{{ else }}DATA PLANE · LINUX{{ end }}</text></g>
 <g stroke="var(--blue)" stroke-width="1.7" fill="none" marker-end="url(#tip-{{ $mode }})">
@@ -48,7 +48,7 @@
 </g>
 {{ range $i,$pos := $positions }}
 <g transform="translate({{ index $pos 0 }} {{ index $pos 1 }})" text-anchor="middle" class="component{{ if eq $i 3 }} controller{{ end }}">
-<rect x="-{{ $half }}" y="-30" width="{{ mul 2 $half }}" height="60" rx="9"/>
+<rect x="-{{ $half }}" y="-30" width="{{ mul 2 $half }}" height="60" rx="3"/>
 <text y="-3">{{ index $labels $i }}</text><text class="detail" y="17">{{ index $detail $i }}</text>
 </g>
 {{ end }}
