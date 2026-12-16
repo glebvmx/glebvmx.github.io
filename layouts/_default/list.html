@@ -1,4 +1,6 @@
 {{ define "main" }}
+<div class="listing">
 <h1>{{ .Title }}</h1><p class="intro">{{ .Description }}</p>
 {{ if eq .Section "projects" }}<h2 class="sr">{{ (index site.Data.ui site.Language.Lang).featured }}</h2>{{ partial "projects.html" . }}{{ else }}{{ partial "posts.html" . }}{{ end }}
+</div>
 {{ end }}
