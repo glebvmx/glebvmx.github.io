@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import jsonld from 'jsonld'
 import {firstPerson,technicalCopy} from './voice.mjs'
 import {moves} from './routes.mjs'
+import {checkRobots,checkSnippetDirectives} from './search-access.mjs'
 
 function checkVoice(copy,path){
   const match=firstPerson(copy)
@@ -20,6 +21,16 @@ const text=f=>fs.readFileSync('public/'+f,'utf8')
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
+const projects=['clavirt','hop-nos','ctx','llm-bench']
+const softwareId=slug=>base+'/projects/'+slug+'/#software'
+const topics=new Map([
+  ['virtual-infrastructure-control-plane','clavirt'],
+  ['recoverable-vm-operations','clavirt'],
+  ['linux-network-os-go-userland','hop-nos'],
+  ['network-appliance-kernel-upgrades','hop-nos'],
+  ['why-ctx','ctx'],
+  ['evaluating-llms','llm-bench'],
+])
 let links=0
 function check(raw,from){
   const url=new URL(raw,from)
@@ -83,6 +94,8 @@ for(const f of html){
     assert.equal($('meta[property^="og:"],meta[name^="twitter:"]').length,0)
     continue
   }
+  checkSnippetDirectives($,null,url)
+  assert($('main').text().trim().length>80,url+' has little text in the HTML')
   for(const prop of ['og:title','og:url','og:image','og:description','og:type','twitter:card','twitter:image','twitter:title','twitter:description']){
     const value=$('meta[property="'+prop+'"],meta[name="'+prop+'"]').attr('content')
     assert(value,prop)
@@ -99,22 +112,71 @@ for(const f of html){
   const expanded=await jsonld.expand(ld,{documentLoader,safe:true})
   assert(expanded.length>=3)
   const graph=ld['@graph'], page=graph.at(-1)
-  assert.equal(graph[0]['@id'],base+'/#person')
-  assert.equal(page.author['@id'],graph[0]['@id'])
+  const nodes=new Map(graph.map(node=>[node['@id'],node]))
+  assert.equal(nodes.size,graph.length,url+' repeats an entity ID')
+  const personId=base+'/#person', websiteId=base+'/#website'
+  const person=nodes.get(personId), website=nodes.get(websiteId)
+  assert.equal(person['@type'],'Person')
+  assert.equal(person.name,'Gleb Orlioglo')
+  assert.deepEqual(person.alternateName,['Глеб Орлиогло','glebvmx'])
+  assert.deepEqual(person.sameAs,['https://github.com/glebvmx'])
+  assert.equal(person.url,base+'/')
+  assert.equal(website['@type'],'WebSite')
+  assert.equal(website.url,person.url)
+  assert.equal(website.author['@id'],personId)
+  assert.equal(website.about['@id'],personId)
+  assert.equal(page.author['@id'],personId)
+  assert.equal(page.isPartOf['@id'],websiteId)
+  assert.equal(page['@id'],url+'#page')
+  for(const slug of projects){
+    const node=nodes.get(softwareId(slug))
+    if(!node)continue
+    assert.equal(node['@type'],'SoftwareApplication')
+    assert.equal(node.creator['@id'],personId)
+    assert.equal(node.author['@id'],personId)
+    assert.equal(node.url,base+'/projects/'+slug+'/')
+    const sourceId=node.url+'#source'
+    if(slug==='ctx'||slug==='llm-bench'){
+      assert.equal(node.isBasedOn['@id'],sourceId)
+      const source=nodes.get(sourceId)
+      assert.equal(source['@type'],'SoftwareSourceCode')
+      assert.equal(source.creator['@id'],personId)
+      assert.equal(source.codeRepository,'https://github.com/glebvmx/'+slug)
+    }else{
+      assert(!nodes.has(sourceId))
+      for(const property of ['codeRepository','downloadUrl','installUrl','isBasedOn','sameAs','license']){
+        assert(!Object.hasOwn(node,property),slug+' contains '+property)
+      }
+    }
+  }
   if(technical)checkVoice([page.name,page.description,page.mainEntity?.headline].join(' '),f+' JSON-LD')
   assert.equal(page.url,url)
   assert.equal(page.inLanguage,lang)
   assert(Date.parse(page.dateModified)>=Date.parse(page.datePublished) && page.datePublished>'2000',f+' publication dates')
   if(!technical){
     assert.equal(page['@type'],'ProfilePage',f)
+    assert.equal(page.mainEntity['@id'],personId)
     assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,f+' ProfilePage dateModified requires a time and time zone')
   }
+  if(!technical||en===base+'/projects/'){
+    assert.deepEqual(page.mentions.map(node=>node['@id']),projects.map(softwareId))
+    for(const mention of page.mentions)assert(nodes.has(mention['@id']))
+  }
   if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
-  if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
+  const article=en.match(/\/articles\/([^/]+)\/$/)
+  if(article){
+    const slug=topics.get(article[1])
+    assert.equal(page.mainEntity['@type'],'TechArticle')
+    assert(nodes.has(softwareId(slug)))
+    assert.equal(page.mainEntity.about['@id'],softwareId(slug))
+  }
+  const project=en.match(/\/projects\/([^/]+)\/$/)
+  if(project)assert.equal(page.mainEntity['@id'],softwareId(project[1]))
+  const application=project?nodes.get(page.mainEntity['@id']):null
   const hop=en===base+'/projects/hop-nos/'
   if(hop||en===base+'/projects/clavirt/'){
-    assert.equal(page.mainEntity['@type'],'SoftwareApplication')
-    assert.equal(page.mainEntity.operatingSystem,'Linux')
+    assert.equal(application['@type'],'SoftwareApplication')
+    assert.equal(application.operatingSystem,'Linux')
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
     assert.equal($('.architecture svg[role="img"] title').length,2)
@@ -147,15 +209,12 @@ for(const f of html){
     for(const id of anchors)assert.equal($('#'+id).length,1)
   }
   if(/\/articles\/(linux-network-os-go-userland|network-appliance-kernel-upgrades)\//.test(url)){
-    assert.equal(page.mainEntity.about['@id'],base+'/projects/hop-nos/#software')
-    assert.equal(page.mainEntity.about.url,base+(lang==='ru'?'/ru':'')+'/projects/hop-nos/')
     assert.equal($('article a[href^="http"]').length,0)
   }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
-    const source=graph.find(n=>n['@type']==='SoftwareSourceCode')
+    const source=nodes.get(application.isBasedOn['@id'])
     for(const key of ['license','codeRepository'])check(source[key],url)
-    check(page.mainEntity.releaseNotes,url)
-    assert.equal(page.mainEntity.creator['@id'],graph[0]['@id'])
+    check(application.releaseNotes,url)
   }
 }
 assert.deepEqual(referencedCaptures,new Set(Object.keys(captures)))
@@ -181,7 +240,7 @@ for(const m of xml('sitemap.xml').sitemapindex.sitemap){
   }
 }
 assert.deepEqual(map,urls)
-assert(text('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'))
+checkRobots(text('robots.txt'),base)
 for(const f of ['index.xml','ru/index.xml']){
   const channel=xml(f).rss.channel
   const items=channel.item
