@@ -4,7 +4,7 @@ seotitle: "Linux Kernel Upgrades in Network Appliances"
 title: "Linux Kernel Upgrades in Network Appliances"
 description: "A network driver disappeared from the HOP NOS configuration on Linux 7.3.8. A Kconfig dependency, two hardware fallback tests and an unfinished stability run explain the release decision."
 slugid: "network-appliance-kernel-upgrades"
-date: "2026-12-16T16:39:01Z"
+date: "2026-12-17T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/hop-nos","/articles/linux-network-os-go-userland","/articles/recoverable-vm-operations"]
 ---

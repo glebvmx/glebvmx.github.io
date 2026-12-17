@@ -4,7 +4,7 @@ seotitle: "Designing a KVM Control Plane in Go"
 title: "Designing a KVM Control Plane in Go"
 description: "A Terraform plan can go stale while a VM is running. CLAVIRT uses VM versions and a SQLite journal to decide which changes can reach libvirt."
 slugid: "virtual-infrastructure-control-plane"
-date: "2026-12-16T15:47:00Z"
+date: "2026-11-12T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/clavirt","/articles/recoverable-vm-operations"]
 ---

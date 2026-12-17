@@ -4,7 +4,7 @@ seotitle: "Обновление ядра Linux на сетевом устрой�
 title: "Обновление ядра Linux на сетевом устройстве"
 description: "При переходе HOP NOS на Linux 7.3.8 из конфигурации исчез сетевой драйвер. Разбор зависимости Kconfig, аппаратного возврата и незавершённой проверки стабильности."
 slugid: "network-appliance-kernel-upgrades"
-date: "2026-12-16T16:39:01Z"
+date: "2026-12-17T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/hop-nos","/articles/linux-network-os-go-userland","/articles/recoverable-vm-operations"]
 ---
