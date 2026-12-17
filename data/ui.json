@@ -28,7 +28,7 @@
     "oss": "GitHub hosts the source, release checks and examples for CTX and LLM Bench. Backup and recovery tools include",
     "focus": [
       "Site reliability and platform engineering",
-      "Linux systems, virtualization and network operating systems",
+      "Linux systems, virtualization and networking",
       "Go systems programming and infrastructure automation",
       "Kubernetes and AI infrastructure"
     ],
@@ -46,7 +46,7 @@
         "A restore rehearsal includes reading application data before traffic returns."
       ]
     ],
-    "intro": "I’ve spent over 20 years building and operating infrastructure. My current projects include CLAVIRT for KVM and HOP NOS for network appliances.",
+    "intro": "I’ve spent over 20 years building and operating infrastructure. I build CLAVIRT for KVM virtualization and maintain CTX and LLM Bench as open source.",
     "toc": "On this page",
     "menu": "Menu",
     "closed": "Closed source",
@@ -60,9 +60,6 @@
     "sections": "Projects and articles",
     "contents": "Contents",
     "sectionNav": "Section navigation",
-    "userland": "Go userland",
-    "kernel": "Kernel upgrades",
-    "cli": "CLI demonstration",
     "failureCase": "Failure analysis",
     "validation": "Validation results",
     "captureSource": "View screenshot",
@@ -97,7 +94,7 @@
     "oss": "На GitHub доступны код, примеры и результаты испытаний CTX и LLM Bench. Для резервного копирования и восстановления предназначен",
     "focus": [
       "Надёжность инфраструктуры и разработка платформ",
-      "Linux, виртуализация и сетевые ОС",
+      "Linux, виртуализация и сети",
       "Системное программирование на Go и автоматизация",
       "Kubernetes и инфраструктура для ИИ"
     ],
@@ -115,7 +112,7 @@
         "Пробное восстановление включает чтение данных приложения до возврата трафика."
       ]
     ],
-    "intro": "Более 20 лет занимаюсь инфраструктурой. Разрабатываю платформу виртуализации CLAVIRT и сетевую ОС HOP NOS.",
+    "intro": "Более 20 лет занимаюсь инфраструктурой. Разрабатываю платформу виртуализации CLAVIRT, а CTX и LLM Bench развиваю в открытом коде.",
     "toc": "На этой странице",
     "menu": "Меню",
     "closed": "Закрытый код",
@@ -129,9 +126,6 @@
     "sections": "Проекты и статьи",
     "contents": "Оглавление",
     "sectionNav": "Навигация по разделам",
-    "userland": "Окружение на Go",
-    "kernel": "Обновление ядра",
-    "cli": "Консоль",
     "failureCase": "Разбор отказа",
     "validation": "Испытания",
     "captureSource": "Открыть снимок",

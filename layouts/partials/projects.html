@@ -6,25 +6,16 @@
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if $release }}{{ $u.public }}{{ else if in (slice "clavirt" "hop-nos") $id }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
+      <small>{{ if $release }}{{ $u.public }}{{ else if eq $id "clavirt" }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
     </div>
     <p>{{ .Params.short }}</p>
     <div class="links">
-      {{ if in (slice "clavirt" "hop-nos") $id }}
-        <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
-        {{ if eq $id "clavirt" }}
-          <a href="{{ .RelPermalink }}#interrupted-start">{{ $u.failureCase }}</a>
-        {{ else }}
-          <a href="{{ .RelPermalink }}#cli">{{ $u.cli }}</a>
-        {{ end }}
-        <a href="{{ .RelPermalink }}#validation">{{ $u.validation }}</a>
-      {{ end }}
       {{ if eq $id "clavirt" }}
+        <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
+        <a href="{{ .RelPermalink }}#interrupted-start">{{ $u.failureCase }}</a>
+        <a href="{{ .RelPermalink }}#validation">{{ $u.validation }}</a>
         <a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ $u.platform }}</a>
         <a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ $u.recovery }}</a>
-      {{ else if eq $id "hop-nos" }}
-        <a href="{{ "articles/linux-network-os-go-userland/" | relLangURL }}">{{ $u.userland }}</a>
-        <a href="{{ "articles/network-appliance-kernel-upgrades/" | relLangURL }}">{{ $u.kernel }}</a>
       {{ else if $release }}
         <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
         {{ if eq $id "ctx" }}

@@ -25,9 +25,9 @@ await serve(async()=>{
         if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
-        if(route.endsWith('/projects/clavirt/') || route.endsWith('/projects/hop-nos/')){
+        if(route.endsWith('/projects/clavirt/')){
           const blocks=page.locator('figure.capture .transcript')
-          assert.equal(await blocks.count(),route.endsWith('/hop-nos/')?4:2)
+          assert.equal(await blocks.count(),2)
           for(const block of await blocks.all()){
             assert(await block.isVisible())
             const layout=await block.evaluate(el=>{
@@ -46,7 +46,7 @@ await serve(async()=>{
           }
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
-          assert.equal(await diagram.locator('.component').count(),route.endsWith('/hop-nos/')?9:10)
+          assert.equal(await diagram.locator('.component').count(),10)
           assert.equal(await diagram.locator('.controller .detail').evaluate(el=>getComputedStyle(el).fill),'rgb(255, 255, 255)')
           const overflow=await diagram.locator('.component text').evaluateAll(labels =>
             labels.filter(label => label.getBBox().width > label.parentNode.querySelector('rect').getBBox().width - 6)
@@ -55,7 +55,7 @@ await serve(async()=>{
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
         }
         if(await page.locator('.project').count()){
-          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench'])
+          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','CTX','LLM Bench'])
         }
         if(await page.locator('.docs').count()){
           const headings=await page.locator('.prose h2').count()
@@ -83,13 +83,11 @@ await serve(async()=>{
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
-        assert.equal(await projects.count(),4)
-        const links=projects.nth(0).locator('.links a').or(projects.nth(1).locator('.links a'))
-        assert.equal(await links.count(),10)
-        for(const [index,anchor] of [[0,'clavirt/#interrupted-start'],[1,'hop-nos/#cli']]){
-          assert.equal(await projects.nth(index).locator('.links a').nth(1).getAttribute('href'),prefix+'projects/'+anchor)
-        }
-        for(let i=0;i<10;i++){
+        assert.equal(await projects.count(),3)
+        const links=projects.nth(0).locator('.links a')
+        assert.equal(await links.count(),5)
+        assert.equal(await links.nth(1).getAttribute('href'),prefix+'projects/clavirt/#interrupted-start')
+        for(let i=0;i<5;i++){
           const expected=await links.nth(i).getAttribute('href')
           assert(expected.startsWith(prefix))
           await links.nth(i).click()
