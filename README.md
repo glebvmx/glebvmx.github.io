@@ -28,16 +28,14 @@ For a new version with changed inputs use Hugo Extended 0.145.0 and the locked N
 
 Use first person on the homepage, the About page, and in the opening and closing paragraphs of articles. In the body of technical material, describe the event, the component that acted and the evidence for the outcome. The validator permits first-person wording only in those two edge paragraphs of an article. Keep design goals, lab observations and production results distinct. Preserve existing heading IDs when renaming sections.
 
-The validation suite checks rendered prose, labels, metadata, feeds and the machine-readable guide. It excludes code, terminal output and marked quotations from the prose check. Review both languages manually for repetition and implied first-person verbs.
+The validation suite checks rendered prose, labels, metadata, feeds and the machine-readable guide. It excludes code and marked quotations from the prose check. Review both languages manually for repetition and implied first-person verbs.
 
 - Pair every English Markdown file with a Russian one at the same path. Use `date` for first publication and change `lastmod` for substantive edits. Before the first deployment, confirm that these dates reflect publication.
 - Add articles under `content/articles/`. Use a short `seotitle` for long headlines, set a distinct description and list related page paths without language prefixes. The site builds both feeds, cards, structured data and sitemaps automatically. Add selected reading to `static/llms.txt`.
 - Keep project paths under `content/projects/`. The repository never owns the project sites under `/ctx/` or `/llm-bench/`. See [search and maintenance](docs/seo.md).
 - Use only public sources. Never place resumes, contact information, internal addresses, credentials or operational logs in source files or the deploy directory.
 
-## Publishing operational evidence
-
-Use only reviewed, anonymized excerpts. Remove identifiers before rendering and keep the originals and private evidence ledger outside the repository. Inspect every image visually and with OCR. Store the metadata-free PNG in `static/evidence/` and its approved text, dimensions, date and localized captions in `data/captures.json`. Use the `capture` shortcode with the matching key. Keep lab results separate from production observations.
+Project pages keep a short overview and an architecture diagram. Describe the component that acts and what the operator observes; do not paste console transcripts or terminal output into the page.
 
 The build moves the default language sitemap to the root and creates compatibility redirects after generating previews. To move an article, update the route map and redirect checks along with both translations.
 

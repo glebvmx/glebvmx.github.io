@@ -13,19 +13,15 @@ function checkVoice(copy,path){
   assert.equal(match,undefined,path+' contains first-person wording: '+match)
 }
 const base='https://glebvmx.github.io'
-const captures=JSON.parse(fs.readFileSync('data/captures.json'))
-const referencedCaptures=new Set()
 const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('public/'+f).isFile())
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
-const projects=['clavirt','ctx','llm-bench']
+const projects=['clavirt','hop-nos','ctx','llm-bench']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const topics=new Map([
-  ['virtual-infrastructure-control-plane','clavirt'],
-  ['recoverable-vm-operations','clavirt'],
   ['why-ctx','ctx'],
   ['evaluating-llms','llm-bench'],
 ])
@@ -58,6 +54,7 @@ for(const f of files){
 }
 for(const f of html){
   const $=load(text(f))
+  assert.equal($('figure.capture,.transcript').length,0,f+' contains a console capture')
   const url=base+'/'+f.replace(/index\.html$/,'')
   const en=url.replace(base+'/ru/',base+'/')
   const lang=url===en?'en':'ru'
@@ -172,38 +169,15 @@ for(const f of html){
   const project=en.match(/\/projects\/([^/]+)\/$/)
   if(project)assert.equal(page.mainEntity['@id'],softwareId(project[1]))
   const application=project?nodes.get(page.mainEntity['@id']):null
-  if(en===base+'/projects/clavirt/'){
+  if(en===base+'/projects/clavirt/'||en===base+'/projects/hop-nos/'){
     assert.equal(application['@type'],'SoftwareApplication')
     assert.equal(application.operatingSystem,'Linux')
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
+    assert.equal($('article .links small').text().trim(),'Featured')
     assert.equal($('.architecture svg[role="img"] title').length,2)
-    const anchors=['architecture','interrupted-start','failures','recovery','practice']
-    const shots=$('figure.capture')
-    const expected=['clavirt-reconcile','clavirt-repeat']
-    assert.deepEqual(shots.toArray().map(shot=>shot.attribs.id),expected)
-    assert.equal($('#cli').length,1)
-    assert.equal($('#validation').length,1)
-    for(const shot of shots){
-      referencedCaptures.add(shot.attribs.id)
-      const capture=captures[shot.attribs.id]
-      const src=$(shot).find('a.capture-source').attr('href')
-      assert.equal(src,'/evidence/'+shot.attribs.id+'.png')
-      assert.equal($(shot).find('figcaption time').attr('datetime'),capture.date)
-      assert($(shot).find('figcaption').text().includes(capture[lang]))
-      assert($(shot).find('a.capture-source').text().trim())
-      assert.equal($(shot).find('pre > code').text(),capture.text)
-      assert.equal($(shot).find('img, details').length,0)
-      const bytes=fs.readFileSync('public'+src)
-      const meta=await sharp(bytes).metadata()
-      assert.equal(meta.format,'png')
-      assert.equal(meta.width,capture.width)
-      assert.equal(meta.height,capture.height)
-      for(let offset=8;offset<bytes.length;offset+=12+bytes.readUInt32BE(offset)){
-        assert(['IHDR','IDAT','IEND'].includes(bytes.toString('ascii',offset+4,offset+8)))
-      }
-    }
-    for(const id of anchors)assert.equal($('#'+id).length,1)
+    assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))
+    for(const id of ['overview','architecture'])assert.equal($('#'+id).length,1)
   }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
     const source=nodes.get(application.isBasedOn['@id'])
@@ -211,9 +185,7 @@ for(const f of html){
     check(application.releaseNotes,url)
   }
 }
-assert.deepEqual(referencedCaptures,new Set(Object.keys(captures)))
-assert.deepEqual(new Set(files.filter(f=>f.startsWith('evidence/'))),
-  new Set(Object.keys(captures).map(k=>'evidence/'+k+'.png')))
+assert.equal(files.filter(f=>f.startsWith('evidence/')).length,0)
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 checkVoice(text('llms.txt').replace(/https?:\/\/\S+/g,''),'llms.txt')
@@ -240,7 +212,7 @@ for(const f of ['index.xml','ru/index.xml']){
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','why-ctx','evaluating-llms']){
+  for(const slug of ['why-ctx','evaluating-llms']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))

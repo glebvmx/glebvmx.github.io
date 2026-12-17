@@ -6,7 +6,7 @@
 {{- $slug := $project.Params.slugid -}}
 {{- $app := dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "author" .person "creator" .person -}}
 {{- $nodes := slice -}}
-{{- if eq $slug "clavirt" -}}
+{{- if in (slice "clavirt" "hop-nos") $slug -}}
   {{- $app = merge $app (dict "applicationCategory" "SystemApplication" "operatingSystem" "Linux") -}}
 {{- end -}}
 {{- with index site.Data.releases $slug -}}

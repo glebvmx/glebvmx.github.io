@@ -1,6 +1,6 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Senior SRE and Platform Engineer. Developer of CLAVIRT, CTX and LLM Bench. English and Russian editions.
+> Senior SRE and Platform Engineer. Developer of CLAVIRT and HOP NOS, maintainer of CTX and LLM Bench. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
@@ -9,28 +9,22 @@
 
 ## Projects
 
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane journals VM operations in SQLite and blocks conflicting changes while an outcome is unknown.
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
+- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system with a Go userland. A new kernel boots as a trial and the confirmed image remains available for fallback.
+- [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
 - [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
 
-## Operational evidence
-
-- [CLAVIRT interrupted start and duplicate protection](https://glebvmx.github.io/projects/clavirt/#interrupted-start)
-
 ## Articles
 
-- [Designing Recoverable Virtual Machine Operations](https://glebvmx.github.io/articles/recoverable-vm-operations/)
-- [Designing a KVM Control Plane in Go](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
 
-- [Восстанавливаемые операции с виртуальными машинами](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
-- [Архитектура управления виртуальной инфраструктурой на KVM и Go](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
 - [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
 - [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)
