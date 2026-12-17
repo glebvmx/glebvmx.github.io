@@ -15,7 +15,7 @@
     <h1>{{ .Params.heading | default .Title }}</h1>
     <p class="intro">{{ .Description }}</p>
     {{ if eq .Section "articles" }}
-      <div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>{{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>
+      <div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time> · {{ .ReadingTime }} {{ $u.minRead }}{{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>
     {{ else if eq .Section "projects" }}
       <div class="links">
       {{ with index site.Data.releases .Params.slugid }}
