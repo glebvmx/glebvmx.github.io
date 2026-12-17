@@ -25,37 +25,22 @@ await serve(async()=>{
         if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
-        if(route.endsWith('/projects/clavirt/')){
-          const blocks=page.locator('figure.capture .transcript')
-          assert.equal(await blocks.count(),2)
-          for(const block of await blocks.all()){
-            assert(await block.isVisible())
-            const layout=await block.evaluate(el=>{
-              const box=el.getBoundingClientRect()
-              const content=el.querySelector('code')
-              const text=getComputedStyle(el.closest('.prose').querySelector('p'))
-              const output=getComputedStyle(content)
-              return {
-                size:output.fontSize,
-                compact:parseFloat(output.fontSize)<parseFloat(text.fontSize) &&
-                  parseFloat(output.lineHeight)<=parseFloat(text.lineHeight),
-                fits:box.left>=0 && box.right<=innerWidth && el.scrollWidth<=el.clientWidth+1
-              }
-            })
-            assert.deepEqual(layout,{size:width<=620?'13px':'14px',compact:true,fits:true},name+' '+route)
-          }
+        if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
-          assert.equal(await diagram.locator('.component').count(),10)
-          assert.equal(await diagram.locator('.controller .detail').evaluate(el=>getComputedStyle(el).fill),'rgb(255, 255, 255)')
+          assert.equal(await diagram.locator('.component').count(),route.endsWith('/projects/clavirt/')?10:9)
+          if(route.endsWith('/projects/clavirt/')){
+            assert.equal(await diagram.locator('.controller .detail').evaluate(el=>getComputedStyle(el).fill),'rgb(255, 255, 255)')
+          }
           const overflow=await diagram.locator('.component text').evaluateAll(labels =>
             labels.filter(label => label.getBBox().width > label.parentNode.querySelector('rect').getBBox().width - 6)
               .map(label => label.textContent))
           assert.deepEqual(overflow,[])
+          assert.equal(await page.locator('figure.capture,.transcript').count(),0)
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
         }
         if(await page.locator('.project').count()){
-          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','CTX','LLM Bench'])
+          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench'])
         }
         if(await page.locator('.docs').count()){
           const headings=await page.locator('.prose h2').count()
@@ -83,17 +68,17 @@ await serve(async()=>{
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
-        assert.equal(await projects.count(),3)
-        const links=projects.nth(0).locator('.links a')
-        assert.equal(await links.count(),5)
-        assert.equal(await links.nth(1).getAttribute('href'),prefix+'projects/clavirt/#interrupted-start')
-        for(let i=0;i<5;i++){
-          const expected=await links.nth(i).getAttribute('href')
-          assert(expected.startsWith(prefix))
-          await links.nth(i).click()
+        assert.equal(await projects.count(),4)
+        for(const [index,expected] of [[0,prefix+'projects/clavirt/#architecture'],[1,prefix+'projects/hop-nos/#architecture']]){
+          const links=projects.nth(index).locator('.links a')
+          assert.equal(await links.count(),1)
+          assert.equal(await links.getAttribute('href'),expected)
+          await links.click()
           assert.equal(page.url(),origin+expected)
           await page.goto(origin+prefix)
         }
+        assert.equal(await projects.nth(0).locator('small').textContent(),'Featured')
+        assert.equal(await projects.nth(1).locator('small').textContent(),'Featured')
         if(width<=940){
           await page.locator('.menu summary').press('Enter')
           assert(await page.locator('.menu nav').isVisible())
@@ -106,7 +91,11 @@ await serve(async()=>{
         const jump=page.locator('nav:visible a[href="#architecture"]')
         await jump.click()
         assert(page.url().endsWith('#architecture'))
-        assert(await page.locator('#architecture').evaluate(el=>Math.abs(el.getBoundingClientRect().top-24)<2))
+        assert(await page.locator('#architecture').evaluate(el=>{
+          const top=el.getBoundingClientRect().top
+          const max=document.documentElement.scrollHeight-innerHeight
+          return (Math.abs(top-24)<2 || Math.abs(scrollY-max)<2) && top>=0 && top<innerHeight
+        }))
       }
       if(js){
         await page.goto(origin+'/')

@@ -3,19 +3,16 @@
 {{ range (site.GetPage "/projects").RegularPages.ByWeight }}
   {{ $id := .Params.slugid }}
   {{ $release := index site.Data.releases $id }}
+  {{ $featured := in (slice "clavirt" "hop-nos") $id }}
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if $release }}{{ $u.public }}{{ else if eq $id "clavirt" }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>
+      <small>{{ if $release }}{{ $u.public }}{{ else if $featured }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
     </div>
     <p>{{ .Params.short }}</p>
     <div class="links">
-      {{ if eq $id "clavirt" }}
+      {{ if $featured }}
         <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
-        <a href="{{ .RelPermalink }}#interrupted-start">{{ $u.failureCase }}</a>
-        <a href="{{ .RelPermalink }}#validation">{{ $u.validation }}</a>
-        <a href="{{ "articles/virtual-infrastructure-control-plane/" | relLangURL }}">{{ $u.platform }}</a>
-        <a href="{{ "articles/recoverable-vm-operations/" | relLangURL }}">{{ $u.recovery }}</a>
       {{ else if $release }}
         <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
         {{ if eq $id "ctx" }}

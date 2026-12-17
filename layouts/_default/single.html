@@ -1,6 +1,5 @@
 {{ define "main" }}
 {{ $u := index site.Data.ui site.Language.Lang }}
-{{ $cv := eq .Params.slugid "clavirt" }}
 {{ $sections := partial "sections.html" . }}
 {{ $toc := strings.TrimPrefix `<nav id="TableOfContents">` .TableOfContents | strings.TrimSuffix "</nav>" | safeHTML }}
 <div class="docs">
@@ -11,7 +10,6 @@
     <details><summary>{{ $u.toc }}</summary><nav aria-label="{{ $u.contents }}">{{ $toc }}</nav></details>
   </div>
   <article>
-    {{ if $cv }}<div class="kicker">{{ if eq site.Language.Lang "ru" }}Устойчивость заложена в архитектуру{{ else }}Resilient by Design{{ end }}</div>{{ end }}
     <h1>{{ .Params.heading | default .Title }}</h1>
     <p class="intro">{{ .Description }}</p>
     {{ if eq .Section "articles" }}
@@ -22,7 +20,7 @@
         <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
         <a href="{{ if and (eq site.Language.Lang "ru") (eq $.Params.slugid "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ .docs }}{{ end }}">{{ $u.docs }}</a>
         <a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a>
-      {{ else }}<small>{{ if eq .Params.slugid "clavirt" }}{{ $u.closed }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
+      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
       </div>
       <div class="stack">{{ delimit .Params.tech " · " }}</div>
     {{ end }}

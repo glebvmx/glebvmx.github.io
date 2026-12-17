@@ -12,7 +12,7 @@ Use the exact URL prefix `https://glebvmx.github.io/`. The hosted site controls 
 
 ## Checking discovery
 
-Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, Russian root, both CLAVIRT pages and the CTX pages. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
+Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, the Russian root, the CLAVIRT, HOP NOS and CTX project pages. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
 
 Review clicks, impressions and query trends by language and page monthly. Compare equivalent date windows for the two name spellings, the GitHub handle, project names and engineering topics. Investigate crawl errors, unexpected canonicals and localized pages returning a fallback language. No visitor analytics are required for this process.
 
