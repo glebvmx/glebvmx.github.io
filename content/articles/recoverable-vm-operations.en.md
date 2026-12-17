@@ -4,7 +4,7 @@ seotitle: "Designing Recoverable Virtual Machine Operations"
 title: "Designing Recoverable Virtual Machine Operations"
 description: "An interrupted cold migration can leave two intact copies of a VM. Ownership, revision history and the first destination boot determine whether rollback is safe."
 slugid: "recoverable-vm-operations"
-date: "2026-12-16T15:47:01Z"
+date: "2026-11-26T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/clavirt","/articles/virtual-infrastructure-control-plane"]
 ---

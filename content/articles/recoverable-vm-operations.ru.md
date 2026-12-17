@@ -4,7 +4,7 @@ seotitle: "Восстанавливаемые операции с виртуал
 title: "Восстанавливаемые операции с виртуальными машинами"
 description: "При обрыве холодной миграции на двух хостах могут остаться исправные копии ВМ. Дальнейший шаг зависит от владельца, версии и истории запусков."
 slugid: "recoverable-vm-operations"
-date: "2026-12-16T15:47:01Z"
+date: "2026-11-26T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/clavirt","/articles/virtual-infrastructure-control-plane"]
 ---

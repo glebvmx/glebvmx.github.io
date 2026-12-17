@@ -4,7 +4,7 @@ seotitle: "Управление виртуальными машинами на K
 title: "Архитектура управления виртуальной инфраструктурой на KVM и Go"
 description: "Между планом Terraform и его применением другой клиент может изменить ВМ. В CLAVIRT право на запись зависит от версии ВМ и состояния журнала SQLite."
 slugid: "virtual-infrastructure-control-plane"
-date: "2026-12-16T15:47:00Z"
+date: "2026-11-12T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/clavirt","/articles/recoverable-vm-operations"]
 ---

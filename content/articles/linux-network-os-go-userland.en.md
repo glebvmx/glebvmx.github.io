@@ -4,7 +4,7 @@ seotitle: "Building a Network Operating System Userland in Go"
 title: "Building a Network Operating System Userland in Go"
 description: "Replacing a Linux route can invalidate a pending deletion. The HOP NOS gateway reads kernel state through Netlink before committing a routing policy."
 slugid: "linux-network-os-go-userland"
-date: "2026-12-16T16:39:00Z"
+date: "2026-12-16T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/hop-nos","/articles/network-appliance-kernel-upgrades","/articles/virtual-infrastructure-control-plane"]
 ---

@@ -4,7 +4,7 @@ seotitle: "Пользовательское окружение HOP NOS на Go"
 title: "Пользовательское окружение HOP NOS на Go"
 description: "Замена маршрута в Linux может сделать заранее подготовленный список удаления опасным. Сетевая служба HOP NOS сверяет результат через Netlink до фиксации политики."
 slugid: "linux-network-os-go-userland"
-date: "2026-12-16T16:39:00Z"
+date: "2026-12-16T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/hop-nos","/articles/network-appliance-kernel-upgrades","/articles/virtual-infrastructure-control-plane"]
 ---

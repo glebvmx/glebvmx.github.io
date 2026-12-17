@@ -4,7 +4,7 @@ seotitle: "Проверка LLM на задачах инфраструктуры
 title: "Оценка языковых моделей на задачах инфраструктуры"
 description: "Манифест Kubernetes может пройти проверку схемы с неверным числом реплик. Пример из LLM Bench показывает границы автоматической оценки."
 slugid: "evaluating-llms"
-date: "2026-12-16"
+date: "2026-09-15T09:00:00Z"
 lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/llm-bench","/articles/why-ctx"]
 ---
