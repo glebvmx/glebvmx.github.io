@@ -5,9 +5,11 @@ title: "Designing Recoverable Virtual Machine Operations"
 description: "An interrupted cold migration can leave two intact copies of a VM. Ownership, revision history and the first destination boot determine whether rollback is safe."
 slugid: "recoverable-vm-operations"
 date: "2026-12-16T15:47:01Z"
-lastmod: "2026-12-16T19:47:18Z"
+lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/clavirt","/articles/virtual-infrastructure-control-plane"]
 ---
+
+A cold migration is supposed to be the boring kind of move: stop the guest, copy the disks, start it elsewhere. The hard part is the client’s view when the connection drops halfway — a transfer still running, a registered destination and a completed handover all look the same from the terminal. CLAVIRT is built around one rule: an unknown outcome keeps both copies intact until the evidence says which host owns the VM.
 
 ## Three outcomes behind one timeout {#a-timeout-is-an-incomplete-observation}
 
@@ -50,4 +52,6 @@ Recovery preserves the current owner and both copies. The choices are to move th
 
 Tests cover refusal of a running source, insufficient capacity and an occupied destination. A separate case rejects cleanup of an unfinished transfer. An unknown outcome must keep the operation guarded.
 
-Lab validation requires more evidence. Only one host may start the guest, the guest must boot and the application must read a known record. The same principle applies to [disaster recovery](/projects/clavirt/#recovery). The previous recovery point stays available until the application data has been verified.
+Passing these tests is not enough for lab validation. Only one host may start the guest, the guest must boot and the application must read a known record. The same principle applies to [disaster recovery](/projects/clavirt/#recovery). The previous recovery point stays available until the application data has been verified.
+
+Rolling a migration back is easy only while nobody has used the new copy. After that, recovery means choosing between moving the current data back and restoring a recovery point — and I would rather make that choice from a verified state than from a timeout.

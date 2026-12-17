@@ -68,7 +68,8 @@ for(const f of html){
   if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   const technical=en!==base+'/' && en!==base+'/about/'
-  if(technical)checkVoice(technicalCopy($),f)
+  const articlePage=/\/articles\/[^/]+\/$/.test(en)
+  if(technical)checkVoice(technicalCopy($,{edges:articlePage}),f)
   if(moves.has(f)){
     const path=moves.get(f)
     assert.equal($('link[rel=canonical]').attr('href'),base+path)
