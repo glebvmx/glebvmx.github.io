@@ -1,4 +1,5 @@
 ---
+topic: "llm-bench"
 seotitle: "Evaluating LLMs on Infrastructure Tasks"
 title: "Evaluating LLMs on Real Infrastructure Engineering Tasks"
 description: "A Kubernetes manifest can pass schema validation with the wrong replica count. An LLM Bench example shows where automated evaluation ends."

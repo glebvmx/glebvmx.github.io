@@ -1,34 +1,40 @@
 {{ $person := dict "@id" (absURL "#person") }}
 {{ $website := dict "@id" (absURL "#website") }}
-{{ $author := merge $person (dict "@type" "Person" "name" "Gleb Orlioglo" "alternateName" (slice "Глеб Орлиогло" "glebvmx") "url" site.BaseURL "sameAs" (slice site.Params.github) "jobTitle" "Senior Site Reliability Engineer & Platform Engineer" "knowsAbout" (slice "Linux" "KVM" "Network operating systems" "Go" "Site reliability engineering" "Platform engineering" "Infrastructure automation" "AI infrastructure") ) }}
-{{ $graph := slice $author (merge $website (dict "@type" "WebSite" "name" "Gleb Orlioglo" "url" site.BaseURL "author" $person "inLanguage" (slice "en" "ru"))) }}
+{{ $author := merge $person (dict "@type" "Person" "name" "Gleb Orlioglo" "alternateName" (slice "Глеб Орлиогло" "glebvmx") "url" site.BaseURL "sameAs" (slice site.Params.github) "jobTitle" "Senior Site Reliability Engineer & Platform Engineer" "knowsAbout" (slice "Linux" "KVM" "Network operating systems" "Go" "Site reliability engineering" "Platform engineering" "Infrastructure automation" "AI infrastructure")) }}
+{{ $graph := slice $author (merge $website (dict "@type" "WebSite" "name" "Gleb Orlioglo" "url" site.BaseURL "author" $person "about" $person "inLanguage" (slice "en" "ru"))) }}
 {{ $page := dict "@type" "WebPage" "@id" (printf "%s#page" .Permalink) "name" .Title "description" .Description "url" .Permalink "inLanguage" site.Language.Lang "author" $person "isPartOf" $website "datePublished" (.Date.Format "2006-01-02") "dateModified" (.Lastmod.Format "2006-01-02") }}
-{{ if or .IsHome (eq .Params.slugid "about") }}
-{{ $page = merge $page (dict "@type" "ProfilePage" "mainEntity" $person "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
+{{ $profile := or .IsHome (eq .Params.slugid "about") }}
+{{ if $profile }}
+  {{ $page = merge $page (dict "@type" "ProfilePage" "mainEntity" $person "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
 {{ end }}
-{{ if and .IsPage (eq .Section "articles") }}{{ $article := merge $page (dict "@id" (printf "%s#article" .Permalink) "@type" "TechArticle" "headline" .Title "image" (printf "og/%s.png" (replace (strings.TrimPrefix "/" .RelPermalink) "/" "-") | absURL)) }}
-{{ with .Params.topic }}
-  {{ with site.GetPage (printf "/projects/%s" .) }}
-    {{ $article = merge $article (dict "about" (dict "@type" "SoftwareApplication" "@id" (absURL (printf "projects/%s/#software" .Params.slugid)) "name" .Title "url" .Permalink)) }}
+{{ if or $profile (and .IsSection (eq .Section "projects")) }}
+  {{ $mentions := slice }}
+  {{ range (site.GetPage "/projects").RegularPages.ByWeight }}
+    {{ $software := partial "software-entities.html" (dict "project" . "person" $person) }}
+    {{ $graph = $graph | append $software.nodes }}
+    {{ $mentions = $mentions | append $software.app }}
   {{ end }}
+  {{ $page = merge $page (dict "mentions" $mentions) }}
 {{ end }}
-{{ $page = merge $page (dict "mainEntity" $article) }}{{ end }}
+{{ if and .IsPage (eq .Section "articles") }}
+  {{ $article := merge $page (dict "@id" (printf "%s#article" .Permalink) "@type" "TechArticle" "headline" .Title "image" (printf "og/%s.png" (replace (strings.TrimPrefix "/" .RelPermalink) "/" "-") | absURL)) }}
+  {{ with .Params.topic }}
+    {{ $project := site.GetPage (printf "/projects/%s" .) }}
+    {{ $software := partial "software-entities.html" (dict "project" $project "person" $person) }}
+    {{ $graph = $graph | append $software.nodes }}
+    {{ $article = merge $article (dict "about" $software.app) }}
+  {{ end }}
+  {{ $page = merge $page (dict "mainEntity" $article) }}
+{{ end }}
 {{ if and .IsPage (eq .Section "projects") }}
-{{ $soft := dict "name" .Title "author" $person "creator" $person "description" .Description "url" .Permalink "@type" "SoftwareApplication" }}
-{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}
-{{ $soft = merge $soft (dict "@id" (absURL (printf "projects/%s/#software" .Params.slugid)) "applicationCategory" "SystemApplication" "operatingSystem" "Linux") }}
-{{ end }}
-{{ with index site.Data.releases .Params.slugid }}
-{{ $code := merge $soft (dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $.Permalink) "codeRepository" .repo "programmingLanguage" "Python" "license" (printf "%s/blob/main/LICENSE" .repo)) }}
-{{ $graph = $graph | append $code }}
-{{ $soft = merge $soft (dict "applicationCategory" "DeveloperApplication" "softwareVersion" .tag "releaseNotes" .url "softwareHelp" (dict "@type" "CreativeWork" "url" .docs) "isBasedOn" (dict "@id" (index $code "@id"))) }}
-{{ end }}
-{{ $page = merge $page (dict "mainEntity" $soft) }}
+  {{ $software := partial "software-entities.html" (dict "project" . "person" $person) }}
+  {{ $graph = $graph | append $software.nodes }}
+  {{ $page = merge $page (dict "mainEntity" $software.app) }}
 {{ end }}
 {{ if not .IsHome }}
-{{ $items := slice }}
-{{ range .Ancestors.Reverse }}{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}{{ end }}
-{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}
-{{ $page = merge $page (dict "breadcrumb" (dict "@type" "BreadcrumbList" "itemListElement" $items)) }}
+  {{ $items := slice }}
+  {{ range .Ancestors.Reverse }}{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}{{ end }}
+  {{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}
+  {{ $page = merge $page (dict "breadcrumb" (dict "@type" "BreadcrumbList" "itemListElement" $items)) }}
 {{ end }}
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" ($graph | append $page) | jsonify | safeJS }}</script>

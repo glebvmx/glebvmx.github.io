@@ -1,0 +1,17 @@
+{{- $project := .project -}}
+{{- range $project.AllTranslations -}}
+  {{- if eq .Language.Lang "en" }}{{ $project = . }}{{ end -}}
+{{- end -}}
+{{- $url := $project.Permalink -}}
+{{- $slug := $project.Params.slugid -}}
+{{- $app := dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "author" .person "creator" .person -}}
+{{- $nodes := slice -}}
+{{- if in (slice "clavirt" "hop-nos") $slug -}}
+  {{- $app = merge $app (dict "applicationCategory" "SystemApplication" "operatingSystem" "Linux") -}}
+{{- end -}}
+{{- with index site.Data.releases $slug -}}
+  {{- $source := dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $url) "name" $project.Title "author" $.person "creator" $.person "codeRepository" .repo "programmingLanguage" "Python" "license" (printf "%s/blob/main/LICENSE" .repo) -}}
+  {{- $nodes = $nodes | append $source -}}
+  {{- $app = merge $app (dict "applicationCategory" "DeveloperApplication" "softwareVersion" .tag "releaseNotes" .url "softwareHelp" (dict "@type" "CreativeWork" "url" .docs) "isBasedOn" (dict "@id" (index $source "@id"))) -}}
+{{- end -}}
+{{- return (dict "app" (dict "@id" (index $app "@id")) "nodes" ($nodes | append $app)) -}}

@@ -20,6 +20,10 @@ The [Google guidance for AI search](https://developers.google.com/search/docs/ap
 
 The root robots file allows crawlers, including [OAI-SearchBot](https://developers.openai.com/api/docs/bots/), and applies to project paths on this host too. Review changes carefully. The experimental `llms.txt` gives readers a small source directory. It cannot guarantee citations or ranking.
 
+Both languages use the same person, website and software identifiers. Each localized page has its own page identifier, canonical and alternates. Keep the public GitHub profile in the person's `sameAs`; link source code only for public projects. CI checks these relations against the published HTML and requests the canonical pages with a Googlebot user agent to verify their text, markup and snippet directives. Use URL Inspection for Google's own crawl and selected canonical.
+
+AI Overviews draw from pages eligible for Search snippets. Keep the primary text in HTML and review changes to robots directives or `data-nosnippet` attributes. The graph describes the author and projects using [Google's standard search requirements](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+
 ## Adding a project
 
 1. Copy an English and Russian pair in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.

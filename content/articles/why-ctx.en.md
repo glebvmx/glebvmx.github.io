@@ -1,4 +1,5 @@
 ---
+topic: "ctx"
 seotitle: "Engineering Context for AI Agents with CTX"
 title: "Persistent Engineering Context for AI Agents with CTX"
 description: "A fix can land while a release remains blocked. CTX ties the decision to a task revision and specific lines of code in Git."
