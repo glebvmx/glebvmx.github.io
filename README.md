@@ -26,7 +26,7 @@ For a new version with changed inputs use Hugo Extended 0.145.0 and the locked N
 
 ## Editing
 
-Use first person only on the homepage and About page. In technical material, describe the event, the component that acted and the evidence for the outcome. Keep design goals, lab observations and production results distinct. Preserve existing heading IDs when renaming sections.
+Use first person on the homepage, the About page, and in the opening and closing paragraphs of articles. In the body of technical material, describe the event, the component that acted and the evidence for the outcome. The validator permits first-person wording only in those two edge paragraphs of an article. Keep design goals, lab observations and production results distinct. Preserve existing heading IDs when renaming sections.
 
 The validation suite checks rendered prose, labels, metadata, feeds and the machine-readable guide. It excludes code, terminal output and marked quotations from the prose check. Review both languages manually for repetition and implied first-person verbs.
 

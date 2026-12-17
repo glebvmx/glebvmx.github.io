@@ -5,13 +5,15 @@ title: "Persistent Engineering Context for AI Agents with CTX"
 description: "A fix can land while a release remains blocked. CTX ties the decision to a task revision and specific lines of code in Git."
 slugid: "why-ctx"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:49:49Z"
+lastmod: "2026-12-17T10:35:00Z"
 related: ["/projects/ctx","/articles/evaluating-llms"]
 ---
 
+I use coding agents in separate sessions, and the worst handoff is not a missing summary — it is a summary that is confidently wrong. “Task complete” can hide a fix that has already landed while the release is still blocked. CTX grew out of that: I wanted the next agent to see which evidence a decision rested on, at which commit, and what still has to be true before work continues.
+
 ## A handoff with three different answers
 
-In the CTX handoff example, the retry delay has already changed. Release still depends on a failover rehearsal. Documentation can proceed immediately. A summary such as “task complete” hides two distinct decisions about what can happen next.
+In the CTX handoff example, a retry delay in the code has already been changed. Release still depends on a failover rehearsal. Documentation can proceed immediately. A summary such as “task complete” hides two distinct decisions about what can happen next.
 
 The rehearsal is a synthetic example. [CTX](/projects/ctx/) grew out of a practical handoff problem. A new agent needs to inspect the basis of a decision even when the previous development session is unavailable.
 
@@ -19,7 +21,7 @@ The rehearsal is a synthetic example. [CTX](/projects/ctx/) grew out of a practi
 
 Source code and operational state advance independently. A commit describes the code that was reviewed. A task revision describes what someone knew when they decided whether to proceed. A later discussion can change the decision while the implementation stays exactly the same.
 
-That distinction imposes a constraint. Freezing everything at the start of a session would hide new blockers. Looking up everything against the latest branch would silently change the evidence for older decisions.
+Neither extreme works: freezing everything at the start of a session would hide new blockers, while looking up everything against the latest branch would silently change the evidence for older decisions.
 
 ## Stable citations and versioned tasks {#design-decision-pin-the-evidence-version-the-work}
 
@@ -41,11 +43,13 @@ A search hit on the command name alone misses the loop. The full range establish
 
 Pinned corpora require storage and a retention policy. An exact citation can still describe obsolete behavior. A question about the current release requires a comparison with that release’s code. A matching hash establishes the identity of a passage. Its interpretation still needs review.
 
-Rolling the active corpus back fixes a bad promotion. Lost task history requires an isolated PostgreSQL restore. Before clients reconnect, the recovery checks cover access grants, a known citation and the associated task and context revisions.
+Rolling the active corpus pointer back undoes a bad promotion. Lost task history requires an isolated PostgreSQL restore. Before clients reconnect, the recovery checks cover access grants, a known citation and the associated task and context revisions.
 
 ## The next session {#what-i-want-from-the-next-session}
 
 In the rehearsal example, documentation remains open for work. The release retains a specific condition for proceeding — the result of the failover rehearsal. The next agent can check that condition independently of any intervening code changes.
+
+What I want from the next session is simple to state and hard to fake: the open work, the blocker and the evidence behind both, pinned to versions that do not move under its feet. A citation is only useful if someone can check it, and that is the part I trust more than any summary.
 
 ## References
 
