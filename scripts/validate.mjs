@@ -104,7 +104,11 @@ for(const f of html){
   if(technical)checkVoice([page.name,page.description,page.mainEntity?.headline].join(' '),f+' JSON-LD')
   assert.equal(page.url,url)
   assert.equal(page.inLanguage,lang)
-  assert(page.dateModified>=page.datePublished && page.datePublished>'2000')
+  assert(Date.parse(page.dateModified)>=Date.parse(page.datePublished) && page.datePublished>'2000',f+' publication dates')
+  if(!technical){
+    assert.equal(page['@type'],'ProfilePage',f)
+    assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,f+' ProfilePage dateModified requires a time and time zone')
+  }
   if(en!==base+'/')assert.equal(page.breadcrumb.itemListElement.at(-1).item,url)
   if(/\/articles\/.+\//.test(url))assert.equal(page.mainEntity['@type'],'TechArticle')
   const hop=en===base+'/projects/hop-nos/'
