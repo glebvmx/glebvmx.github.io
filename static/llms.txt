@@ -1,6 +1,6 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Senior SRE and Platform Engineer. Developer of CLAVIRT, HOP NOS, CTX and LLM Bench. English and Russian editions.
+> Senior SRE and Platform Engineer. Developer of CLAVIRT, CTX and LLM Bench. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
@@ -11,8 +11,6 @@
 
 - [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) is a private virtual infrastructure platform. Its Go control plane journals VM operations in SQLite and manages KVM guests through libvirt.
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
-- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a closed-source Linux network operating system with a Go userland and hardware-tested boot image fallback.
-- [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
@@ -22,12 +20,9 @@
 ## Operational evidence
 
 - [CLAVIRT interrupted start and duplicate protection](https://glebvmx.github.io/projects/clavirt/#interrupted-start)
-- [HOP NOS hardware trial, fallback and confirmation](https://glebvmx.github.io/projects/hop-nos/#boot-tests)
 
 ## Articles
 
-- [Linux Kernel Upgrades in Network Appliances](https://glebvmx.github.io/articles/network-appliance-kernel-upgrades/)
-- [Building a Network Operating System Userland in Go](https://glebvmx.github.io/articles/linux-network-os-go-userland/)
 - [Designing Recoverable Virtual Machine Operations](https://glebvmx.github.io/articles/recoverable-vm-operations/)
 - [Designing a KVM Control Plane in Go](https://glebvmx.github.io/articles/virtual-infrastructure-control-plane/)
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
@@ -35,8 +30,6 @@
 
 ## Статьи на русском
 
-- [Обновление ядра Linux на сетевом устройстве](https://glebvmx.github.io/ru/articles/network-appliance-kernel-upgrades/)
-- [Пользовательское окружение HOP NOS на Go](https://glebvmx.github.io/ru/articles/linux-network-os-go-userland/)
 - [Восстанавливаемые операции с виртуальными машинами](https://glebvmx.github.io/ru/articles/recoverable-vm-operations/)
 - [Архитектура управления виртуальной инфраструктурой на KVM и Go](https://glebvmx.github.io/ru/articles/virtual-infrastructure-control-plane/)
 - [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)

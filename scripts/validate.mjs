@@ -21,13 +21,11 @@ const text=f=>fs.readFileSync('public/'+f,'utf8')
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
-const projects=['clavirt','hop-nos','ctx','llm-bench']
+const projects=['clavirt','ctx','llm-bench']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const topics=new Map([
   ['virtual-infrastructure-control-plane','clavirt'],
   ['recoverable-vm-operations','clavirt'],
-  ['linux-network-os-go-userland','hop-nos'],
-  ['network-appliance-kernel-upgrades','hop-nos'],
   ['why-ctx','ctx'],
   ['evaluating-llms','llm-bench'],
 ])
@@ -174,17 +172,15 @@ for(const f of html){
   const project=en.match(/\/projects\/([^/]+)\/$/)
   if(project)assert.equal(page.mainEntity['@id'],softwareId(project[1]))
   const application=project?nodes.get(page.mainEntity['@id']):null
-  const hop=en===base+'/projects/hop-nos/'
-  if(hop||en===base+'/projects/clavirt/'){
+  if(en===base+'/projects/clavirt/'){
     assert.equal(application['@type'],'SoftwareApplication')
     assert.equal(application.operatingSystem,'Linux')
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
     assert.equal($('.architecture svg[role="img"] title').length,2)
-    const anchors=hop?['architecture','kernel','userland','boot-tests','failures','status','tradeoffs']:['architecture','interrupted-start','failures','recovery','practice']
-    if(hop)assert.equal($('#failures').nextUntil('h2','h3').length,8)
+    const anchors=['architecture','interrupted-start','failures','recovery','practice']
     const shots=$('figure.capture')
-    const expected=hop?['hop-console','hop-trial','hop-fallback','hop-confirmed']:['clavirt-reconcile','clavirt-repeat']
+    const expected=['clavirt-reconcile','clavirt-repeat']
     assert.deepEqual(shots.toArray().map(shot=>shot.attribs.id),expected)
     assert.equal($('#cli').length,1)
     assert.equal($('#validation').length,1)
@@ -208,9 +204,6 @@ for(const f of html){
       }
     }
     for(const id of anchors)assert.equal($('#'+id).length,1)
-  }
-  if(/\/articles\/(linux-network-os-go-userland|network-appliance-kernel-upgrades)\//.test(url)){
-    assert.equal($('article a[href^="http"]').length,0)
   }
   if(/\/projects\/(ctx|llm-bench)\//.test(url)){
     const source=nodes.get(application.isBasedOn['@id'])
@@ -247,7 +240,7 @@ for(const f of ['index.xml','ru/index.xml']){
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','linux-network-os-go-userland','network-appliance-kernel-upgrades']){
+  for(const slug of ['virtual-infrastructure-control-plane','recoverable-vm-operations','why-ctx','evaluating-llms']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))
