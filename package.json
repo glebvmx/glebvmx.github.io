@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/releases.mjs && hugo --cleanDestinationDir && node scripts/images.mjs && node scripts/finalize.mjs",
     "lint": "markdownlint-cli2 'content/**/*.md' 'docs/*.md' README.md && html-validate 'public/**/*.html'",
-    "test": "node --test scripts/voice.test.mjs && node scripts/validate.mjs && node scripts/browser.mjs",
+    "test": "node --test scripts/voice.test.mjs scripts/routes.test.mjs && node scripts/validate.mjs && node scripts/browser.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "devDependencies": {

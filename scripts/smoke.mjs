@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import {moves} from './routes.mjs'
+import {moves,gone} from './routes.mjs'
 import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {checkRobots,checkSnippetDirectives,googlebot} from './search-access.mjs'
@@ -31,4 +31,24 @@ for(const file of targets){
  if(file==='robots.txt')checkRobots(body,root)
  if(file.includes('sitemap')&&file.endsWith('.xml'))assert.equal(body,fs.readFileSync('public/'+file,'utf8'),url)
  console.log(response.status,url)
+}
+
+if(!process.argv.includes('--projects')){
+  for(const [file,path] of moves){
+    const url=root+file.replace(/index\.html$/,'')
+    for(const candidate of [url,url.slice(0,-1),url+'index.html']){
+      const response=await fetch(candidate,{headers:{'User-Agent':googlebot},signal:AbortSignal.timeout(20000)})
+      assert.equal(response.status,200,candidate)
+      const doc=load(await response.text())
+      assert.equal(doc('link[rel=canonical]').attr('href'),new URL(path,root).href,candidate)
+      assert.equal(doc('meta[http-equiv=refresh]').attr('content'),'0;url='+path,candidate)
+    }
+    console.log(200,url,'→',path)
+  }
+  for(const file of gone){
+    const url=root+file
+    const response=await fetch(url,{signal:AbortSignal.timeout(20000)})
+    assert.equal(response.status,404,url)
+    console.log(404,url)
+  }
 }

@@ -17,7 +17,6 @@ for(const [file,path] of moves){
   const lang=page('html').attr('lang')
   assert.equal(new URL(url).pathname,path)
   const title=page('h1').html()
-  const renamedSection=lang==='ru'?'какие-компоненты-я-оставил-в-':'what-i-kept-in-'
   fs.mkdirSync('public/'+dirname(file),{recursive:true})
   fs.writeFileSync('public/'+file,`<!DOCTYPE html>
 <html lang="${lang}">
@@ -28,8 +27,7 @@ for(const [file,path] of moves){
 <link rel="canonical" href="${url}">
 <script>
 if (location.hash) {
-  const section = location.hash.startsWith('#${encodeURIComponent(renamedSection)}') ? '#userland' : location.hash
-  location.replace('${path}' + section)
+  location.replace('${path}' + location.hash)
 }
 </script>
 <meta http-equiv="refresh" content="0;url=${path}">
