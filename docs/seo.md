@@ -30,3 +30,11 @@ AI Overviews draw from pages eligible for Search snippets. Keep the primary text
 2. For a public release, verify repository ownership, source authority, license, implementation language, docs, report and release URLs. Extend the allowlist in `scripts/releases.mjs`, seed the verified record and adapt the software schema to the project's language and license. Keep unreleased projects to approved design goals.
 3. Choose durable primary sources. Link the project and relevant articles in both directions. Update the public reading list and any project smoke targets.
 4. Run all checks in the README. Confirm the English and Russian canonicals, alternates, generated image and graph. After deployment use the [Schema.org validator](https://validator.schema.org/) and inspect each new URL in the consoles. Rich-result eligibility is separate from JSON-LD validity.
+
+## Removed pages and redirects
+
+GitHub Pages serves static files and has no server-side redirect rules, so redirects are compatibility pages emitted by `scripts/finalize.mjs` from `scripts/routes.mjs`: the target canonical, a zero-delay meta refresh and a passthrough of the URL fragment. The old URL answers HTTP 200 with a short body; search engines treat the zero-delay refresh together with the canonical as a redirect signal, though weaker than a 301.
+
+Articles removed together with their project page contraction redirect to the remaining project page in both languages: `virtual-infrastructure-control-plane` and `recoverable-vm-operations` to `/projects/clavirt/`, `linux-network-os-go-userland`, `network-appliance-kernel-upgrades` and the older `linux-network-os-go-buildroot` to `/projects/hop-nos/`. Removed screenshots and social previews are listed as intentional 404s in the `gone` export and must stay out of the build and the sitemaps.
+
+Redirect pages stay out of the sitemap, RSS feeds and `llms.txt` and carry no `noindex` directive. After changing the map, rebuild and pin a new release archive so the deployed `public/` matches the scripts.

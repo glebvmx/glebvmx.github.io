@@ -37,7 +37,7 @@ The validation suite checks rendered prose, labels, metadata, feeds and the mach
 
 Project pages keep a short overview and an architecture diagram. Describe the component that acts and what the operator observes; do not paste console transcripts or terminal output into the page.
 
-The build moves the default language sitemap to the root and creates compatibility redirects after generating previews. To move an article, update the route map and redirect checks along with both translations.
+The build moves the default language sitemap to the root and creates compatibility redirects after generating previews. GitHub Pages has no server-side redirect rules, so every entry in `scripts/routes.mjs` becomes a small page with the target canonical, a zero-delay meta refresh and the original URL fragment: the old URL answers 200 while crawlers and browsers move to the project page. The same module lists files removed on purpose (`gone`); they stay out of `public/` and answer 404. To move or remove an article, update `scripts/routes.mjs` and `scripts/routes.test.mjs` along with both translations.
 
 ## Deployment
 

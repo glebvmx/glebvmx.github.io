@@ -5,7 +5,7 @@ import {XMLValidator,XMLParser} from 'fast-xml-parser'
 import sharp from 'sharp'
 import jsonld from 'jsonld'
 import {firstPerson,technicalCopy} from './voice.mjs'
-import {moves} from './routes.mjs'
+import {moves,gone} from './routes.mjs'
 import {checkRobots,checkSnippetDirectives} from './search-access.mjs'
 
 function checkVoice(copy,path){
@@ -16,6 +16,9 @@ const base='https://glebvmx.github.io'
 const files=fs.readdirSync('public',{recursive:true}).filter(f=>fs.statSync('public/'+f).isFile())
 const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
+for(const file of moves.keys())assert(files.includes(file),'missing redirect page '+file)
+for(const file of gone)assert(!files.includes(file),'intentionally removed file is back: '+file)
+const removedSlugs=[...new Set([...moves.keys()].map(file=>file.split('/').at(-2)))]
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
@@ -49,6 +52,7 @@ for(const f of files){
   assert(!/(^|\/)\.|\.rtf$|\.pem$|\.log$|\.map$/i.test(f))
   if(!/\.(html|xml|css|svg|txt|js)$/.test(f)||f.startsWith('fonts/'))continue
   assert(!/buildroot|kvmctl/i.test(text(f)),f)
+  for(const slug of removedSlugs)assert(!text(f).includes('/articles/'+slug+'/'),f+' mentions removed article '+slug)
   const body=text(f).replace(/ d="[^"]*"/g,"")
   assert(!/(?:BEGIN [A-Z ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|glpat-|hvs\.)[\w-]{15,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:[\w-]+\.)+(?:internal|local|lan|corp)\b|\/data\/codex|\.codex-attachments|tel:|mailto:|\+\d[\s()\d-]{9,})/i.test(body),'Privacy check '+f)
 }
@@ -70,6 +74,8 @@ for(const f of html){
     assert.equal($('link[rel=canonical]').attr('href'),base+path)
     assert.equal($('meta[http-equiv=refresh]').attr('content'),'0;url='+path)
     assert.equal($('main a').attr('href'),path)
+    assert.equal($('meta[name=robots]').length,0,f+' redirect page must stay indexable')
+    assert(!moves.has(path.replace(/^\//,'')+'index.html'),f+' redirects to another redirect')
     check(path,url)
     continue
   }

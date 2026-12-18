@@ -60,9 +60,9 @@ await serve(async()=>{
         await page.goto(origin+'/'+file.replace(/index.html$/,''))
         await page.waitForURL(origin+path,{timeout:7000})
         if(js){
-          const oldSection=file.startsWith('ru/')?'какие-компоненты-я-оставил-в-buildroot':'what-i-kept-in-buildroot'
-          await page.goto(origin+'/'+file.replace(/index.html$/,'')+'#'+oldSection)
-          await page.waitForURL(origin+path+'#userland',{timeout:7000})
+          const section='section-probe'
+          await page.goto(origin+'/'+file.replace(/index.html$/,'')+'#'+section)
+          await page.waitForURL(origin+path+'#'+section,{timeout:7000})
         }
       }
       for(const prefix of ['/','/ru/']){
