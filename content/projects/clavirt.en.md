@@ -1,14 +1,15 @@
 ---
 title: "CLAVIRT"
-heading: "CLAVIRT — Virtual Infrastructure Platform"
-seotitle: "CLAVIRT — Virtual Infrastructure Platform"
-description: "CLAVIRT manages KVM virtual machines on Linux. Its Go control plane journals operations in SQLite and prevents conflicting changes while an outcome is unknown."
+heading: "CLAVIRT — KVM management with libvirt and Terraform"
+seotitle: "CLAVIRT — KVM, libvirt and Terraform"
+description: "CLAVIRT manages KVM virtual machines through libvirt and an HTTP API written in Go. Try the read-only demo with clavirtctl or inspect a local Terraform plan."
 slugid: "clavirt"
+repo: "https://github.com/glebvmx/clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-17T19:45:00Z"
-short: "A KVM management platform. A Go controller tracks VM ownership across hosts and records each step of a migration in SQLite."
+lastmod: "2026-12-21T16:46:57Z"
+short: "Manage KVM virtual machines through one API. Explore the Go source, try the read-only demo and inspect a Terraform plan."
 weight: 1
-tech: ["Go","KVM","libvirt","SQLite"]
+tech: ["Go","KVM","libvirt","Terraform","SQLite"]
 ---
 
 ## Overview {#overview}
@@ -18,6 +19,12 @@ CLAVIRT manages KVM virtual machines on Linux. The `clavirtctl` client, the web 
 The daemon records an operation in SQLite before the executor changes the host. Each change carries the VM version it was prepared against, and an unresolved operation blocks conflicting changes on the same VM. When a response is lost, the client looks up the original request before retrying.
 
 A cold migration separates disk transfer, ownership handover and startup. The destination stays off until the journal and the state of both hosts agree on ownership, so a connection lost after copying does not let both hosts start the guest.
+
+## Developer alpha {#developer-alpha}
+
+The [local demo](https://github.com/glebvmx/clavirt/blob/main/docs/getting-started.md) runs the API against a simulated host. It checks that `clavirtctl` can list virtual machines, the portal accepts a login and the server rejects writes.
+
+The [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md) includes an [HCL example](https://github.com/glebvmx/clavirt/tree/main/examples/terraform) with a VPC, a NAT gateway, an application load balancer (ALB) and managed PostgreSQL. The local plan shows nine proposed resources without creating infrastructure.
 
 ## Architecture {#architecture}
 

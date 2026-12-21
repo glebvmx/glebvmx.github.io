@@ -138,12 +138,14 @@ for(const f of html){
     assert.equal(node.author['@id'],personId)
     assert.equal(node.url,base+'/projects/'+slug+'/')
     const sourceId=node.url+'#source'
-    if(slug==='ctx'||slug==='llm-bench'){
+    if(['clavirt','ctx','llm-bench'].includes(slug)){
       assert.equal(node.isBasedOn['@id'],sourceId)
       const source=nodes.get(sourceId)
       assert.equal(source['@type'],'SoftwareSourceCode')
       assert.equal(source.creator['@id'],personId)
       assert.equal(source.codeRepository,'https://github.com/glebvmx/'+slug)
+      assert.equal(source.programmingLanguage,slug==='clavirt'?'Go':'Python')
+      assert.equal(source.license,source.codeRepository+'/blob/main/LICENSE')
     }else{
       assert(!nodes.has(sourceId))
       for(const property of ['codeRepository','downloadUrl','installUrl','isBasedOn','sameAs','license']){
@@ -178,9 +180,20 @@ for(const f of html){
   if(en===base+'/projects/clavirt/'||en===base+'/projects/hop-nos/'){
     assert.equal(application['@type'],'SoftwareApplication')
     assert.equal(application.operatingSystem,'Linux')
-    assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
-    assert.equal($('article a[href^="https://github.com/"]').length,0)
-    assert.equal($('article .links small').text().trim(),'Featured')
+    if(project[1]==='clavirt'){
+      const repo='https://github.com/glebvmx/clavirt'
+      const ext=lang==='ru'?'.ru.md':'.md'
+      for(const path of ['', '/blob/main/LICENSE', '/blob/main/docs/getting-started'+ext,
+        '/blob/main/terraform-provider-clavirt/README'+ext, '/tree/main/examples/terraform']){
+        assert.equal($('article a[href="'+repo+path+'"]').length,1,f+' missing '+path)
+      }
+      for(const term of ['CLAVIRT','KVM','Terraform'])assert($('title').text().includes(term))
+      assert.equal($('#developer-alpha').length,1)
+    }else{
+      assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
+      assert.equal($('article a[href^="https://github.com/"]').length,0)
+      assert.equal($('article .links small').text().trim(),'Featured')
+    }
     assert.equal($('.architecture svg[role="img"] title').length,2)
     assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))
     for(const id of ['overview','architecture'])assert.equal($('#'+id).length,1)

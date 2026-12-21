@@ -25,7 +25,7 @@
     "next": "Related reading",
     "missing": "Page not found",
     "lost": "This address does not point to a page. Browse the projects or return home.",
-    "oss": "GitHub hosts the source, release checks and examples for CTX and LLM Bench. Backup and recovery tools include",
+    "oss": "GitHub hosts the source code and examples for CLAVIRT, CTX and LLM Bench. Backup and recovery tools include",
     "focus": [
       "Site reliability and platform engineering",
       "Linux systems, virtualization and networking",
@@ -85,7 +85,7 @@
     "next": "По теме",
     "missing": "Страница не найдена",
     "lost": "По этому адресу страницы нет. Можно посмотреть проекты или вернуться на главную.",
-    "oss": "На GitHub доступны код, примеры и результаты испытаний CTX и LLM Bench. Для резервного копирования и восстановления предназначен",
+    "oss": "На GitHub доступны исходный код и примеры для CLAVIRT, CTX и LLM Bench. Для резервного копирования и восстановления предназначен",
     "focus": [
       "Надёжность инфраструктуры и разработка платформ",
       "Linux, виртуализация и сети",

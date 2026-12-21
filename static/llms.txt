@@ -9,7 +9,9 @@
 
 ## Projects
 
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane journals VM operations in SQLite and blocks conflicting changes while an outcome is unknown.
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane uses libvirt. The developer alpha includes a read-only demo with clavirtctl and a local Terraform plan.
+- [CLAVIRT source code](https://github.com/glebvmx/clavirt)
+- [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md)
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
 - [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system with a Go userland. A new kernel boots as a trial and the confirmed image remains available for fallback.
 - [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)

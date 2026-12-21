@@ -24,6 +24,8 @@ Both languages use the same person, website and software identifiers. Each local
 
 AI Overviews draw from pages eligible for Search snippets. Keep the primary text in HTML and review changes to robots directives or `data-nosnippet` attributes. The graph describes the author and projects using [Google's standard search requirements](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
+The CLAVIRT developer alpha links to the public Go source and Apache-2.0 license. The demo and Terraform examples track the main branch. Keep these links separate from stable releases and check both language variants.
+
 ## Adding a project
 
 1. Copy an English and Russian pair in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.

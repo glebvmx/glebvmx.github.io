@@ -7,12 +7,13 @@
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if $release }}{{ $u.public }}{{ else if $featured }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
+      <small>{{ if or $release .Params.repo }}{{ $u.public }}{{ else if $featured }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
     </div>
     <p>{{ .Params.short }}</p>
     <div class="links">
       {{ if $featured }}
         <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
+        {{ with .Params.repo }}<a href="{{ . }}">GitHub {{ partial "icon.html" "out" }}</a>{{ end }}
       {{ else if $release }}
         <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
         {{ if eq $id "ctx" }}
