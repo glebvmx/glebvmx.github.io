@@ -23,6 +23,9 @@
     {{ $software := partial "software-entities.html" (dict "project" $project "person" $person) }}
     {{ $graph = $graph | append $software.nodes }}
     {{ $article = merge $article (dict "about" $software.app) }}
+  {{ else }}{{ with .Params.repo }}
+    {{ $article = merge $article (dict "about" (dict "@type" "SoftwareSourceCode" "codeRepository" .)) }}
+  {{ end }}
   {{ end }}
   {{ $page = merge $page (dict "mainEntity" $article) }}
 {{ end }}

@@ -10,6 +10,7 @@ await serve(async()=>{
  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
  try{
   for(const route of ['/','/ru/','/projects/ctx/','/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
+    '/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',
     '/articles/why-ctx/','/ru/articles/why-ctx/','/articles/evaluating-llms/','/ru/articles/evaluating-llms/']){
    for(const mode of ['mobile','desktop']){
     const {lhr}=await lighthouse(origin+route,{port:chrome.port,logLevel:'error',onlyCategories:['performance','accessibility','best-practices','seo']},mode==='desktop'?desktop:undefined)

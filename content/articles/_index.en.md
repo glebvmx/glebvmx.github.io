@@ -1,7 +1,7 @@
 ---
 title: "Articles"
-description: "Engineering notes on persistent context for AI agents across sessions and on evaluating models against real infrastructure tasks."
+description: "Engineering notes on LZ4 decoding in Rattle, persistent context for AI agents and evaluating models on infrastructure tasks."
 slugid: "_index"
 date: "2026-12-16"
-lastmod: "2026-12-17T19:45:00Z"
+lastmod: "2026-12-21T17:34:00Z"
 ---

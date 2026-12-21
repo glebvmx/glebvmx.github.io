@@ -22,7 +22,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
+        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){

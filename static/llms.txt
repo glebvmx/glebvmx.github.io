@@ -23,10 +23,12 @@
 
 ## Articles
 
+- [An LZ4 Decoder in Rattle — One Buffer for Many Blocks](https://glebvmx.github.io/articles/rattle-decode-into/)
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
 
+- [Декодер LZ4 на Rattle — один буфер для многих блоков](https://glebvmx.github.io/ru/articles/rattle-decode-into/)
 - [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
 - [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)
