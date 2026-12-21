@@ -71,15 +71,25 @@ await serve(async()=>{
         assert.equal(await projects.count(),4)
         for(const [index,expected] of [[0,prefix+'projects/clavirt/#architecture'],[1,prefix+'projects/hop-nos/#architecture']]){
           const links=projects.nth(index).locator('.links a')
-          assert.equal(await links.count(),index===0?2:1)
+          assert.equal(await links.count(),index===0?3:1)
           if(index===0)assert.equal(await links.last().getAttribute('href'),'https://github.com/glebvmx/clavirt')
-          assert.equal(await links.first().getAttribute('href'),expected)
-          await links.first().click()
+          const architecture=projects.nth(index).locator('.links a[href$="#architecture"]')
+          assert.equal(await architecture.getAttribute('href'),expected)
+          await architecture.click()
           assert.equal(page.url(),origin+expected)
           await page.goto(origin+prefix)
         }
         assert.equal(await projects.nth(0).locator('small').textContent(),prefix==='/'?'Open source':'Открытый код')
         assert.equal(await projects.nth(1).locator('small').textContent(),'Featured')
+        const card=projects.nth(0)
+        for(const term of ['PostgreSQL 17','ALB','VPC','NAT','Terraform'])assert((await card.innerText()).includes(term))
+        await card.locator('a[href$="#managed-services"]').click()
+        assert.equal(page.url(),origin+prefix+'projects/clavirt/#managed-services')
+        assert(await page.locator('#managed-services').isVisible())
+        for(const file of ['postgresql','alb','network']){
+          assert(await page.locator('article a[href="https://github.com/glebvmx/clavirt/blob/main/examples/terraform/'+file+'.tf"]').isVisible())
+        }
+        await page.goto(origin+prefix)
         if(width<=940){
           await page.locator('.menu summary').press('Enter')
           assert(await page.locator('.menu nav').isVisible())

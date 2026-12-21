@@ -2,15 +2,23 @@
 title: "CLAVIRT"
 heading: "CLAVIRT — управление KVM через libvirt и Terraform"
 seotitle: "CLAVIRT — KVM, libvirt и Terraform"
-description: "CLAVIRT управляет виртуальными машинами KVM через libvirt и HTTP API на Go. Попробуйте clavirtctl в режиме чтения или изучите локальный план Terraform."
+description: "CLAVIRT управляет ВМ на KVM через libvirt. Изучите управляемые сервисы в плане Terraform с PostgreSQL 17, балансировщиком ALB, сетью VPC и шлюзом NAT."
 slugid: "clavirt"
 repo: "https://github.com/glebvmx/clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-21T16:46:57Z"
-short: "Платформа управления виртуальными машинами KVM с единым API. Доступны исходники на Go, демонстрация в режиме чтения и пример для Terraform."
+lastmod: "2026-12-21T16:56:27Z"
+short: "CLAVIRT управляет виртуальными машинами KVM через libvirt. В локальном плане Terraform доступны управляемый PostgreSQL 17, балансировщик приложений (ALB), сеть VPC, подсети, группы безопасности и шлюз NAT."
 weight: 1
 tech: ["Go","KVM","libvirt","Terraform","SQLite"]
 ---
+
+## Управляемые сервисы и сети {#managed-services}
+
+[Провайдер CLAVIRT для Terraform](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.ru.md) описывает инфраструктуру приложения с частной базой данных. [Локальный план](https://github.com/glebvmx/clavirt/tree/main/examples/terraform) показывает девять ресурсов без их создания.
+
+- [Управляемый PostgreSQL 17](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/postgresql.tf) состоит из основного и резервного узлов. В примере заданы хранение резервных копий в течение семи дней, защита от удаления, отдельная роль и база для отчётов.
+- [Балансировщик приложений (ALB)](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/alb.tf) направляет HTTP-запросы по имени хоста и пути. В примере указаны сертификат, проверка доступности приложения и адрес для Git по SSH.
+- В [примере с VPC и шлюзом NAT](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/network.tf) приложение и база данных находятся в разных подсетях. Исходящий NAT подключён только к подсети приложения. Группа безопасности разрешает запросы по DNS и HTTPS.
 
 ## Обзор {#overview}
 
@@ -23,8 +31,6 @@ CLAVIRT управляет виртуальными машинами KVM на Li
 ## Альфа-версия для разработчиков {#developer-alpha}
 
 [Локальная демонстрация](https://github.com/glebvmx/clavirt/blob/main/docs/getting-started.ru.md) запускает API с имитацией хоста. Она проверяет, что `clavirtctl` получает список виртуальных машин, портал разрешает вход, а сервер отклоняет запросы на запись.
-
-[Провайдер CLAVIRT для Terraform](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.ru.md) включает [пример на HCL](https://github.com/glebvmx/clavirt/tree/main/examples/terraform) с виртуальной сетью (VPC), шлюзом NAT, балансировщиком приложений (ALB) и управляемой базой PostgreSQL. Локальный план показывает девять ресурсов без их создания.
 
 ## Архитектура {#architecture}
 

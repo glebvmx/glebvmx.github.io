@@ -9,7 +9,7 @@
 
 ## Projects
 
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane uses libvirt. The developer alpha includes a read-only demo with clavirtctl and a local Terraform plan.
+- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane uses libvirt. The developer alpha includes a read-only demo with clavirtctl and a local Terraform plan for Managed PostgreSQL 17, application load balancing, VPC subnets, a security group and a NAT Gateway.
 - [CLAVIRT source code](https://github.com/glebvmx/clavirt)
 - [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md)
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)

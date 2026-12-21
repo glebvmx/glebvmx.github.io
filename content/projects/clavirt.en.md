@@ -2,15 +2,23 @@
 title: "CLAVIRT"
 heading: "CLAVIRT — KVM management with libvirt and Terraform"
 seotitle: "CLAVIRT — KVM, libvirt and Terraform"
-description: "CLAVIRT manages KVM virtual machines through libvirt and an HTTP API written in Go. Try the read-only demo with clavirtctl or inspect a local Terraform plan."
+description: "Manage KVM virtual machines with libvirt and explore CLAVIRT managed services. Plan PostgreSQL 17, an ALB, a VPC and a NAT Gateway with the Terraform provider."
 slugid: "clavirt"
 repo: "https://github.com/glebvmx/clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-21T16:46:57Z"
-short: "Manage KVM virtual machines through one API. Explore the Go source, try the read-only demo and inspect a Terraform plan."
+lastmod: "2026-12-21T16:56:27Z"
+short: "CLAVIRT manages KVM virtual machines through libvirt. Explore Managed PostgreSQL 17, an application load balancer (ALB), VPC subnets, security groups and a NAT Gateway in a local Terraform plan."
 weight: 1
 tech: ["Go","KVM","libvirt","Terraform","SQLite"]
 ---
+
+## Managed services and networking {#managed-services}
+
+The [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md) models an application and its private database. The [local plan](https://github.com/glebvmx/clavirt/tree/main/examples/terraform) proposes nine resources without creating them.
+
+- [Managed PostgreSQL 17](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/postgresql.tf) pairs a primary with a standby. The example sets seven days of backup retention, enables deletion protection and defines a reporting role and database.
+- The [application load balancer (ALB)](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/alb.tf) routes HTTP requests by host and path. The example specifies a certificate, a health check and a Git SSH target.
+- The [VPC and NAT Gateway](https://github.com/glebvmx/clavirt/blob/main/examples/terraform/network.tf) example places the application and database in separate subnets. Only the application subnet uses outbound NAT. A security group allows DNS and HTTPS traffic.
 
 ## Overview {#overview}
 
@@ -23,8 +31,6 @@ A cold migration separates disk transfer, ownership handover and startup. The de
 ## Developer alpha {#developer-alpha}
 
 The [local demo](https://github.com/glebvmx/clavirt/blob/main/docs/getting-started.md) runs the API against a simulated host. It checks that `clavirtctl` can list virtual machines, the portal accepts a login and the server rejects writes.
-
-The [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md) includes an [HCL example](https://github.com/glebvmx/clavirt/tree/main/examples/terraform) with a VPC, a NAT gateway, an application load balancer (ALB) and managed PostgreSQL. The local plan shows nine proposed resources without creating infrastructure.
 
 ## Architecture {#architecture}
 

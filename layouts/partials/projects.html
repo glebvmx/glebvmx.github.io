@@ -12,6 +12,7 @@
     <p>{{ .Params.short }}</p>
     <div class="links">
       {{ if $featured }}
+        {{ if eq $id "clavirt" }}<a href="{{ .RelPermalink }}#managed-services">{{ if $ru }}Управляемые сервисы{{ else }}Managed services{{ end }}</a>{{ end }}
         <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
         {{ with .Params.repo }}<a href="{{ . }}">GitHub {{ partial "icon.html" "out" }}</a>{{ end }}
       {{ else if $release }}
