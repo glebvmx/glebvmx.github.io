@@ -1,0 +1,8 @@
+{{ $ru := eq site.Language.Lang "ru" }}
+<figure class="lz-panel">
+  <figcaption>{{ if $ru }}Скорость на source.tar, МБ/с{{ else }}Throughput on source.tar, MB/s{{ end }}</figcaption>
+  {{ range slice (slice "decode" "decode" "2665" "base") (slice "Size hint" "Подсказка о размере" "2911" "hint") (slice "Reuse and clear" "Окно с очисткой" "3120" "clear") (slice "Reuse" "Готовое окно" "4170" "reuse") }}
+    <div class="lz-rate"><span>{{ if $ru }}{{ index . 1 }}{{ else }}{{ index . 0 }}{{ end }}</span><strong>{{ index . 2 }}</strong></div>
+    <div class="lz-track" aria-hidden="true"><div class="lz-fill lz-{{ index . 3 }}"></div></div>
+  {{ end }}
+</figure>

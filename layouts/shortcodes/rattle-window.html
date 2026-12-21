@@ -1,0 +1,9 @@
+{{ $ru := eq site.Language.Lang "ru" }}
+<figure class="lz-panel">
+  <figcaption>{{ if $ru }}Один буфер, два вызова{{ else }}One buffer, two calls{{ end }}</figcaption>
+  <div class="lz-bytes" aria-hidden="true"><b>A</b><b>B</b><span>·</span><span>·</span><span>·</span><span>·</span></div>
+  <div>{{ if $ru }}После успеха{{ else }}After success{{ end }} · <code>end = 2</code></div>
+  <div class="lz-bytes" aria-hidden="true"><span>A</span><span>B</span><span>·</span><span>·</span><span>·</span><span>·</span></div>
+  <div>{{ if $ru }}Начало нового блока{{ else }}Next block starts{{ end }} · <code>end = 0</code></div>
+  <p>{{ if $ru }}Байты A и B остались в памяти. Словарь нового блока пуст.{{ else }}A and B remain in memory. The new dictionary is empty.{{ end }}</p>
+</figure>

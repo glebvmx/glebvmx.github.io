@@ -22,7 +22,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/'].includes(route)){
+        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/ru/articles/rattle-decode-into/','/projects/rattle-rnd/'].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){
@@ -40,7 +40,15 @@ await serve(async()=>{
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
         }
         if(await page.locator('.project').count()){
-          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench'])
+          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench','Rattle R&D'])
+        }
+        if(route.endsWith('/articles/rattle-decode-into/')){
+          assert.equal(await page.locator('.lz-bytes').count(),2)
+          assert.deepEqual(await page.locator('.lz-rate strong').allTextContents(),['2665','2911','3120','4170'])
+        }
+        if(route.endsWith('/projects/rattle-rnd/')){
+          assert.equal(await page.locator('.lz-path > div').count(),3)
+          assert.equal(await page.locator('article .links a').first().getAttribute('href'),'https://github.com/glebvmx/rattle-rnd')
         }
         if(await page.locator('.docs').count()){
           const headings=await page.locator('.prose h2').count()
@@ -68,7 +76,7 @@ await serve(async()=>{
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
-        assert.equal(await projects.count(),4)
+        assert.equal(await projects.count(),5)
         for(const [index,expected] of [[0,prefix+'projects/clavirt/#architecture'],[1,prefix+'projects/hop-nos/#architecture']]){
           const links=projects.nth(index).locator('.links a')
           assert.equal(await links.count(),1)

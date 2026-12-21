@@ -9,6 +9,11 @@
 {{- if in (slice "clavirt" "hop-nos") $slug -}}
   {{- $app = merge $app (dict "applicationCategory" "SystemApplication" "operatingSystem" "Linux") -}}
 {{- end -}}
+{{- with $project.Params.repo -}}
+  {{- $source := dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $url) "name" $project.Title "author" $.person "creator" $.person "codeRepository" . "programmingLanguage" "Rattle" -}}
+  {{- $nodes = $nodes | append $source -}}
+  {{- $app = merge $app (dict "applicationCategory" "DeveloperApplication" "operatingSystem" "Linux" "isBasedOn" (dict "@id" (index $source "@id"))) -}}
+{{- end -}}
 {{- with index site.Data.releases $slug -}}
   {{- $source := dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $url) "name" $project.Title "author" $.person "creator" $.person "codeRepository" .repo "programmingLanguage" "Python" "license" (printf "%s/blob/main/LICENSE" .repo) -}}
   {{- $nodes = $nodes | append $source -}}

@@ -22,11 +22,12 @@ const removedSlugs=[...new Set([...moves.keys()].map(file=>file.split('/').at(-2
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
-const projects=['clavirt','hop-nos','ctx','llm-bench']
+const projects=['clavirt','hop-nos','ctx','llm-bench','rattle-rnd']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const topics=new Map([
   ['why-ctx','ctx'],
   ['evaluating-llms','llm-bench'],
+  ['rattle-decode-into','rattle-rnd'],
 ])
 let links=0
 function check(raw,from){
@@ -138,12 +139,13 @@ for(const f of html){
     assert.equal(node.author['@id'],personId)
     assert.equal(node.url,base+'/projects/'+slug+'/')
     const sourceId=node.url+'#source'
-    if(slug==='ctx'||slug==='llm-bench'){
+    if(['ctx','llm-bench','rattle-rnd'].includes(slug)){
       assert.equal(node.isBasedOn['@id'],sourceId)
       const source=nodes.get(sourceId)
       assert.equal(source['@type'],'SoftwareSourceCode')
       assert.equal(source.creator['@id'],personId)
       assert.equal(source.codeRepository,'https://github.com/glebvmx/'+slug)
+      if(slug==='rattle-rnd')assert.equal(source.programmingLanguage,'Rattle')
     }else{
       assert(!nodes.has(sourceId))
       for(const property of ['codeRepository','downloadUrl','installUrl','isBasedOn','sameAs','license']){
@@ -218,7 +220,7 @@ for(const f of ['index.xml','ru/index.xml']){
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['why-ctx','evaluating-llms']){
+  for(const slug of topics.keys()){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))

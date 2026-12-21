@@ -19,12 +19,19 @@
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
 - [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
 
+- [Rattle R&D](https://glebvmx.github.io/projects/rattle-rnd/) verifies LZ4 block decoding against a formal model and reuses an initialized output window.
+- [Rattle R&D на русском](https://glebvmx.github.io/ru/projects/rattle-rnd/)
+
 ## Articles
+
+- [Reusing an LZ4 output window](https://glebvmx.github.io/articles/rattle-decode-into/)
 
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
+
+- [Повторное использование буфера LZ4](https://glebvmx.github.io/ru/articles/rattle-decode-into/)
 
 - [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
 - [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)

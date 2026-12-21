@@ -1,0 +1,12 @@
+{{ $ru := eq site.Language.Lang "ru" }}
+<figure class="lz-panel">
+  <figcaption>{{ if $ru }}Один шаг декодера{{ else }}One decoder step{{ end }}</figcaption>
+  <div class="lz-path">
+    <div>{{ if $ru }}Токен{{ else }}Token{{ end }}</div>
+    <div>{{ if $ru }}Запись литералов{{ else }}Write literals{{ end }}</div>
+    <div>{{ if $ru }}Конец входа?{{ else }}End of input?{{ end }}</div>
+  </div>
+  <div class="lz-fork"><div><strong>{{ if $ru }}Да{{ else }}Yes{{ end }}</strong><br>{{ if $ru }}Вернуть длину{{ else }}Return length{{ end }}</div>
+  <div><strong>{{ if $ru }}Нет{{ else }}No{{ end }}</strong><br>{{ if $ru }}Проверить смещение, скопировать совпадение и перейти к токену{{ else }}Check distance, copy match and return to the token{{ end }}</div></div>
+  <p>{{ if $ru }}Неверное смещение или обрыв данных приводят к ошибке.{{ else }}An invalid offset or truncated input returns an error.{{ end }}</p>
+</figure>
