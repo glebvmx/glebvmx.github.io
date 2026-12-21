@@ -20,10 +20,10 @@
         <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
         <a href="{{ if and (eq site.Language.Lang "ru") (eq $.Params.slugid "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ .docs }}{{ end }}">{{ $u.docs }}</a>
         <a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a>
-      {{ else if .Params.repo }}
+      {{ else }}{{ if .Params.repo }}
         <a href="{{ .Params.repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
         <a href="{{ .Params.repo }}/releases">{{ if eq site.Language.Lang "ru" }}Выпуски{{ else }}Releases{{ end }}</a>
-      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}
+      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}{{ end }}
       </div>
       <div class="stack">{{ delimit .Params.tech " · " }}</div>
     {{ end }}
