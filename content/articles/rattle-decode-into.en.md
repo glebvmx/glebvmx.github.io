@@ -1,7 +1,7 @@
 ---
 topic: "rattle-rnd"
 seotitle: "A 43% throughput gain in LZ4"
-title: "How I made an LZ4 decoder 43% faster and kept the correctness proof"
+title: "Making an LZ4 decoder 43% faster while preserving the correctness proof"
 description: "Reusing one initialized output window cut decoding time from 90 to 63 ms on a source archive. Two AnTT contracts explain why old bytes cannot change the answer."
 slugid: "rattle-decode-into"
 date: "2026-12-21T14:25:00Z"
