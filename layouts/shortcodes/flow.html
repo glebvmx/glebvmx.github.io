@@ -1,0 +1,15 @@
+{{ $id := printf "flow-%d" .Ordinal }}
+<figure class="tech-flow">
+  <svg viewBox="0 0 320 222" role="img" aria-labelledby="{{ $id }}-title {{ $id }}-desc">
+    <title id="{{ $id }}-title">{{ .Get 0 }}</title>
+    <desc id="{{ $id }}-desc">{{ .Get 1 }} → {{ .Get 2 }} → {{ .Get 3 }}. {{ .Get 4 }}</desc>
+    {{ range $i, $label := slice (.Get 1) (.Get 2) (.Get 3) }}
+      <g transform="translate(2 {{ add 2 (mul $i 82) }})">
+        <rect width="316" height="54" rx="7"/>
+        <text x="158" y="32" text-anchor="middle">{{ $label }}</text>
+        {{ if lt $i 2 }}<path d="M158 54v24m-6-6 6 6 6-6"/>{{ end }}
+      </g>
+    {{ end }}
+  </svg>
+  <figcaption><strong>{{ .Get 0 }}</strong> {{ .Get 4 }}</figcaption>
+</figure>

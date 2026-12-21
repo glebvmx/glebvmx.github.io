@@ -25,6 +25,8 @@ const titles=new Set(),descriptions=new Set(),urls=new Set()
 const projects=['clavirt','hop-nos','ctx','llm-bench','rattle-rnd']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const topics=new Map([
+  ['clavirt-vm-lifecycle','clavirt'],
+  ['hop-nos-gateway','hop-nos'],
   ['why-ctx','ctx'],
   ['evaluating-llms','llm-bench'],
   ['rattle-decode-into','rattle-rnd'],
@@ -68,8 +70,7 @@ for(const f of html){
   if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   const technical=en!==base+'/' && en!==base+'/about/'
-  const articlePage=/\/articles\/[^/]+\/$/.test(en)
-  if(technical)checkVoice(technicalCopy($,{edges:articlePage}),f)
+  if(technical)checkVoice(technicalCopy($),f)
   if(moves.has(f)){
     const path=moves.get(f)
     assert.equal($('link[rel=canonical]').attr('href'),base+path)
@@ -170,6 +171,10 @@ for(const f of html){
   const article=en.match(/\/articles\/([^/]+)\/$/)
   if(article){
     const slug=topics.get(article[1])
+    const flows={'clavirt':2,'hop-nos':3,ctx:2,'llm-bench':1,'rattle-rnd':0}
+    assert.equal($('.tech-flow svg[role="img"] title').length,flows[slug],url)
+    assert.equal($('.tech-flow svg desc').length,flows[slug],url)
+    assert.equal(new Set($('[id]').map((_,el)=>el.attribs.id).get()).size,$('[id]').length,url)
     assert.equal(page.mainEntity['@type'],'TechArticle')
     assert(nodes.has(softwareId(slug)))
     assert.equal(page.mainEntity.about['@id'],softwareId(slug))
@@ -182,7 +187,7 @@ for(const f of html){
     assert.equal(application.operatingSystem,'Linux')
     assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
     assert.equal($('article a[href^="https://github.com/"]').length,0)
-    assert.equal($('article .links small').text().trim(),'Featured')
+    assert.equal($('article .links small').text().trim(),'Alpha')
     assert.equal($('.architecture svg[role="img"] title').length,2)
     assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))
     for(const id of ['overview','architecture'])assert.equal($('#'+id).length,1)

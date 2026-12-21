@@ -23,7 +23,7 @@
       {{ else }}{{ if .Params.repo }}
         <a href="{{ .Params.repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
         <a href="{{ .Params.repo }}/releases">{{ if eq site.Language.Lang "ru" }}Выпуски{{ else }}Releases{{ end }}</a>
-      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}{{ end }}
+      {{ else }}<small>{{ if in (slice "clavirt" "hop-nos") .Params.slugid }}{{ $u.alphaBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>{{ end }}{{ end }}
       </div>
       <div class="stack">{{ delimit .Params.tech " · " }}</div>
     {{ end }}

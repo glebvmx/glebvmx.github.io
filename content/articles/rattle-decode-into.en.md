@@ -1,71 +1,85 @@
 ---
 topic: "rattle-rnd"
-seotitle: "A 43% throughput gain in LZ4"
-title: "Making an LZ4 decoder 43% faster while preserving the correctness proof"
-description: "Reusing one initialized output window cut decoding time from 90 to 63 ms on a source archive. Two AnTT contracts explain why old bytes cannot change the answer."
+seotitle: "LZ4 output buffer reuse"
+title: "Output buffer reuse in the Rattle LZ4 decoder"
+description: "The decode_into API, buffer sizing and the AnTT proof that previous output bytes cannot affect the result of a new block."
 slugid: "rattle-decode-into"
 date: "2026-12-21T14:25:00Z"
-lastmod: "2026-12-21T14:25:00Z"
+lastmod: "2026-12-21T15:02:00Z"
 related: ["/projects/rattle-rnd", "/articles/evaluating-llms"]
 ---
 
-I knew the size of the decompressed file down to the last byte. I passed that number to the decoder so it could allocate enough memory up front. Yet each call still spent time preparing 250 MiB that it would soon overwrite. What would happen if I handed the decoder the output of the previous call?
+`decode_into` writes one LZ4 block to a caller-owned vector. If the initialized length is sufficient, the decoder can reuse the vector without allocating or clearing memory between calls.
 
-## Two letters left over from another block
+## Decoder interfaces
 
-Suppose the vector still begins with `AB`. The next block starts with `00 02 00`. The high nibble of the first token says that there are no literals. The next two bytes encode a little-endian offset of two. The decoder needs to reach back two bytes. Where would they come from?
+The [library](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/API.md) accepts independent raw blocks without an external dictionary. The caller supplies the block boundaries.
 
-There is plenty of physical storage. The current block has produced zero bytes. The correct result is an error. Checking the offset against the length of the vector would accidentally let the previous block supply a dictionary.
+- `decode(block)` estimates the output size and allocates a new vector.
+- `decode_with_capacity(block, n)` allocates a vector using the size hint `n`.
+- `decode_into(block, &mut out)` borrows an initialized vector and returns the output length.
 
-The [Rattle loop](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/src/lib.rt#L288) maintains a separate cursor called `end`. Each call starts it at zero. An offset must be positive and at most `end` after the literals have been written. That rule excludes the old `AB`.
+On `Some(n)`, consume only `out[..n]`. The tail may contain bytes from a previous call. A failed call can change the vector. The same vector can be passed to the next call.
+
+## Offset validation {#two-letters-left-over-from-another-block}
+
+The [decoder](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/src/lib.rt#L288) resets the write cursor `end` to zero for each block. After the literals, the dictionary is `out[..end]`. A match requires `1 ≤ offset ≤ end`.
+
+Suppose the previous block wrote `AB`. The new block starts with `00 02 00`. Token `00` supplies no literals. The next two bytes encode an offset of 2. With `end = 0`, this exceeds the dictionary length and the decoder returns `None`.
 
 {{< rattle-window >}}
 
-## When a copy becomes its own source
+## Overlapping copies {#when-a-copy-becomes-its-own-source}
 
-A valid block illustrates a harder case. The bytes `24 41 42 02 00 50 31 32 33 34 35` first produce two literals, again `AB`. The low nibble of token 24 gives a match length of 4 + 4 = 8. The distance is two again. This time it is valid.
+For input `24 41 42 02 00 50 31 32 33 34 35`, token `24` specifies two literals and an eight-byte match. With an offset of two, each pair becomes a source for the next pair.
 
-Only two bytes are available at first. Copying them produces the next pair, which the following copy can read. Four repetitions produce `ABABABABAB`. The last token, 50, introduces the five literals `12345`.
+| Operation | Contents of `out[..end]` |
+| --- | --- |
+| Write literals | `AB` |
+| Copy eight bytes at offset 2 | `ABABABABAB` |
+| Append the five final literals | `ABABABABAB12345` |
 
-Taking a single snapshot of eight bytes at the start of the match would import six stale bytes. The [small-distance path](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/src/lib.rt#L185) extends the known period instead. Distance one reduces to a fill. A short match with no overlap can take a single wide snapshot.
+Reading all eight source bytes at once would include six bytes outside the dictionary. The [small-offset implementation](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/src/lib.rt#L185) repeats the existing pattern. Offset one uses a single-byte fill.
 
-## Why 64 extra bytes matter
+## Buffer sizing {#why-64-extra-bytes-matter}
 
-A wide store can extend past the logical end. For instance, when 16 input bytes are readable, a short literal run can use a 16-byte store. Only the declared literals enter the dictionary. Match copies can write in 32-byte chunks.
+For an output of length `n`, an initialized length of `n + 64` avoids growth when `n + 128` fits in `usize` and allocation succeeds. The growth calculation checks the larger expression. The decoder can extend a smaller vector.
 
-For an output of length `n`, a vector initialized to length `n + 64` avoids growth when `n + 128` fits in `usize` and allocation succeeds. The larger expression occurs in the growth calculation. A smaller window can grow as needed.
+The extra 64 bytes allow wide writes beyond the logical end. With at least 16 readable input bytes, the decoder can copy a short literal run using a 16-byte store. Only the declared length advances `end`. Match copies can use 32-byte stores.
 
-This is where `capacity` and `len` diverge. Reserving address space leaves the initialized slice at its old length. Calling `clear()` between blocks would reset that length. The [new API](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/API.md) keeps the vector length and returns the number of bytes the consumer can use.
+Reserving capacity leaves the initialized length unchanged. Calling `clear()` between blocks resets that length to zero.
 
-## What AnTT proves
+## AnTT contracts {#what-antt-proves}
 
-The [verification argument](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/VERIFICATION.md) connects the executable decoder to a mathematical model. Two conditions relate their answers.
+The [verification](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/VERIFICATION.md) relates each returning call to a mathematical model through two postconditions.
 
-1. The function `view` maps failure to an absent result and success to the first `n` bytes of the window. This projection equals the model's answer for the same block.
-2. The predicate `fits` guarantees that a successful result of length `n` actually fits in the window.
+1. `view` maps failure to an absent result and success to the first `n` output bytes. Its value equals the model result for the block.
+2. `fits` ensures that a successful length `n` is within the initialized output vector.
 
-The second condition is easy to overlook. Take a list of three elements. Asking for the first five elements and asking for the first seven can yield the same list. Equal lists alone would leave the two returned lengths in doubt.
+Taking five or seven elements of a three-element list can produce identical lists. With `fits`, each prefix has exactly the reported length. Equality of the prefixes therefore implies equality of the lengths.
 
-With `fits`, each prefix has exactly the reported length. For two arbitrary initial windows the model gives a single answer. Both calls must therefore fail, or both succeed with equal lengths and equal bytes. That is the [independent lemma](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/specs/Window.antt#L236).
+The [independent lemma](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/specs/Window.antt#L236) establishes that two calls on the same input with arbitrary initial vectors either both fail or return the same length and identical bytes within that length.
 
-The tail can still contain data from an earlier call. A failed call may also have changed the window. Applications must expose only `out[..n]` after success. Secure erasure would require a separate policy.
+## Measurement procedure
 
-## Where 27 milliseconds went
+One Ryzen 9 5900X core decoded a single block containing a 262,359,040-byte source archive. Four modes rotated across rounds. Each mode provided 16 samples after warm-up. File access and output comparison were outside the timed interval.
 
-A single LZ4 block expanded to a 262,359,040-byte source archive. One thread on a Ryzen 9 5900X rotated through four modes. Each mode contributed 16 timed calls after warm-up. File loading and byte comparisons took place outside the timed interval.
+## Single-block results {#where-27-milliseconds-went}
 
 {{< rattle-rates >}}
 
-Median time was 90.13 ms with `decode_with_capacity` and 62.92 ms with `decode_into` on a prepared window. For a fixed output size, the ratio of those durations gives **43.24% more throughput**. Elapsed time fell by 30.2%.
+Median time was 90.13 ms with `decode_with_capacity` and 62.92 ms with `decode_into` on a prepared vector. On this archive the elapsed time decreased by 30.2% and throughput increased by 43.24%.
 
-A control explicitly filled the reused window with zeros inside the timer. It took 84.08 ms, or 21.16 ms more than reuse alone. Attributing all 27 ms to clearing would miss the allocator and page effects of creating a vector for every call. Transparent huge pages were enabled. This experiment did not isolate their contribution.
+Including an explicit zero fill of the reusable vector in the timed interval gave a median of 84.08 ms, an increase of 21.16 ms over reuse alone. Allocator and memory page effects also contribute to the difference between allocation and reuse.
 
-## Did it beat liblz4?
+## Comparison with liblz4 {#did-it-beat-liblz4}
 
-A separate revision, r2, introduced a fast path for one short sequence. On the familiar archive it reached 4,389 MB/s against 5,321 MB/s for liblz4 1.12.0. The independent comparison used fonts, an ELF library, pageview logs, numerical parameters, Boost headers and HTML. Each source contributed 64 MiB at three block sizes.
+A separate experimental revision, r2, added a short sequence path. It reached 4,389 MB/s on the same archive. liblz4 1.12.0 reached 5,321 MB/s.
 
-Two native drivers took turns processing the same 2 GiB packets. Each source and block size had 30 pairs with balanced order. The aggregate is the geometric mean of 18 median time ratios. It came to **84.18% of liblz4 throughput**, with a two-sided 95% interval of 81.52–87.12%. The [540 pairs and calculation](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/BENCHMARKS.md) are available for inspection.
+The independent comparison used fonts, an ELF library, pageview logs, numerical parameters, Boost headers and HTML. Each source provided 64 MiB of data partitioned into 4 KiB, 64 KiB and 1 MiB blocks.
 
-Branch placement and profile-guided optimization remain plausible experiments. The pinned Rattle toolchain lacks a ready way to collect the required decoder profile. The gain from PGO is unknown.
+Two drivers processed identical 2 GiB packets in balanced order. Each source and block size contributed 30 pairs. The geometric mean of 18 median ratios of liblz4 time to r2 time was 84.18% with a 95% confidence interval of 81.52–87.12%. The [data and method](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/BENCHMARKS.md) cover all 540 pairs.
 
-I kept the fast path as a separate experiment. The property I wanted in the primary API survives a much smaller test. The same vector can pass from block to block while the answer for each call depends only on its input. The [short examples](https://github.com/glebvmx/rattle-rnd/blob/bdf0f0e1e8771e81b3d2ba42aa0e0bcd395edd6e/docs/API.md) exercise that distinction before a benchmark even starts.
+## Limitations
+
+The decoder does not enforce an output limit or erase unused memory. The proof covers failure or the returned length and prefix on success. The comparison with liblz4 applies to the r2 experiment. Neither driver used profile-guided optimization.

@@ -1,6 +1,6 @@
 {{ $ru := eq site.Language.Lang "ru" }}
 <figure class="lz-panel">
-  <figcaption>{{ if $ru }}Один буфер, два вызова{{ else }}One buffer, two calls{{ end }}</figcaption>
+  <figcaption>{{ if $ru }}Состояние буфера между вызовами{{ else }}Buffer state between calls{{ end }}</figcaption>
   <div class="lz-bytes" aria-hidden="true"><b>A</b><b>B</b><span>·</span><span>·</span><span>·</span><span>·</span></div>
   <div>{{ if $ru }}После успеха{{ else }}After success{{ end }} · <code>end = 2</code></div>
   <div class="lz-bytes" aria-hidden="true"><span>A</span><span>B</span><span>·</span><span>·</span><span>·</span><span>·</span></div>

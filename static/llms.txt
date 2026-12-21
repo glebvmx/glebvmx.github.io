@@ -9,9 +9,9 @@
 
 ## Projects
 
-- [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane journals VM operations in SQLite and blocks conflicting changes while an outcome is unknown.
+- [CLAVIRT (Alpha)](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane journals VM operations in SQLite and blocks conflicting changes while an outcome is unknown.
 - [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
-- [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system with a Go userland. A new kernel boots as a trial and the confirmed image remains available for fallback.
+- [HOP NOS (Alpha)](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system with a Go userland. A new kernel boots as a trial and the confirmed image remains available for fallback.
 - [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
@@ -24,14 +24,20 @@
 
 ## Articles
 
+- [CLAVIRT VM lifecycle](https://glebvmx.github.io/articles/clavirt-vm-lifecycle/)
+- [HOP NOS gateway](https://glebvmx.github.io/articles/hop-nos-gateway/)
+
 - [Reusing an LZ4 output window](https://glebvmx.github.io/articles/rattle-decode-into/)
 
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
-- [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
+- [Language model evaluation with LLM Bench](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
 
+- [Жизненный цикл ВМ в CLAVIRT (Alpha)](https://glebvmx.github.io/ru/articles/clavirt-vm-lifecycle/)
+- [Сетевой шлюз HOP NOS (Alpha)](https://glebvmx.github.io/ru/articles/hop-nos-gateway/)
+
 - [Повторное использование буфера LZ4](https://glebvmx.github.io/ru/articles/rattle-decode-into/)
 
-- [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
+- [Инженерный контекст и поиск в CTX](https://glebvmx.github.io/ru/articles/why-ctx/)
 - [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)

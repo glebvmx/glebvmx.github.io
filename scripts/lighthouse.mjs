@@ -10,6 +10,7 @@ await serve(async()=>{
  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
  try{
   for(const route of ['/','/ru/','/projects/ctx/','/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
+    '/articles/clavirt-vm-lifecycle/','/ru/articles/clavirt-vm-lifecycle/','/articles/hop-nos-gateway/','/ru/articles/hop-nos-gateway/',
     '/articles/why-ctx/','/ru/articles/why-ctx/','/articles/evaluating-llms/','/ru/articles/evaluating-llms/',
     '/projects/rattle-rnd/','/ru/projects/rattle-rnd/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/']){
    for(const mode of ['mobile','desktop']){

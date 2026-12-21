@@ -7,7 +7,7 @@
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if or $release .Params.repo }}{{ $u.public }}{{ else if $featured }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
+      <small>{{ if or $release .Params.repo }}{{ $u.public }}{{ else if $featured }}{{ $u.alphaBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
     </div>
     <p>{{ .Params.short }}</p>
     <div class="links">

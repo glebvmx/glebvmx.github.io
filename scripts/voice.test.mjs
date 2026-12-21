@@ -10,10 +10,13 @@ test('technical prose catches pronouns, contractions and common implied subjects
   assert.equal(firstPerson('I/O errors in SQLite. Контроллер сверяет версию машины.'),undefined)
 })
 
-test('article lead and closing paragraphs may use first person',()=>{
-  const page=load('<div class="prose"><h2>Body</h2><p>I built this.</p><p>The service checks state.</p><p>I would not ship it.</p></div>')
-  assert.ok(firstPerson(technicalCopy(page)))
-  assert.equal(firstPerson(technicalCopy(page,{edges:true})),undefined)
+test('technical articles check both edges, including single paragraphs',()=>{
+  for(const line of ['Я знал размер до байта.','Я оставил другой вариант.','I knew the exact length.','I kept the change.']){
+    for(const body of [line,line+'</p><p>API','API</p><p>'+line]){
+      const page=load('<div class="prose"><h2>API</h2><p>'+body+'</p></div>')
+      assert.ok(firstPerson(technicalCopy(page)),line)
+    }
+  }
 })
 
 test('readers see headings, links, captions, accessible names and preview text',()=>{

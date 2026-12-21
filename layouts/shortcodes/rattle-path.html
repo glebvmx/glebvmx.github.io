@@ -1,6 +1,6 @@
 {{ $ru := eq site.Language.Lang "ru" }}
 <figure class="lz-panel">
-  <figcaption>{{ if $ru }}Один шаг декодера{{ else }}One decoder step{{ end }}</figcaption>
+  <figcaption>{{ if $ru }}Обработка последовательности LZ4{{ else }}LZ4 sequence processing{{ end }}</figcaption>
   <div class="lz-path">
     <div>{{ if $ru }}Токен{{ else }}Token{{ end }}</div>
     <div>{{ if $ru }}Запись литералов{{ else }}Write literals{{ end }}</div>

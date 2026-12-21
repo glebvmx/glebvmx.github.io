@@ -283,3 +283,13 @@ aside a{display:block;padding-block:4px;font-size:14.5px;font-weight:500}
 .lz-fork{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin-top:22px}
 .lz-fork>div{background:var(--paper);border:1px solid var(--line-strong)}
 .prose code{overflow-wrap:anywhere}
+
+.tech-flow{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:center;gap:24px;background:var(--plate);border:1px solid var(--line);border-radius:var(--radius);margin:22px 0;padding:18px}
+.tech-flow svg{width:100%;display:block}
+.tech-flow rect{fill:var(--paper);stroke:var(--line-strong)}
+.tech-flow g:nth-of-type(2) rect{fill:var(--blue-soft);stroke:var(--blue)}
+.tech-flow text{font:600 14px var(--font);fill:var(--ink)}
+.tech-flow path{fill:none;stroke:var(--blue);stroke-width:1.8}
+.tech-flow figcaption{font-size:14px;color:var(--body);line-height:1.6}
+.tech-flow strong{display:block;margin-bottom:6px;color:var(--ink)}
+@media(max-width:720px){.tech-flow{grid-template-columns:1fr;gap:12px;padding:12px}.tech-flow svg{max-width:320px;margin:auto}}

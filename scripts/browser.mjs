@@ -42,6 +42,10 @@ await serve(async()=>{
         if(await page.locator('.project').count()){
           assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench','Rattle R&D'])
         }
+        if(route.includes('/articles/') && await page.locator('.tech-flow').count()){
+          const clipped=await page.locator('.tech-flow text').evaluateAll(elements=>elements.filter(t=>t.getComputedTextLength()>304).map(t=>t.textContent))
+          assert.deepEqual(clipped,[],route)
+        }
         if(route.endsWith('/articles/rattle-decode-into/')){
           assert.equal(await page.locator('.lz-bytes').count(),2)
           assert.deepEqual(await page.locator('.lz-rate strong').allTextContents(),['2665','2911','3120','4170'])
@@ -85,8 +89,8 @@ await serve(async()=>{
           assert.equal(page.url(),origin+expected)
           await page.goto(origin+prefix)
         }
-        assert.equal(await projects.nth(0).locator('small').textContent(),'Featured')
-        assert.equal(await projects.nth(1).locator('small').textContent(),'Featured')
+        assert.equal(await projects.nth(0).locator('small').textContent(),'Alpha')
+        assert.equal(await projects.nth(1).locator('small').textContent(),'Alpha')
         if(width<=940){
           await page.locator('.menu summary').press('Enter')
           assert(await page.locator('.menu nav').isVisible())

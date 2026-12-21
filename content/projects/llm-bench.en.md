@@ -3,12 +3,16 @@ title: "LLM Bench"
 description: "LLM Bench evaluates local and API-hosted language models on DevOps and SRE tasks. It separates the validity of generated artifacts from the quality of written answers."
 slugid: "llm-bench"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:49:49Z"
+lastmod: "2026-12-21T15:02:00Z"
 short: "A benchmark for DevOps and SRE tasks. Infrastructure tools validate generated artifacts and a separate model assesses written answers."
 weight: 4
 tech: ["Terraform","Kubernetes","Go","Python"]
 related: ["/articles/evaluating-llms"]
 ---
+
+## Architecture
+
+{{< flow "Test execution" "Task suite and profile" "Model and validator" "Scores and report" "The report preserves individual task outcomes. Comparable runs require the same tool versions and model settings." >}}
 
 ## What gets checked
 
