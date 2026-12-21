@@ -51,11 +51,13 @@ For an output of `n` bytes, initializing `n + 64` bytes up front avoids growth i
 
 ## How SquashFS uses LZ4 in the Linux kernel
 
-In Linux 6.18, SquashFS [allocates an output buffer](https://github.com/torvalds/linux/blob/v6.18/fs/squashfs/lz4_wrapper.c#L52-L67) once when it creates an LZ4 decompression stream. For each compressed block it passes that buffer to `LZ4_decompress_safe`. The returned length tells SquashFS [how many bytes to copy into memory pages](https://github.com/torvalds/linux/blob/v6.18/fs/squashfs/lz4_wrapper.c#L111-L134). If the decoder returns 15, as in the `AB` example, only those 15 bytes reach the page.
+In Linux 6.18, SquashFS [allocates an output buffer](https://github.com/torvalds/linux/blob/v6.18/fs/squashfs/lz4_wrapper.c#L52-L67) once when it creates an LZ4 decompression stream. For each compressed block it passes that buffer to `LZ4_decompress_safe`. The returned length tells SquashFS [how many bytes to copy into memory pages](https://github.com/torvalds/linux/blob/v6.18/fs/squashfs/lz4_wrapper.c#L111-L134). The earlier example produces the 15 bytes `ABABABABAB12345`. When a destination page is available, SquashFS copies exactly those 15 bytes into it.
 
-Why can’t the next block refer back to those bytes? In the [kernel decoder](https://github.com/torvalds/linux/blob/v6.18/lib/lz4/lz4_decompress.c#L459-L466), `noDict` mode sets the lower bound of the dictionary at the start of the output buffer. If subtracting the offset from the current position [crosses that boundary](https://github.com/torvalds/linux/blob/v6.18/lib/lz4/lz4_decompress.c#L287-L299), decoding fails. The Rattle decoder enforces the same boundary with `offset <= end`.
+Why can’t the next block refer back to those bytes? In the [kernel decoder](https://github.com/torvalds/linux/blob/v6.18/lib/lz4/lz4_decompress.c#L459-L466), `LZ4_decompress_safe` selects `noDict` mode and passes the start of the output buffer, `dest`, as the lower bound `lowPrefix`. If subtracting the offset from the current position [crosses that boundary](https://github.com/torvalds/linux/blob/v6.18/lib/lz4/lz4_decompress.c#L287-L299), decoding fails. The Rattle decoder enforces the same boundary with `offset <= end`. A separate check, `offset >= 1`, rules out zero.
 
-The `rattle-rnd` repository includes a [reference copy of the kernel’s C decoder](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/docs/kernel_lz4_decompress.c). It matches the Linux 6.18 file byte for byte. The Rattle decoder itself runs in user space. The measurements below cover that decoder and liblz4. They do not measure SquashFS read performance.
+The `rattle-rnd` repository includes a [reference copy of the kernel’s C decoder](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/docs/kernel_lz4_decompress.c). It matches the Linux 6.18 file byte for byte.
+
+Both experiments below ran in user space. The first measured the effect of buffer reuse in version 0.1.0 of the Rattle decoder. The second compared the experimental r2 decoder with liblz4 1.12.0. Neither measured SquashFS read performance.
 
 ## Where 27 milliseconds went
 
