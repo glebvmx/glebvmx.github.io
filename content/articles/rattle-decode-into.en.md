@@ -5,11 +5,11 @@ title: "An LZ4 Decoder in Rattle — One Buffer for Many Blocks"
 description: "Two bytes from the previous block are still in memory. Can they leak into the next result? A look at decode_into, its AnTT proof and timings on a Ryzen 9 5900X."
 slugid: "rattle-decode-into"
 date: "2026-12-21T17:34:00Z"
-lastmod: "2026-12-21T17:34:00Z"
+lastmod: "2026-12-21T17:55:42Z"
 related: ["/articles/evaluating-llms", "/engineering"]
 ---
 
-When I wrote an [LZ4 decoder](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.0) in [Rattle](https://github.com/anthropics/rattle), I wanted to know how much time went into preparing memory. On one archive I cut the decode time from 90 to 63 ms by leaving everything the previous call had written in the buffer. Two letters are enough to show why that works.
+An [LZ4 decoder](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.0) written in [Rattle](https://github.com/anthropics/rattle) took 90 ms to unpack a source archive into a fresh buffer. Reusing the previous buffer brought that down to 63 ms. The old bytes were still in memory. Two letters show why they stayed out of the result.
 
 ## Two letters left over from another block
 
@@ -65,4 +65,4 @@ A separate experiment compared r2, a decoder optimized for short sequences, with
 
 Across [540 pairs](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/docs/measurements/pairs.csv), the geometric mean of the group medians put r2 at **84.18%** of liblz4 throughput. The 95% bootstrap interval ran from 81.52% to 87.12%.
 
-For a stream of independent blocks, I would keep one buffer in the caller and pass only `out[..n]` downstream. The decoder returns the length `n` and the caller forms the slice. If the consumer needs the result beyond the next call, I would time the extra copy separately. The 62.92 ms figure excludes that cost.
+Buffer reuse depends on how long the consumer needs the decoded bytes. If processing finishes before the next call, the caller can pass along just `out[..n]`, where `n` is the length the decoder returned. If the bytes need to live longer, the caller can copy them into a separate buffer. The 62.92 ms measurement excludes that copy.
