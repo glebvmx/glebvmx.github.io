@@ -29,7 +29,7 @@ This time the same letters arrive as part of the new block. In `24 41 42 02 00 5
 2. Copying the first pair gives `ABAB`. The newly written bytes become a source for the next pair. Three more pairs give `ABABABABAB`.
 3. The token `50` introduces the last five literals. The result is `ABABABABAB12345`.
 
-Taking eight bytes from the start of the buffer all at once would put six of them beyond the current dictionary. For overlaps like this, the [repeat function](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/src/lib.rt#L185-L212) repeats the known pattern. It copies 32 bytes at a time. Extra bytes can land in the tail of the buffer, but only the first 15 bytes count as output here.
+The [repeat function](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/src/lib.rt#L185-L212) actually copies 32 bytes at a time. The first read can pick up old data. Only the first two bytes of that copy, `AB`, count at this point. The buffer now starts with four valid bytes. The next write starts immediately after them, overwriting the surplus. The valid prefix grows from two bytes to four and then to eight. Two more bytes complete the match.
 
 ## What AnTT proves
 
@@ -57,7 +57,7 @@ In the [v0.1.0 measurements](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/d
 
 With a size hint, `decode_with_capacity` allocated a new vector on each call. The median decode time was 90.13 ms. With a prepared buffer, `decode_into` took 62.92 ms. On this archive that meant **30.2% less time** and **43.24% more throughput**.
 
-How much did zeroing alone cost? Including a zero fill of the prepared buffer in the timed region brought the median to 84.08 ms, a difference of 21.16 ms. The comparison with a fresh vector also includes allocator and memory page effects.
+How much time did zeroing add? Including a zero fill of the prepared buffer in the timed region brought the median to 84.08 ms, a difference of 21.16 ms. The comparison with a fresh vector also includes allocator and memory page effects.
 
 ## Comparison with liblz4
 
@@ -65,4 +65,4 @@ A separate experiment compared r2, a decoder optimized for short sequences, with
 
 Across [540 pairs](https://github.com/glebvmx/rattle-rnd/blob/v0.1.0/docs/measurements/pairs.csv), the geometric mean of the group medians put r2 at **84.18%** of liblz4 throughput. The 95% bootstrap interval ran from 81.52% to 87.12%.
 
-For a stream of independent blocks, I would keep one buffer in the caller and pass only the returned slice downstream. If the consumer needs the result beyond the next call, I would time the extra copy separately. The 62.92 ms figure excludes that cost.
+For a stream of independent blocks, I would keep one buffer in the caller and pass only `out[..n]` downstream. The decoder returns the length `n` and the caller forms the slice. If the consumer needs the result beyond the next call, I would time the extra copy separately. The 62.92 ms figure excludes that cost.
