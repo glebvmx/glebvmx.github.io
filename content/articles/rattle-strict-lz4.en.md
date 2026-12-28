@@ -4,10 +4,8 @@ seotitle: "Strict LZ4 Block Decoding in Rattle"
 title: "Two LZ4 Blocks, One Output. Which Block Breaks the Rules?"
 description: "Two LZ4 blocks expand to the same 13 bytes. A strict decoder accepts only one. The difference comes down to where the second A came from."
 slugid: "rattle-strict-lz4"
-draft: true
-# Draft preview. Set both dates to the first publication time before release.
-date: "2026-12-28T09:12:16Z"
-lastmod: "2026-12-28T09:12:16Z"
+date: "2026-12-28T10:12:50Z"
+lastmod: "2026-12-28T10:12:50Z"
 related: ["/articles/rattle-decode-into", "/engineering"]
 ---
 
@@ -40,11 +38,11 @@ The [original model](https://github.com/glebvmx/rattle-rnd/blob/450fb2a27efc8726
 
 Any function given only the output must return the same answer for both encodings. Distinguishing the blocks requires some information about the parse.
 
-The specification permits a decoder to reject violations of the ending rules. A reader recovering old data may value compatibility. A compressor test needs to catch the violation. The original `decode` and the command line retain their behaviour. For independent raw blocks without an external dictionary, [rattle_lz4_block 0.1.4](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/docs/API.md) adds three entry points that check the ending. They are `decode_strict`, `decode_strict_with_capacity` and `decode_strict_into`.
+The specification permits a decoder to reject violations of the ending rules. A reader recovering old data may value compatibility. A compressor test needs to catch the violation. The original `decode` and the command line retain their behaviour. For independent raw blocks without an external dictionary, [rattle_lz4_block 0.1.4](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.4) adds [three entry points](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/docs/API.md) that check the ending. They are `decode_strict`, `decode_strict_with_capacity` and `decode_strict_into`.
 
 ## How much history has to survive
 
-The [AnTT trace](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/specs/Trace.antt) records tokens, literals, positions, distances and match lengths. Its ending rule uses a position. Let S be the zero-based start of the last match, M its length, L the number of final literals and N the output size.
+The [AnTT trace](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/specs/Trace.antt) records tokens, literals, positions, distances and match lengths. Its ending rule uses a position. Let S be the zero-based start of the last match, M its length, L the number of final literals and N the output size.
 
     N = S + M + L
     S + 12 ≤ N  ⇔  M + L ≥ 12
@@ -55,7 +53,7 @@ At the end of the block the decoder already knows L. Only M has to survive from 
 
 No match follows the last sequence of literals. That leaves the low four bits of its token unused. Both `10 41` and `1f 41` are valid encodings of a single A.
 
-The model adds natural numbers. The [executable check](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/src/lib.rt#L447-L455) uses guarded subtraction on machine words.
+The model adds natural numbers. The [executable check](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/src/lib.rt#L447-L455) uses guarded subtraction on machine words.
 
     let distance = 12usize;
     if last == 0 { return true; }
@@ -71,7 +69,7 @@ For two short sequences the decoder can read the second token before it writes t
 
 Consider two matches of length seven and six, followed by five literals. If the fast path commits both, `last` must hold six. If it only previews the second, it must keep seven and leave the cursor on the second token. The general loop will record six when it commits that match.
 
-A stale seven changes the distance from eleven to twelve without changing a single output byte. The [boundary test](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/ci/src/lib.rt) swaps the match lengths and forces both paths.
+A stale seven changes the distance from eleven to twelve without changing a single output byte. The [boundary test](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/ci/src/lib.rt) swaps the match lengths and forces both paths.
 
 ## A proof in both directions
 
@@ -88,7 +86,7 @@ There is a practical consequence for a [reusable buffer](/articles/rattle-decode
 
 In a disposable worktree, the executable threshold dropped by one. Both models still required twelve. AnTT stopped at the obligation `strict_tail-returns`.
 
-After a proof failure Rattle withholds the runnable test program. For a second experiment, a [host script](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/ci/boundary_control.py) passed the function bodies and the same boundary test to rustc with adapters for two slice operations. The original test passed. The mutant returned all thirteen bytes from the opening example where the assertion expected `None`.
+After a proof failure Rattle withholds the runnable test program. For a second experiment, a [host script](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/ci/boundary_control.py) passed the function bodies and the same boundary test to rustc with adapters for two slice operations. The original test passed. The mutant returned all thirteen bytes from the opening example where the assertion expected `None`.
 
 ## The cost of checking
 
@@ -100,6 +98,6 @@ Across all eighteen combinations, strict decoding with a reusable buffer reached
 
 The permissive timing programs built from 0.1.3 and 0.1.4 were byte-for-byte identical. Even their timings differed slightly, and the 95% interval for the difference excluded zero. Repeated measurements can reproduce a systematic bias. That makes it difficult to attribute a one-percent difference to the check.
 
-A separate pass over the compressed structure had a much clearer cost. With a reusable buffer, scanning first and then running the permissive decoder took 57.90% more time than checking the ending in one pass. The [protocol and raw results](https://github.com/glebvmx/rattle-rnd/blob/1e9240995b25f33d7e0bb38167b4a4c6473c76c5/docs/STRICT_LZ4.md#13-measuring-the-cost) document the paired comparisons.
+A separate pass over the compressed structure had a much clearer cost. With a reusable buffer, scanning first and then running the permissive decoder took 57.90% more time than checking the ending in one pass. The [protocol and raw results](https://github.com/glebvmx/rattle-rnd/blob/v0.1.4/docs/STRICT_LZ4.md#13-measuring-the-cost) document the paired comparisons.
 
 A useful compressor regression test keeps two encodings of the same output side by side. One should pass the format check and the other should fail. Here it took a single A to tell them apart.
