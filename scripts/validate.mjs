@@ -24,6 +24,7 @@ const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
 const projects=['clavirt','hop-nos','ctx','llm-bench']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
+const rattleArticles=['rattle-decode-into','rattle-strict-lz4']
 const topics=new Map([
   ['why-ctx','ctx'],
   ['evaluating-llms','llm-bench'],
@@ -171,7 +172,7 @@ for(const f of html){
   if(article){
     const slug=topics.get(article[1])
     assert.equal(page.mainEntity['@type'],'TechArticle')
-    if(article[1]==='rattle-decode-into'){
+    if(rattleArticles.includes(article[1])){
       assert.equal(page.mainEntity.about['@type'],'SoftwareSourceCode')
       assert.equal(page.mainEntity.about.codeRepository,'https://github.com/glebvmx/rattle-rnd')
       assert.equal($('.prose figure.lz-panel').length,2)
@@ -237,7 +238,7 @@ for(const f of ['index.xml','ru/index.xml']){
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['why-ctx','evaluating-llms','rattle-decode-into']){
+  for(const slug of ['why-ctx','evaluating-llms',...rattleArticles]){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))

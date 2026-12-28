@@ -1,6 +1,6 @@
 # Gleb Orlioglo — engineering website
 
-Bilingual static site for [glebvmx.github.io](https://glebvmx.github.io/). Hugo renders the site in English and Russian. JavaScript only persists a theme choice. Inter and IBM Plex Mono are served locally with their licenses.
+Bilingual static site for [glebvmx.github.io](https://glebvmx.github.io/). Hugo renders the site in English and Russian. JavaScript remembers the theme and lets readers explore LZ4 block endings. The article shows both original examples when scripts are disabled. Inter and IBM Plex Mono are served locally with their licenses.
 
 ## Verify a published version
 
