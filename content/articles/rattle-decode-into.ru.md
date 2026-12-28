@@ -6,7 +6,7 @@ description: "В памяти остались два байта от прошл
 slugid: "rattle-decode-into"
 date: "2026-12-21T17:34:00Z"
 lastmod: "2026-12-21T19:08:14Z"
-related: ["/articles/evaluating-llms", "/engineering"]
+related: ["/articles/rattle-strict-lz4", "/articles/evaluating-llms", "/engineering"]
 ---
 
 [Декодер LZ4](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.0) на языке [Rattle](https://github.com/anthropics/rattle) распаковал архив исходников за 90 мс с новым буфером и за 63 мс с тем же буфером, что и в прошлом вызове. Старые данные остались в памяти. Почему они не попали в результат, видно на примере двух букв.

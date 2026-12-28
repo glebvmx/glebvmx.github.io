@@ -1,0 +1,30 @@
+/* Loaded only on the strict decoder article. Keep each block on one line on phones. */
+.prose pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(11px,3.3vw,13px)}
+.prose code,.prose a{overflow-wrap:anywhere}
+.rs-demo,.rs-rates{font-family:var(--font);font-variant-numeric:tabular-nums}
+.rs-demo [hidden]{display:none}
+.rs-demo .rs-legend,.rs-demo .rs-picks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.rs-legend span{display:flex;align-items:center;gap:6px;margin-right:12px}
+.rs-legend span::before{content:"";width:12px;height:12px}
+.rs-cells{display:flex;gap:2px;margin:10px 0 6px}
+.rs-cells span,.rs-legend span::before{border:1px dashed var(--line-strong);border-radius:4px;background:var(--paper)}
+.rs-cells span{flex:1;min-width:0;text-align:center;color:var(--ink);font-weight:600;font-size:clamp(11px,3.3vw,16px);line-height:2.3}
+.rs-cells .rs-copy,.rs-legend span+span::before{background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue)}
+.rs-picks button{border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 11px;font:inherit;font-weight:500;cursor:pointer}
+.rs-picks button[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.rs-demo :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.rs-demo label,.rs-demo label>span{display:block}
+.rs-demo label>span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rs-demo label b{color:var(--ink)}
+.rs-demo input{width:100%;margin:4px 0 10px;height:24px;accent-color:var(--blue);cursor:pointer}
+.rs-hex{font:400 13px/1.6 var(--mono);margin:8px 0 20px;overflow-wrap:anywhere}
+.rs-answer{padding:12px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.rs-answer strong{display:block;color:var(--ink);font-size:15px;margin-top:4px}
+.rs-demo[data-accepted=true] .rs-answer strong{color:var(--blue)}
+.rs-rates .rs-bar-0{width:100%}
+.rs-rates .rs-bar-1{width:88.56%;background:var(--blue)}
+.rs-rates .rs-bar-2{width:87.79%}
+.rs-rates .rs-bar-3{width:56.30%}
+.rs-rates .lz-rate{overflow-wrap:anywhere}
+@media(max-width:380px){.rs-demo .rs-picks{gap:5px}.rs-picks button{padding:8px 7px;font-size:13px}.rs-answer{font-size:13px}}
+@media print{.rs-demo [data-rs-static][hidden]{display:block}.rs-demo [data-rs-live]{display:none}}

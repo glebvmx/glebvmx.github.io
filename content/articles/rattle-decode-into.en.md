@@ -6,7 +6,7 @@ description: "Two bytes from the previous block are still in memory. Can they le
 slugid: "rattle-decode-into"
 date: "2026-12-21T17:34:00Z"
 lastmod: "2026-12-21T19:08:14Z"
-related: ["/articles/evaluating-llms", "/engineering"]
+related: ["/articles/rattle-strict-lz4", "/articles/evaluating-llms", "/engineering"]
 ---
 
 An [LZ4 decoder](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.0) written in [Rattle](https://github.com/anthropics/rattle) took 90 ms to unpack a source archive into a fresh buffer. Reusing the previous buffer brought that down to 63 ms. The old bytes were still in memory. Two letters show why they stayed out of the result.

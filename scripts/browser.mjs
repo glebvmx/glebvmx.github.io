@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {serve,origin} from './server.mjs'
 import {moves} from './routes.mjs'
+const strictArticle='/articles/rattle-strict-lz4/'
 const paths=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html')&&!moves.has(f)).map(f=>'/'+f.replace(/index\.html$/,''))
 fs.mkdirSync('reports',{recursive:true})
 await serve(async()=>{
@@ -22,8 +23,14 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/'].includes(route)){
+        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
+        }
+        if(route.endsWith(strictArticle)){
+          assert(await page.locator('.prose pre').evaluateAll(blocks=>blocks.every(b=>b.scrollWidth<=b.clientWidth)))
+          assert.equal(await page.locator('[data-rs-live]').isVisible(),js)
+          assert.equal(await page.locator('[data-rs-static] .rs-cells:visible').count(),js?0:2)
+          assert(await page.locator('.rs-rates').isVisible())
         }
         if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){
           const diagram=page.locator('figure.architecture svg:visible')
@@ -114,6 +121,24 @@ await serve(async()=>{
         await page.click('.tools [hreflang]')
         assert.equal(page.url(),origin+'/ru/')
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
+      }
+      await page.goto(origin+strictArticle)
+      const demo=page.locator('.rs-demo')
+      if(js)await demo.locator('[data-pair="2,5"]').click()
+      for(const [lang,path] of [['ru','/ru'+strictArticle],['en',strictArticle]]){
+        await page.locator('.tools [hreflang="'+lang+'"]').click()
+        await page.waitForURL(origin+path)
+        assert.equal(await page.locator('html').getAttribute('lang'),lang)
+        if(!js)continue
+        assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
+        assert.equal(await demo.getAttribute('data-accepted'),'false')
+        assert.equal(await demo.locator('[data-rs-bytes]').textContent(),'AAAAAAAABCDEF')
+        assert.equal(await demo.locator('[data-rs-result]').textContent(),lang==='ru'?'Strict отклоняет блок':'Strict rejects the block')
+      }
+      if(js){
+        await demo.locator('[data-rs-tail]').press('ArrowRight')
+        assert.equal(await demo.getAttribute('data-accepted'),'true')
+        assert.equal(await demo.locator('[data-rs-bytes]').textContent(),'AAAAAAAABCDEFG')
       }
       await context.close()
       console.log(name,paths.length,'pages, JS',js)
