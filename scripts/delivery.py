@@ -1,7 +1,9 @@
 """Transfer the original Pages bundle through the managed GitHub client."""
 import argparse
+import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -73,10 +75,20 @@ def fetch(run, name, target, expected=None):
 
 
 def install(bundle, source):
+    # Coordinate imports even when the targets do not exist yet.
+    directory = os.open(DELIVERY, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        install_locked(bundle, source)
+    finally:
+        os.close(directory)
+
+
+def install_locked(bundle, source):
     archive = DELIVERY / f'site-{source}.zip'
     paths = [archive, FILES, PIN]
     require(DELIVERY.is_dir() and not DELIVERY.is_symlink(), 'Invalid delivery directory')
-    with tempfile.TemporaryDirectory(dir=DELIVERY) as stage:
+    with tempfile.TemporaryDirectory(dir=git('rev-parse', '--absolute-git-dir')) as stage:
         root = Path(stage)
         (root / DELIVERY).mkdir()
         with ZipFile(bundle) as outer:
@@ -92,11 +104,21 @@ def install(bundle, source):
         if all(p.is_file() and p.read_bytes() == (root / p).read_bytes() for p in paths):
             print('Already imported')
             return
-        require(not archive.exists(), 'This source already has a delivery archive')
-        require(not git('status', '--porcelain', '--', str(PIN), str(FILES)),
+        # After an interruption the only possible changed files are the new,
+        # untracked ZIP and (optionally) its exact file manifest. The old
+        # archive pin stays at HEAD until the last rename commits the import.
+        resume = archive.exists()
+        if resume:
+            require(archive.is_file() and archive.read_bytes() == (root / archive).read_bytes()
+                    and not git('ls-files', '--', str(archive)),
+                    'This source already has a different or committed archive')
+        require(not git('status', '--porcelain', '--', str(PIN))
+                and (not git('status', '--porcelain', '--', str(FILES))
+                     or (resume and FILES.read_bytes() == (root / FILES).read_bytes()
+                         and not git('diff', '--cached', '--name-only', '--', str(FILES)))),
                 'Commit or restore pending manifest changes first')
-        # Replace the active archive pin last. Never overwrite a previous archive.
-        archive.hardlink_to(root / archive)
+        if not resume:
+            archive.hardlink_to(root / archive)
         try:
             (root / 'previous').hardlink_to(FILES)
             (root / FILES).replace(FILES)
@@ -104,7 +126,8 @@ def install(bundle, source):
         except OSError:
             if (root / 'previous').exists():
                 (root / 'previous').replace(FILES)
-            archive.unlink()
+            if not resume:
+                archive.unlink()
             raise
         print(f'Imported {archive} SHA-256 {digest}')
 

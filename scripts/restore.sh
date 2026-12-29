@@ -26,6 +26,8 @@ with ZipFile(sys.argv[1]) as archive:
     if sorted(archive.namelist()) != sorted(files) or 'index.html' not in files:
         sys.exit('Unexpected site contents')
     for name, checksum in files.items():
+        if any(str(parent) in files for parent in Path(name).parents):
+            sys.exit('File and directory names overlap in the site archive')
         entry = archive.getinfo(name)
         if entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16):
             sys.exit('Expected a regular file in the site archive')

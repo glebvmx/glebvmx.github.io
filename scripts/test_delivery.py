@@ -74,10 +74,14 @@ class Delivery(unittest.TestCase):
         self.assertEqual(self.snapshot(), data)
 
     def test_reject_incomplete_modified_or_unsafe_bundle(self):
+        overlap = fixture()
+        overlap[ARCHIVE] = packed({'index.html': b'example', 'index.html/child': b'example'})
+        overlap[PIN] = f'{digest(overlap[ARCHIVE])}  {ARCHIVE}\n'.encode()
+        overlap[FILES] += overlap[FILES].replace(b'index.html', b'index.html/child')
         cases = [fixture() | {PIN: b'invalid'}, fixture() | {FILES: b''},
                  fixture() | {FILES: fixture(b'other')[FILES]},
                  fixture() | {'../extra': b'bad'}, fixture(path='../index.html'),
-                 fixture() | {ARCHIVE: b'changed'}, {PIN: b'partial'}]
+                 fixture() | {ARCHIVE: b'changed'}, {PIN: b'partial'}, overlap]
         for items in cases:
             with self.subTest(names=list(items)):
                 with self.assertRaises((ValueError, subprocess.CalledProcessError)):
@@ -86,8 +90,37 @@ class Delivery(unittest.TestCase):
                 self.assertFalse(Path('public').exists())
 
     def test_modified_checkout(self):
-        self.git.return_value = ' M delivery/archive.sha256'
+        self.git.side_effect = lambda *args: ' M delivery/archive.sha256' if args[0] == 'status' else ''
         with self.assertRaises(ValueError):
+            self.install(fixture())
+        self.assertEqual(self.snapshot(), self.original)
+
+    def test_recover_interrupted_import(self):
+        data = fixture()
+        original = Path.replace
+
+        def interrupt(path, target):
+            if str(target) == PIN:
+                raise KeyboardInterrupt()
+            return original(path, target)
+
+        with patch.object(Path, 'replace', interrupt), self.assertRaises(KeyboardInterrupt):
+            self.install(data)
+        self.assertEqual(Path(PIN).read_bytes(), self.original[PIN])
+        self.assertEqual(Path(FILES).read_bytes(), data[FILES])
+        self.git.side_effect = lambda *args: ' M ' + FILES if args[0] == 'status' and args[-1] == FILES else ''
+        self.install(data)
+        self.assertEqual(self.snapshot(), data)
+
+    def test_restore_on_write_error(self):
+        original = Path.replace
+
+        def refuse(path, target):
+            if str(target) == PIN:
+                raise OSError('write failed')
+            return original(path, target)
+
+        with patch.object(Path, 'replace', refuse), self.assertRaises(OSError):
             self.install(fixture())
         self.assertEqual(self.snapshot(), self.original)
 
@@ -138,6 +171,37 @@ class Delivery(unittest.TestCase):
         api.assert_called_with('/actions/workflows/pages.yml/dispatches',
                                {'ref': BRANCH, 'inputs': {'source': head, 'prepare': 'site-test-r1',
                                 'delivery_check': digest(Path(PIN).read_bytes())}})
+
+    @patch.object(client, 'api')
+    def test_end_to_end_import(self, api):
+        data = fixture()
+        payload = packed(data)
+        record = dict(id=5, name='site-test-r1-' + SOURCE, expired=False,
+                      digest='sha256:' + digest(payload), size_in_bytes=len(payload),
+                      workflow_run=dict(id=111, head_sha=SOURCE, head_branch=BRANCH,
+                                        repository_id=client.REPO_ID, head_repository_id=client.REPO_ID))
+        api.side_effect = [dict(id=client.REPO_ID, full_name=client.REPO, permissions={'push': True}),
+                           self.run_info | {'run_number': 31}, {'artifacts': [record]}]
+        self.git.side_effect = lambda *args: {
+            'remote': f'https://github.com/{client.REPO}.git',
+            'branch': BRANCH, 'log': 'Pages-Reservation: site-test-r1 run 31'
+        }.get(args[0], '')
+        access = b'{"ok":true,"consumer_check":"verified","vault":"verified"}'
+        real_run = subprocess.run
+
+        def transfer(command, **options):
+            if command[0] != client.CLIENT:
+                return real_run(command, **options)
+            self.assertEqual(command[1:-1], [
+                'github-artifact-download', '--direct-user', 'glebvmx', '--repo', client.REPO,
+                '--run-id', '111', '--artifact-id', '5', '--sha256', digest(payload), '--file'])
+            Path(command[-1]).write_bytes(payload)
+
+        with patch.object(client.sys, 'argv', ['delivery.py', 'import', '111', '--sha256', digest(payload)]), \
+                patch.object(subprocess, 'check_output', return_value=access), \
+                patch.object(subprocess, 'run', side_effect=transfer):
+            client.main()
+        self.assertEqual(self.snapshot(), data)
 
 
 if __name__ == '__main__':
