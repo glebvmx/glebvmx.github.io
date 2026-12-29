@@ -1,11 +1,13 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Senior SRE and Platform Engineer. Developer of CLAVIRT and HOP NOS, maintainer of CTX and LLM Bench. English and Russian editions.
+> Senior SRE and Platform Engineer. Developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
 - [Engineering principles](https://glebvmx.github.io/engineering/)
 - [GitHub](https://github.com/glebvmx)
+- [About the author and the research lab](https://glebvmx.github.io/about/)
+- [Projects](https://glebvmx.github.io/projects/)
 
 ## Projects
 
@@ -20,6 +22,15 @@
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
 - [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
+- [blood-lz4](https://github.com/glebvmx/blood-lz4) includes comparative LZ4 decompression benchmarks.
+- [rattle-rnd](https://github.com/glebvmx/rattle-rnd) includes an LZ4 decoder and AnTT proofs for output buffer reuse.
+- [rattle-acl-engine](https://github.com/glebvmx/rattle-acl-engine) checks IPv4 access policies and generates counterexamples.
+- [gitlab-restic-drive](https://github.com/glebvmx/gitlab-restic-drive) stores encrypted GitLab backups in Google Drive.
+
+## Forks
+
+- [Rattle](https://github.com/glebvmx/rattle) is maintained independently of [anthropics/rattle](https://github.com/anthropics/rattle).
+- [ARTEX](https://github.com/glebvmx/artex) is a fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX).
 
 ## Articles
 

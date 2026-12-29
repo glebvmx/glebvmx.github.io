@@ -37,7 +37,7 @@ try{
   p:empty{display:none}
   footer{height:109px;border-top:1px solid #c8d4df;justify-content:space-between;color:#435971;font-size:25px}
   .home main,.info main{background:#f5f7fa;margin:0;padding:0 68px}
-  .home p{font-size:44px}.project p{font-size:43px}
+  .home main{background:linear-gradient(118deg,#0b1524,#10283c);color:#f4f9ff}.home p{font-size:44px;color:#71f8da}.project p{font-size:43px}
   .article p{order:-1;font-size:29px;margin:0 0 22px}
   </style><header>${logo}<small></small></header>
   <main><h1></h1><p></p></main><footer><span></span><span></span></footer>`)
@@ -54,7 +54,7 @@ try{
     const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
       sub:'',link:url.host+url.pathname,detail:''}
     if(!section){
-      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:$('.stack').text()})
+      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:'CLAVIRT  ·  HOP NOS'})
     }else if(section==='articles' && id){
       Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
         link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
@@ -63,7 +63,7 @@ try{
       Object.assign(card,{kind:'project',label:category,headline:name,sub:subtitle||$('article .stack').text(),
         detail:$('.kicker').text()||$('article small').text()||$('article .links a').last().text().split(' · ')[0]})
     }else{
-      card.sub=$('.intro').text()
+      card.sub=section==='about' || section==='projects' ? 'CLAVIRT  ·  HOP NOS' : $('.intro').text()
     }
     await page.evaluate(async ({kind,label,headline,sub,link,detail})=>{
       const el=s=>document.querySelector(s)

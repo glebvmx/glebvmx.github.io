@@ -160,6 +160,8 @@ for(const f of html){
   assert(Date.parse(page.dateModified)>=Date.parse(page.datePublished) && page.datePublished>'2000',f+' publication dates')
   if(!technical){
     assert.equal(page['@type'],'ProfilePage',f)
+    assert(!/20\+? (years|лет)|codebase private|исходный код закрыт/i.test($('main').text()),f)
+    for(const key of ['Systems programming','Formal verification'])assert(person.knowsAbout.includes(key))
     assert.equal(page.mainEntity['@id'],personId)
     assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,f+' ProfilePage dateModified requires a time and time zone')
   }
@@ -203,7 +205,7 @@ for(const f of html){
     }else{
       assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
       assert.equal($('article a[href^="https://github.com/"]').length,0)
-      assert.equal($('article .links small').text().trim(),'Featured')
+      assert.equal($('article .links small').text().trim(),lang==='en'?'Featured':'Избранное')
     }
     assert.equal($('.architecture svg[role="img"] title').length,2)
     assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))

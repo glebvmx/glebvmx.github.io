@@ -1,9 +1,11 @@
 {{ $u := index site.Data.ui site.Language.Lang }}
 {{ $ru := eq site.Language.Lang "ru" }}
+<div class="project-pair">
 {{ range (site.GetPage "/projects").RegularPages.ByWeight }}
   {{ $id := .Params.slugid }}
   {{ $release := index site.Data.releases $id }}
   {{ $featured := in (slice "clavirt" "hop-nos") $id }}
+  {{ if ne $featured $.infrastructure }}{{ continue }}{{ end }}
   <div class="project">
     <div class="project-heading">
       <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
@@ -30,3 +32,4 @@
     </div>
   </div>
 {{ end }}
+</div>

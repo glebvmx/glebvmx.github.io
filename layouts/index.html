@@ -1,31 +1,41 @@
 {{ define "main" }}
 {{ $u := index site.Data.ui site.Language.Lang }}
 <section class="identity">
-  <div class="wrap columns">
-    <div><h1>{{ site.Title }}</h1><p class="role">{{ $u.role }}</p></div>
-    <div><p class="experience">{{ $u.intro }}</p><p class="stack">{{ $u.stack }}</p></div>
+  <div class="wrap">
+    <div>
+      <h1>{{ site.Title }}</h1>
+      <p class="role">{{ $u.role }}</p>
+      <div class="experience">{{ .Content }}</div>
+    </div>
+    <img width="546" height="300" src="/network.svg" alt="">
   </div>
 </section>
-<div class="wrap">
-  <div class="columns directory">
-    <section>
-      <div class="row"><h2>{{ (site.GetPage "/projects").Title }}</h2><a href="{{ "projects/" | relLangURL }}">{{ $u.all }} {{ partial "icon.html" "arrow" }}</a></div>
-      {{ partial "projects.html" . }}
-    </section>
-    <section>
-      <div class="row"><h2>{{ $u.latest }}</h2><a href="{{ "articles/" | relLangURL }}">{{ $u.allPosts }} {{ partial "icon.html" "arrow" }}</a></div>
-      {{ partial "posts.html" . }}
-    </section>
+<div class="wrap directory">
+  <section>
+    <div class="row">
+      <h2>{{ $u.infrastructure }}</h2>
+      <a href="{{ "projects/" | relLangURL }}">{{ $u.all }} {{ partial "icon.html" "arrow" }}</a>
+    </div>
+    {{ partial "projects.html" (dict "infrastructure" true) }}
+  </section>
+  <div class="columns">
+    <div class="research">
+      {{ (site.GetPage "/projects").Content }}
+    </div>
+    <div>
+      <section>
+        <div class="row"><h2>{{ $u.latest }}</h2><a href="{{ "articles/" | relLangURL }}">{{ $u.allPosts }} {{ partial "icon.html" "arrow" }}</a></div>
+        {{ partial "posts.html" . }}
+      </section>
+      <section class="tools-list">
+        <h2>{{ $u.ai }}</h2>
+        {{ partial "projects.html" (dict "infrastructure" false) }}
+      </section>
+    </div>
   </div>
-  <div class="columns background">
-    <section>
-      <div class="row"><h2>{{ $u.principles }}</h2><a href="{{ "engineering/" | relLangURL }}">{{ $u.notes }} {{ partial "icon.html" "arrow" }}</a></div>
-      {{ range $u.rules }}<h3>{{ index . 0 }}</h3><p>{{ index . 1 }}</p>{{ end }}
-    </section>
-    <section><div class="row"><h2>{{ $u.expertise }}</h2></div>
-      <ul>{{ range $u.focus }}<li>{{ . }}</li>{{ end }}</ul>
-      <h2>{{ $u.public }}</h2><p>{{ $u.oss }} <a href="{{ site.Params.github }}/gitlab-restic-drive">GitLab Restic Drive</a>.</p>
-    </section>
-  </div>
+  <section class="background">
+    <div class="row"><h2>{{ $u.principles }}</h2><a href="{{ "engineering/" | relLangURL }}">{{ $u.notes }} {{ partial "icon.html" "arrow" }}</a></div>
+    <div class="principles">{{ range $u.rules }}<div><h3>{{ index . 0 }}</h3><p>{{ index . 1 }}</p></div>{{ end }}</div>
+  </section>
 </div>
 {{ end }}
