@@ -1,35 +1,68 @@
-{{ $u := index site.Data.ui site.Language.Lang }}
-{{ $ru := eq site.Language.Lang "ru" }}
-<div class="project-pair">
-{{ range (site.GetPage "/projects").RegularPages.ByWeight }}
-  {{ $id := .Params.slugid }}
-  {{ $release := index site.Data.releases $id }}
-  {{ $featured := in (slice "clavirt" "hop-nos") $id }}
-  {{ if ne $featured $.infrastructure }}{{ continue }}{{ end }}
-  <div class="project">
-    <div class="project-heading">
-      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      <small>{{ if or $release .Params.repo }}{{ $u.public }}{{ else if $featured }}{{ $u.featuredBadge }}{{ else }}{{ $u.dev }}{{ end }}</small>
-    </div>
-    <p>{{ .Params.short }}</p>
-    <div class="links">
-      {{ if $featured }}
-        {{ if eq $id "clavirt" }}<a href="{{ .RelPermalink }}#managed-services">{{ if $ru }}Управляемые сервисы{{ else }}Managed services{{ end }}</a>{{ end }}
-        <a href="{{ .RelPermalink }}#architecture">{{ $u.architecture }}</a>
-        {{ with .Params.repo }}<a href="{{ . }}">GitHub {{ partial "icon.html" "out" }}</a>{{ end }}
-      {{ else if $release }}
-        <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
-        {{ if eq $id "ctx" }}
-          <a href="{{ .RelPermalink }}#{{ if $ru }}архитектура{{ else }}architecture{{ end }}">{{ $u.architecture }}</a>
-          <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
-        {{ else }}
-          <a href="https://glebvmx.github.io/llm-bench/sample-report.html">{{ $u.bench }}</a>
-        {{ end }}
-        <a href="{{ $release.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
+{{ $lang := site.Language.Lang }}
+{{ $u := index site.Data.ui $lang }}
+{{ $ru := eq $lang "ru" }}
+<div class="project-grid">
+  {{ range site.Data.cards.projects }}
+    {{ $id := .id }}
+    {{ $copy := index . $lang }}
+    {{ $page := site.GetPage (printf "/projects/%s" $id) }}
+    {{ $repo := printf "https://github.com/glebvmx/%s" $id }}
+    {{ $release := index site.Data.releases $id }}
+    {{ $url := $repo }}
+    {{ $title := $id }}
+    {{ $summary := index $copy "text" }}
+    {{ with $page }}
+      {{ $url = .RelPermalink }}
+      {{ $title = .Title }}
+      {{ $summary = .Params.short }}
+    {{ end }}
+    <div class="project"{{ with .anchor }} id="{{ . }}"{{ end }}>
+      <div class="project-icon" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="{{ .icon }}"/>
+        </svg>
+      </div>
+      <span class="project-kind">{{ $copy.label }}</span>
+      {{ if $.IsHome }}
+        <h3><a class="project-title" href="{{ $url }}">{{ $title }}</a></h3>
       {{ else }}
-        <a href="{{ .RelPermalink }}">{{ $u.overview }} {{ partial "icon.html" "arrow" }}</a>
+        <h2><a class="project-title" href="{{ $url }}">{{ $title }}</a></h2>
       {{ end }}
+      <p>{{ $summary }}</p>
+      <div class="links">
+        {{ if eq $id "clavirt" }}
+          <a href="{{ $url }}#managed-services">{{ if $ru }}Управляемые сервисы{{ else }}Managed services{{ end }}</a>
+          <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
+          <a href="{{ $page.Params.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
+        {{ else if eq $id "hop-nos" }}
+          <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
+        {{ else if eq $id "blood-lz4" }}
+          <a href="{{ $repo }}/blob/main/results/v0.1.2/matrix/summary.md">{{ $u.benchmarks }}</a>
+          <a href="{{ "articles/blood-lz4/" | relLangURL }}">{{ if $ru }}Почему 56 байтов{{ else }}Why 56 bytes{{ end }}</a>
+        {{ else if eq $id "rattle-rnd" }}
+          <a href="{{ $repo }}/blob/main/docs/VERIFICATION.md">{{ $u.proofs }}</a>
+          <a href="{{ $repo }}/blob/main/docs/BENCHMARKS.md">{{ $u.benchmarks }}</a>
+          <a href="{{ "articles/rattle-strict-lz4/" | relLangURL }}">{{ if $ru }}Разбор LZ4{{ else }}LZ4 walkthrough{{ end }}</a>
+          <a href="{{ "articles/rattle-lz4-forwarding/" | relLangURL }}">{{ if $ru }}От 156 до 16 мкс{{ else }}156 to 16 µs{{ end }}</a>
+        {{ else if eq $id "rattle-acl-engine" }}
+          <a href="{{ $repo }}/blob/main/docs/verification.md">{{ $u.proofs }}</a>
+          <a href="{{ $repo }}/blob/main/docs/scaling.md">{{ if $ru }}Масштабирование{{ else }}Scaling{{ end }}</a>
+        {{ else if eq $id "gitlab-restic-drive" }}
+          <a href="{{ $repo }}/blob/main/README.md">{{ if $ru }}Руководство EN{{ else }}Guide EN{{ end }}</a>
+          <a href="{{ $repo }}/blob/main/README.ru.md">{{ if $ru }}Руководство RU{{ else }}Guide RU{{ end }}</a>
+        {{ else if $release }}
+          <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
+          {{ if eq $id "ctx" }}
+            <a href="{{ $url }}#{{ if $ru }}архитектура{{ else }}architecture{{ end }}">{{ $u.architecture }}</a>
+            <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
+          {{ else }}
+            <a href="https://glebvmx.github.io/llm-bench/sample-report.html">{{ $u.bench }}</a>
+          {{ end }}
+          <a href="{{ $release.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
+        {{ end }}
+        {{ if $page }}<small>{{ if eq $id "hop-nos" }}{{ $u.featuredBadge }}{{ else }}{{ $u.public }}{{ end }}</small>{{ end }}
+      </div>
+      <span class="project-arrow" aria-hidden="true">{{ partial "icon.html" "out" }}</span>
     </div>
-  </div>
-{{ end }}
+  {{ end }}
 </div>

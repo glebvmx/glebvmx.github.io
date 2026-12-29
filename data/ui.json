@@ -47,8 +47,8 @@
     "sections": "Projects and articles",
     "contents": "Contents",
     "sectionNav": "Section navigation",
-    "infrastructure": "Infrastructure & operating systems",
-    "ai": "AI engineering"
+    "benchmarks": "Benchmarks",
+    "proofs": "Proofs"
   },
   "ru": {
     "home": "Главная",
@@ -56,7 +56,7 @@
     "theme": "Сменить тему",
     "nav": "Основная",
     "crumb": "Навигационная цепочка",
-    "role": "SRE и платформенный инженер",
+    "role": "Senior SRE и платформенный инженер",
     "explore": "К проектам",
     "notes": "Заметки инженера",
     "all": "Все проекты",
@@ -98,7 +98,7 @@
     "sections": "Проекты и статьи",
     "contents": "Оглавление",
     "sectionNav": "Навигация по разделам",
-    "infrastructure": "Инфраструктура и операционные системы",
-    "ai": "Инженерия ИИ"
+    "benchmarks": "Замеры",
+    "proofs": "Доказательства"
   }
 }
