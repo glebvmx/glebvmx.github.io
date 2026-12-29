@@ -12,7 +12,7 @@ lastmod: "2026-12-29T15:48:00Z"
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** reuses an output buffer across blocks. [AnTT proofs](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) cover output equivalence. [Reproduce the measurements](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) or [step through the decoder](/articles/rattle-strict-lz4/).
 
-[How version 0.1.6 sped up a repeated-line test by 9.7×](/articles/rattle-lz4-forwarding/) walks through the CPU counters and the proof behind the change.
+On a 1 MiB block of repeated log lines, version 0.1.6 cut decoding time from 156 to 16 microseconds. [What the CPU counters revealed](/articles/rattle-lz4-forwarding/).
 
 ## Formal verification {#verification}
 

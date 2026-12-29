@@ -12,7 +12,7 @@ lastmod: "2026-12-29T15:48:00Z"
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** использует один буфер для многих блоков. [Доказательства на AnTT](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) показывают, что результат распаковки сохраняется. [Методика измерений](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) · [Пошаговый разбор декодера](/ru/articles/rattle-strict-lz4/)
 
-[Как версия 0.1.6 ускорила распаковку блока с повторами в 9,7 раза](/ru/articles/rattle-lz4-forwarding/). В разборе приведены аппаратные счётчики и доказательство корректности изменения.
+В версии 0.1.6 время распаковки блока объёмом 1 МиБ с повторяющимися строками лога сократилось со 156 до 16 микросекунд. [Что показали аппаратные счётчики](/ru/articles/rattle-lz4-forwarding/).
 
 ## Формальная верификация {#verification}
 
@@ -20,7 +20,7 @@ lastmod: "2026-12-29T15:48:00Z"
 
 ## Резервное копирование и восстановление {#backup}
 
-**[gitlab-restic-drive](https://github.com/glebvmx/gitlab-restic-drive)** сохраняет зашифрованные резервные копии GitLab в Google Drive с помощью Restic и проверяет данные во время передачи.
+**[gitlab-restic-drive](https://github.com/glebvmx/gitlab-restic-drive)** сохраняет зашифрованные резервные копии GitLab в Google Drive с помощью Restic и проверяет данные во время передачи. [Документация на русском](https://github.com/glebvmx/gitlab-restic-drive/blob/main/README.ru.md)
 
 ## Форки {#forks}
 
