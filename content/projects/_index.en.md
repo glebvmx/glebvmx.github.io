@@ -12,6 +12,8 @@ lastmod: "2026-12-29T15:48:00Z"
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** reuses an output buffer across blocks. [AnTT proofs](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) cover output equivalence. [Reproduce the measurements](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) or [step through the decoder](/articles/rattle-strict-lz4/).
 
+[How version 0.1.6 sped up a repeated-line test by 9.7×](/articles/rattle-lz4-forwarding/) walks through the CPU counters and the proof behind the change.
+
 ## Formal verification {#verification}
 
 **[rattle-acl-engine](https://github.com/glebvmx/rattle-acl-engine)** compares IPv4 access policies. When a rule violates a constraint, a packet illustrates the difference. [Proofs and counterexamples](https://github.com/glebvmx/rattle-acl-engine/blob/main/docs/verification.md) · [Scaling experiments](https://github.com/glebvmx/rattle-acl-engine/blob/main/docs/scaling.md)

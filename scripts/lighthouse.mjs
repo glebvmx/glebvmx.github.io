@@ -12,6 +12,7 @@ await serve(async()=>{
   for(const route of ['/','/ru/','/projects/ctx/','/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
     '/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',
     '/articles/rattle-strict-lz4/','/ru/articles/rattle-strict-lz4/',
+    '/articles/rattle-lz4-forwarding/','/ru/articles/rattle-lz4-forwarding/',
     '/articles/blood-lz4/','/ru/articles/blood-lz4/',
     '/articles/why-ctx/','/ru/articles/why-ctx/','/articles/evaluating-llms/','/ru/articles/evaluating-llms/']){
    for(const mode of ['mobile','desktop']){

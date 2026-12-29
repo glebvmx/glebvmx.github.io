@@ -12,6 +12,8 @@ lastmod: "2026-12-29T15:48:00Z"
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** использует один буфер для многих блоков. [Доказательства на AnTT](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) показывают, что результат распаковки сохраняется. [Методика измерений](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) · [Пошаговый разбор декодера](/ru/articles/rattle-strict-lz4/)
 
+[Как версия 0.1.6 ускорила распаковку блока с повторами в 9,7 раза](/ru/articles/rattle-lz4-forwarding/). В разборе приведены аппаратные счётчики и доказательство корректности изменения.
+
 ## Формальная верификация {#verification}
 
 **[rattle-acl-engine](https://github.com/glebvmx/rattle-acl-engine)** сравнивает правила доступа для IPv4. Если правило нарушает ограничение, движок показывает пакет, на котором видно расхождение. [Доказательства и контрпримеры](https://github.com/glebvmx/rattle-acl-engine/blob/main/docs/verification.md) · [Эксперименты с масштабированием](https://github.com/glebvmx/rattle-acl-engine/blob/main/docs/scaling.md)
