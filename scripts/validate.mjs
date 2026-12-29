@@ -176,6 +176,10 @@ for(const f of html){
       assert.equal(page.mainEntity.about['@type'],'SoftwareSourceCode')
       assert.equal(page.mainEntity.about.codeRepository,'https://github.com/glebvmx/rattle-rnd')
       assert.equal($('.prose figure.lz-panel').length,2)
+    }else if(article[1]==='blood-lz4'){
+      assert.equal(page.mainEntity.about['@type'],'SoftwareSourceCode')
+      assert.equal(page.mainEntity.about.codeRepository,'https://github.com/glebvmx/blood-lz4')
+      assert.equal($('.prose figure.lz-panel .lz-rate').length,6)
     }else{
       assert(nodes.has(softwareId(slug)))
       assert.equal(page.mainEntity.about['@id'],softwareId(slug))
@@ -238,7 +242,7 @@ for(const f of ['index.xml','ru/index.xml']){
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)
   const prefix=f.startsWith('ru/')?'/ru/':'/'
-  for(const slug of ['why-ctx','evaluating-llms',...rattleArticles]){
+  for(const slug of ['why-ctx','evaluating-llms',...rattleArticles,'blood-lz4']){
     assert(items.some(i=>i.link===base+prefix+'articles/'+slug+'/'))
   }
   for(const item of items)assert(urls.has(item.link))
