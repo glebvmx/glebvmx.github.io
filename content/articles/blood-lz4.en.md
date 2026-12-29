@@ -40,7 +40,7 @@ Forward prefix copying alone gave 7.42× in a paired experiment. The [complete v
 
 ## What Rust changes in the comparison
 
-The [v0.1.2 study](https://github.com/glebvmx/blood-lz4/blob/v0.1.2/docs/rust.md) added Rust with [lz4_flex 1.0.1](https://docs.rs/lz4_flex/1.0.1/lz4_flex/block/fn.decompress_into.html). The crate forbids unsafe Rust. It also expands long overlapping matches by doubling the copied prefix when the distance is at least 16 bytes. On the original repetitive block, Blood reached 54,911 MiB/s and Rust 53,875. A separate paired comparison could not establish a winner. Go reached 94,926 in the five-language comparison.
+The [v0.1.2 study](https://github.com/glebvmx/blood-lz4/blob/v0.1.2/docs/rust.md) added Rust with [lz4_flex 1.0.1](https://github.com/glebvmx/blood-lz4/blob/v0.1.2/bench/rust/main.rs). The crate forbids unsafe Rust. It also expands long overlapping matches by doubling the copied prefix when the distance is at least 16 bytes. On the original repetitive block, Blood reached 54,911 MiB/s and Rust 53,875. A separate paired comparison could not establish a winner. Go reached 94,926 in the five-language comparison.
 
 That threshold of 16 deserves a closer look. With a single 65,536-byte match, [moving the source one byte farther back](https://github.com/glebvmx/blood-lz4/blob/v0.1.2/results/v0.1.2/offsets/summary.csv) changed the median for Rust from 1,853 MiB/s at distance 15 to 73,172 at 16. The shorter distance takes a byte loop. Both inputs are synthetic, and the slower case had a wide spread. A block with thousands of short matches does very different work.
 
