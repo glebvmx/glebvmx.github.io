@@ -13,7 +13,7 @@
 {{- $repo := $project.Params.repo -}}
 {{- with $release }}{{ $repo = .repo }}{{ end -}}
 {{- with $repo -}}
-  {{- $source := dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $url) "name" $project.Title "author" $.person "creator" $.person "codeRepository" . "programmingLanguage" (cond (eq $slug "clavirt") "Go" "Python") "license" (printf "%s/blob/main/LICENSE" .) -}}
+  {{- $source := dict "@type" "SoftwareSourceCode" "@id" (printf "%s#source" $url) "name" $project.Title "author" $.person "creator" $.person "codeRepository" . "programmingLanguage" (cond (eq $slug "ctx") "Python" "Go") "license" (printf "%s/blob/main/LICENSE" .) -}}
   {{- $nodes = $nodes | append $source -}}
   {{- $app = merge $app (dict "isBasedOn" (dict "@id" (index $source "@id"))) -}}
 {{- end -}}

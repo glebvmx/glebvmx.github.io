@@ -145,7 +145,7 @@ for(const f of html){
       assert.equal(source['@type'],'SoftwareSourceCode')
       assert.equal(source.creator['@id'],personId)
       assert.equal(source.codeRepository,'https://github.com/glebvmx/'+slug)
-      assert.equal(source.programmingLanguage,slug==='clavirt'?'Go':'Python')
+      assert.equal(source.programmingLanguage,{clavirt:'Go',ctx:'Python','llm-bench':'Go'}[slug])
       assert.equal(source.license,source.codeRepository+'/blob/main/LICENSE')
     }else{
       assert(!nodes.has(sourceId))
@@ -174,6 +174,14 @@ for(const f of html){
   if(article){
     const slug=topics.get(article[1])
     assert.equal(page.mainEntity['@type'],'TechArticle')
+    if(article[1]==='evaluating-llms'){
+      const repo='https://github.com/glebvmx/llm-bench/blob/'
+      const href=$('.prose a[href$="/internal/bench/validators_kubernetes.go"]').attr('href')
+      assert(href?.startsWith(repo),f+' missing LLM Bench validator')
+      const revision=href.slice(repo.length).split('/')[0]
+      assert.match(revision,/^[0-9a-f]{40}$/,f+' should reference a specific revision')
+      assert.equal($('.prose a[href="'+repo+revision+'/tests.json"]').length,1,f+' task and validator revisions differ')
+    }
     if(rattleArticles.includes(article[1])){
       assert.equal($('meta[property="og:type"]').attr('content'),'article')
       assert.equal(page.mainEntity.headline,page.name)
@@ -192,6 +200,10 @@ for(const f of html){
     }
   }
   const project=en.match(/\/projects\/([^/]+)\/$/)
+  if(project?.[1]==='llm-bench'){
+    const tech=$('article .stack').text().split(' · ')
+    assert(tech.includes('Go') && !tech.includes('Python'),f+' outdated LLM Bench stack')
+  }
   if(project)assert.equal(page.mainEntity['@id'],softwareId(project[1]))
   const application=project?nodes.get(page.mainEntity['@id']):null
   if(en===base+'/projects/clavirt/'||en===base+'/projects/hop-nos/'){

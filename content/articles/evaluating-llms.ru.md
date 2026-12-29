@@ -5,7 +5,7 @@ title: "Оценка языковых моделей на задачах инф�
 description: "Манифест Kubernetes может пройти проверку схемы с неверным числом реплик. Пример из LLM Bench показывает границы автоматической оценки."
 slugid: "evaluating-llms"
 date: "2026-09-15T09:00:00Z"
-lastmod: "2026-12-17T10:35:00Z"
+lastmod: "2026-12-29T19:56:54Z"
 related: ["/projects/llm-bench","/articles/why-ctx"]
 ---
 
@@ -19,9 +19,9 @@ LLM Bench я сделал, чтобы проверять, умеет ли мод
 
 ## Что известно валидатору
 
-Для каждой задачи в наборе указан валидатор. Программа извлекает блок кода, затем валидатор Kubernetes разбирает YAML. Локальная проверка Deployment смотрит на тип `spec.replicas`, селектор, метки шаблона и список контейнеров. Неизвестные поля в спецификации Deployment вызывают ошибку. Далее kubeconform проверяет соответствие схеме в строгом режиме.
+Программа извлекает из ответа блок YAML. Валидатор на Go дважды запускает kubeconform в изолированном контейнере. На первом проходе действует схема LLM Bench. Для Deployment она проверяет тип `spec.replicas`, селектор, метки шаблона пода и список контейнеров. На втором проходе kubeconform использует схемы Kubernetes 1.31.0 в строгом режиме и отклоняет неизвестные поля в спецификации Deployment.
 
-Схема отклоняет строку, но принимает число 2. Валидатор не видит задание и не знает, сколько реплик требовалось. Чтобы сравнить с тройкой, нужно отдельное условие.
+Первая схема отклоняет строку `"3"`. Целое число `2` проходит обе проверки. Требование о трёх репликах есть только в задании, поэтому для него нужна отдельная проверка.
 
 ## Как выбрать проверку
 
@@ -55,6 +55,6 @@ LLM Bench я сделал, чтобы проверять, умеет ли мод
 
 ## Источники
 
-- [Набор заданий](https://github.com/glebvmx/llm-bench/blob/main/tests.json) и [валидатор Kubernetes](https://github.com/glebvmx/llm-bench/blob/main/benchmark/validators/kubernetes.py)
+- [Набор заданий](https://github.com/glebvmx/llm-bench/blob/9343cf346e210fbf5cca237e531489b51aa0a166/tests.json) и [валидатор Kubernetes](https://github.com/glebvmx/llm-bench/blob/9343cf346e210fbf5cca237e531489b51aa0a166/internal/bench/validators_kubernetes.go)
 - [Методика оценки](https://github.com/glebvmx/llm-bench/blob/main/docs/architecture.md) и [пример отчёта](https://glebvmx.github.io/llm-bench/sample-report.html)
 - [Профиль защитного анализа](https://github.com/glebvmx/llm-bench/blob/main/docs/profiles/defensive-security.md)
