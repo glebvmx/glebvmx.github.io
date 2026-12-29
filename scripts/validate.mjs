@@ -179,7 +179,7 @@ for(const f of html){
     }else if(article[1]==='blood-lz4'){
       assert.equal(page.mainEntity.about['@type'],'SoftwareSourceCode')
       assert.equal(page.mainEntity.about.codeRepository,'https://github.com/glebvmx/blood-lz4')
-      assert.equal($('.prose figure.lz-panel .lz-rate').length,6)
+      assert.equal($('.prose figure.lz-panel .lz-rate').length,7)
     }else{
       assert(nodes.has(softwareId(slug)))
       assert.equal(page.mainEntity.about['@id'],softwareId(slug))
