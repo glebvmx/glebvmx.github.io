@@ -145,7 +145,7 @@ for(const f of html){
       assert.equal(source['@type'],'SoftwareSourceCode')
       assert.equal(source.creator['@id'],personId)
       assert.equal(source.codeRepository,'https://github.com/glebvmx/'+slug)
-      assert.equal(source.programmingLanguage,slug==='clavirt'?'Go':'Python')
+      assert.equal(source.programmingLanguage,{clavirt:'Go',ctx:'Python','llm-bench':'Go'}[slug])
       assert.equal(source.license,source.codeRepository+'/blob/main/LICENSE')
     }else{
       assert(!nodes.has(sourceId))
@@ -160,6 +160,8 @@ for(const f of html){
   assert(Date.parse(page.dateModified)>=Date.parse(page.datePublished) && page.datePublished>'2000',f+' publication dates')
   if(!technical){
     assert.equal(page['@type'],'ProfilePage',f)
+    assert(!/20\+? (years|лет)|codebase private|исходный код закрыт/i.test($('main').text()),f)
+    for(const key of ['Systems programming','Formal verification'])assert(person.knowsAbout.includes(key))
     assert.equal(page.mainEntity['@id'],personId)
     assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,f+' ProfilePage dateModified requires a time and time zone')
   }
@@ -172,6 +174,14 @@ for(const f of html){
   if(article){
     const slug=topics.get(article[1])
     assert.equal(page.mainEntity['@type'],'TechArticle')
+    if(article[1]==='evaluating-llms'){
+      const repo='https://github.com/glebvmx/llm-bench/blob/'
+      const href=$('.prose a[href$="/internal/bench/validators_kubernetes.go"]').attr('href')
+      assert(href?.startsWith(repo),f+' missing LLM Bench validator')
+      const revision=href.slice(repo.length).split('/')[0]
+      assert.match(revision,/^[0-9a-f]{40}$/,f+' should reference a specific revision')
+      assert.equal($('.prose a[href="'+repo+revision+'/tests.json"]').length,1,f+' task and validator revisions differ')
+    }
     if(rattleArticles.includes(article[1])){
       assert.equal($('meta[property="og:type"]').attr('content'),'article')
       assert.equal(page.mainEntity.headline,page.name)
@@ -190,6 +200,10 @@ for(const f of html){
     }
   }
   const project=en.match(/\/projects\/([^/]+)\/$/)
+  if(project?.[1]==='llm-bench'){
+    const tech=$('article .stack').text().split(' · ')
+    assert(tech.includes('Go') && !tech.includes('Python'),f+' outdated LLM Bench stack')
+  }
   if(project)assert.equal(page.mainEntity['@id'],softwareId(project[1]))
   const application=project?nodes.get(page.mainEntity['@id']):null
   if(en===base+'/projects/clavirt/'||en===base+'/projects/hop-nos/'){
@@ -207,7 +221,7 @@ for(const f of html){
     }else{
       assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
       assert.equal($('article a[href^="https://github.com/"]').length,0)
-      assert.equal($('article .links small').text().trim(),'Featured')
+      assert.equal($('article .links small').text().trim(),lang==='en'?'Featured':'Избранное')
     }
     assert.equal($('.architecture svg[role="img"] title').length,2)
     assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))
@@ -273,6 +287,13 @@ if(!process.env.OFFLINE){
     }
   }
   await Promise.all([inspect(),inspect(),inspect()])
+  if(process.env.GITHUB_ACTIONS){
+    for(const [link,status] of failures){
+      const {origin,pathname}=new URL(link)
+      const url=(origin+pathname).replaceAll('%','%25')
+      console.error('::error file=scripts/validate.mjs,title=External link check::'+(status?'HTTP '+status:'Network error')+' after three attempts for '+url)
+    }
+  }
   assert.deepEqual(failures,[])
   console.log('All external URLs returned 200')
 }

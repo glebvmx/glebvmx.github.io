@@ -5,7 +5,7 @@ title: "Evaluating LLMs on Real Infrastructure Engineering Tasks"
 description: "A Kubernetes manifest can pass schema validation with the wrong replica count. An LLM Bench example shows where automated evaluation ends."
 slugid: "evaluating-llms"
 date: "2026-09-15T09:00:00Z"
-lastmod: "2026-12-17T10:35:00Z"
+lastmod: "2026-12-29T19:56:54Z"
 related: ["/projects/llm-bench","/articles/why-ctx"]
 ---
 
@@ -19,9 +19,9 @@ One supplies a string where Kubernetes expects an integer. The other supplies a 
 
 ## What the validator can know
 
-The suite assigns a validator to each task. The runner extracts a code block and the Kubernetes validator parses the YAML. Its local Deployment check inspects the type of `spec.replicas`, the selector, template labels and container list. It rejects unknown fields in the Deployment spec. Strict kubeconform validation checks the schema.
+The runner extracts the YAML block from the answer. The Go validator runs kubeconform twice in an isolated container. The first pass applies the benchmark’s own schema. For a Deployment, it checks the type of `spec.replicas`, the selector, the pod template labels and the container list. The second pass uses the Kubernetes 1.31.0 schemas in strict mode and rejects unknown fields in the Deployment spec.
 
-The string fails the type check. The integer 2 passes the type check. The validator never sees the prompt, so it has no expected replica count. A task-specific assertion would have to supply 3.
+The first pass rejects `"3"` because it is a string. Both schemas accept the integer `2`. Only the prompt specifies three replicas, so checking that requirement takes a separate assertion.
 
 ## Choosing the right check
 
@@ -55,6 +55,6 @@ What the example makes clear to me is that “valid” is the easy question. Whe
 
 ## References
 
-- [Task definitions](https://github.com/glebvmx/llm-bench/blob/main/tests.json) and [Kubernetes validator](https://github.com/glebvmx/llm-bench/blob/main/benchmark/validators/kubernetes.py)
+- [Task definitions](https://github.com/glebvmx/llm-bench/blob/9343cf346e210fbf5cca237e531489b51aa0a166/tests.json) and [Kubernetes validator](https://github.com/glebvmx/llm-bench/blob/9343cf346e210fbf5cca237e531489b51aa0a166/internal/bench/validators_kubernetes.go)
 - [Scoring architecture](https://github.com/glebvmx/llm-bench/blob/main/docs/architecture.md) and [sample report](https://glebvmx.github.io/llm-bench/sample-report.html)
 - [Defensive security profile](https://github.com/glebvmx/llm-bench/blob/main/docs/profiles/defensive-security.md)

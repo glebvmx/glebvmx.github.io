@@ -6,8 +6,8 @@ description: "Manage KVM virtual machines with libvirt and explore CLAVIRT manag
 slugid: "clavirt"
 repo: "https://github.com/glebvmx/clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-21T16:56:27Z"
-short: "CLAVIRT manages KVM virtual machines through libvirt. Explore Managed PostgreSQL 17, an application load balancer (ALB), VPC subnets, security groups and a NAT Gateway in a local Terraform plan."
+lastmod: "2026-12-29T17:36:25Z"
+short: "Manage KVM virtual machines through libvirt. Preview PostgreSQL 17, an ALB, a VPC and a NAT gateway in a Terraform plan."
 weight: 1
 tech: ["Go","KVM","libvirt","Terraform","SQLite"]
 ---

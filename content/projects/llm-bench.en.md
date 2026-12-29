@@ -3,10 +3,10 @@ title: "LLM Bench"
 description: "LLM Bench evaluates local and API-hosted language models on DevOps and SRE tasks. It separates the validity of generated artifacts from the quality of written answers."
 slugid: "llm-bench"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:49:49Z"
+lastmod: "2026-12-29T19:56:54Z"
 short: "A benchmark for DevOps and SRE tasks. Infrastructure tools validate generated artifacts and a separate model assesses written answers."
 weight: 4
-tech: ["Terraform","Kubernetes","Go","Python"]
+tech: ["Go","Terraform","Kubernetes"]
 related: ["/articles/evaluating-llms"]
 ---
 
@@ -14,7 +14,7 @@ related: ["/articles/evaluating-llms"]
 
 The professional suite defines 70 tasks. The runner extracts an artifact from each relevant answer and routes it to the specified toolchain.
 
-- Kubernetes manifests pass through YAML parsing, local structural checks and strict kubeconform validation.
+- The Go validator runs kubeconform against the benchmark’s requirements and then against the Kubernetes schemas in strict mode.
 - Terraform configurations go through initialization with the backend disabled, formatting checks and validation.
 - Go programs are checked with gofmt, go vet and go build.
 

@@ -1,0 +1,95 @@
+{
+  "projects": [
+    {
+      "id": "clavirt",
+      "icon": "M6 10 24 2 42 10 24 18Z M6 10v12l18 8 18-8V10M24 18v12M6 27l18 8 18-8v9l-18 8-18-8ZM11 19l6 3m-6 12 6 3",
+      "en": {
+        "label": "Virtualization"
+      },
+      "ru": {
+        "label": "Виртуализация"
+      }
+    },
+    {
+      "id": "hop-nos",
+      "icon": "M16 18h16v12H16z M24 18V5m-5 5 5-5 5 5M24 30v13m-5-5 5 5 5-5M16 24H3l5-5M3 24l5 5M32 24h13l-5-5m5 5-5 5M20 24h1m5 0h2",
+      "en": {
+        "label": "Network OS"
+      },
+      "ru": {
+        "label": "Сетевая ОС"
+      }
+    },
+    {
+      "id": "blood-lz4",
+      "anchor": "systems",
+      "icon": "M4 8h40M6 40h36M10 15h28M10 33h28M13 21v6m5-6v6m6-6v6m3-6v6m7-6v6M24 1v6m-3-3 3 3 3-3M24 47v-6m-3 3 3-3 3 3",
+      "en": {
+        "label": "Data compression",
+        "text": "Compare LZ4 block decoders on the same data and explore why a 56-byte gap mattered."
+      },
+      "ru": {
+        "label": "Сжатие данных",
+        "text": "Декодер LZ4 и замеры скорости на одинаковых входных данных."
+      }
+    },
+    {
+      "id": "rattle-rnd",
+      "icon": "M8 15a18 18 0 0 1 31-2l3 5m-10-2 10 2 1-10M40 33a18 18 0 0 1-31 2l-3-5m10 2L6 30 5 40M14 20h20v8H14zM20 20v8m8-8v8",
+      "en": {
+        "label": "Performance",
+        "text": "One output buffer serves multiple LZ4 blocks. AnTT proofs show that the decoded bytes stay the same."
+      },
+      "ru": {
+        "label": "Производительность",
+        "text": "Один буфер для распаковки нескольких блоков LZ4. Доказательства на AnTT показывают, что результат не меняется."
+      }
+    },
+    {
+      "id": "rattle-acl-engine",
+      "anchor": "verification",
+      "icon": "M24 3 41 9v11c0 12-8 20-17 25C15 40 7 32 7 20V9ZM16 23l6 6 11-13",
+      "en": {
+        "label": "Formal verification",
+        "text": "Compare IPv4 access policies and see which packet violates a constraint."
+      },
+      "ru": {
+        "label": "Формальная верификация",
+        "text": "Находит пакет, который два набора правил IPv4 обработают по-разному."
+      }
+    },
+    {
+      "id": "gitlab-restic-drive",
+      "anchor": "backup",
+      "icon": "M8 11a16 6 0 1 0 32 0 16 6 0 1 0-32 0M8 11v24c0 3 7 6 16 6M40 11v10M8 23c0 3 7 6 16 6M26 33l6 6 12-13",
+      "en": {
+        "label": "Backup & recovery",
+        "text": "Encrypt GitLab backups with Restic and verify the data during transfer to Google Drive."
+      },
+      "ru": {
+        "label": "Резервное копирование",
+        "text": "Шифрует резервные копии GitLab с помощью Restic и проверяет данные при передаче в Google Drive."
+      }
+    },
+    {
+      "id": "ctx",
+      "icon": "M6 7h25v17H15l-9 7ZM19 29v7h13l9 7V19h-5M12 13h13M12 18h8",
+      "en": {
+        "label": "Agent infrastructure"
+      },
+      "ru": {
+        "label": "Контекст ИИ-агентов"
+      }
+    },
+    {
+      "id": "llm-bench",
+      "icon": "M5 41h38M9 35v-9h6v9Zm12 0V16h6v19Zm12 0V6h6v29ZM6 16l9-8 5 1 5-6",
+      "en": {
+        "label": "Evaluation"
+      },
+      "ru": {
+        "label": "Оценка моделей"
+      }
+    }
+  ]
+}

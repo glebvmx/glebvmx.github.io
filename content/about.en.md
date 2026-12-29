@@ -1,19 +1,25 @@
 ---
 title: "About the author"
-description: "Gleb Orlioglo (glebvmx) is a Senior SRE and Platform Engineer and the developer of CLAVIRT, CTX and LLM Bench."
+description: "I'm Gleb Orlioglo, a Senior SRE and Platform Engineer. I work on infrastructure, operating systems, networking, virtualization and systems programming."
 slugid: "about"
 date: "2026-12-16"
-lastmod: "2026-12-17T08:55:01Z"
+lastmod: "2026-12-29T15:48:00Z"
 ---
 
 ## Engineering practice {#how-to-read-the-projects}
 
-My work includes Linux systems, networking, virtualization, distributed systems and infrastructure automation.
+I develop [CLAVIRT](/projects/clavirt/), a virtualization management platform, and [HOP NOS](/projects/hop-nos/), a Linux-based network operating system.
 
-Over more than 20 years in infrastructure operations, one question has kept coming up. When an operation stops halfway through, what evidence makes it safe to resume?
+Both projects raise a question I often face in operations. If a change stops halfway through, how do you know whether it’s safe to continue?
 
-In [CLAVIRT](/projects/clavirt/) that question comes up when a VM changes hosts. I keep the codebase private and publish the engineering decisions, test results and limitations here.
+In CLAVIRT, the question comes up when a virtual machine moves between hosts. The [source code](https://github.com/glebvmx/clavirt) and [read-only demo](/projects/clavirt/#developer-alpha) are public. In HOP NOS, it comes up when a device boots a new kernel. Until the new image is explicitly confirmed, the next normal boot returns to the last confirmed image.
+
+## Independent research lab {#research}
+
+I explore programming languages, performance optimization and formal verification. One experiment began with a puzzle. Why did an LZ4 decoder slow down when it had to [copy data from just 56 bytes back](/articles/blood-lz4/)? Another looked at [reusing the same output buffer](/articles/rattle-decode-into/) without changing the decoded bytes.
+
+For network policy changes, I work on the [Rattle ACL Engine](https://github.com/glebvmx/rattle-acl-engine). A concrete packet that would get through a rule is often the clearest explanation of a failed check.
 
 ## Open source {#public-sources}
 
-[CTX](/projects/ctx/) grew out of the need to hand work between independent AI agents. [LLM Bench](/projects/llm-bench/) helps evaluate models on infrastructure tasks. I publish source code, documentation and releases under [glebvmx on GitHub](https://github.com/glebvmx).
+I built [CTX](/projects/ctx/) to preserve engineering decisions across independent agent sessions. [LLM Bench](/projects/llm-bench/) evaluates how models handle infrastructure tasks. The [project directory](/projects/) links to the repositories, measurements and forks.

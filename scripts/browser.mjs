@@ -77,7 +77,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
+        if(['/','/ru/','/projects/','/ru/projects/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith(strictArticle)){
@@ -101,8 +101,40 @@ await serve(async()=>{
           assert.equal(await page.locator('figure.capture,.transcript').count(),0)
           await page.locator('.architecture').screenshot({path:'reports/'+name+route.replaceAll('/','-')+'map.png'})
         }
-        if(await page.locator('.project').count()){
-          assert.deepEqual(await page.locator('.project h3').allTextContents(),['CLAVIRT','HOP NOS','CTX','LLM Bench'])
+        if(['/','/ru/','/projects/','/ru/projects/'].includes(route)){
+          const directory=page.locator('.research')
+          const own=['rattle','artex']
+          assert.deepEqual(await directory.locator('strong a').evaluateAll(links=>links.map(a=>a.href)),own.map(name=>'https://github.com/glebvmx/'+name))
+          for(const parent of ['anthropics/rattle','BaaRai/ARTEX']){
+            assert(await directory.locator('a[href="https://github.com/'+parent+'"]').isVisible())
+          }
+          const prefix=route.startsWith('/ru/')?'/ru/':'/'
+          const repo='https://github.com/glebvmx/'
+          const external=['blood-lz4','rattle-rnd','rattle-acl-engine','gitlab-restic-drive']
+          const titles=page.locator('.project-title')
+          assert.deepEqual(await titles.allTextContents(),['CLAVIRT','HOP NOS',...external,'CTX','LLM Bench'])
+          assert.deepEqual(await titles.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[
+            prefix+'projects/clavirt/',prefix+'projects/hop-nos/',...external.map(name=>repo+name),
+            prefix+'projects/ctx/',prefix+'projects/llm-bench/'
+          ])
+          const icons=await page.locator('.project-icon path').evaluateAll(paths=>paths.map(path=>path.getAttribute('d')))
+          assert.equal(icons.length,8)
+          assert.equal(new Set(icons).size,8)
+          const cards=page.locator('.project')
+          assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.id).filter(Boolean)),['systems','verification','backup'])
+          const columns=await cards.evaluateAll(items=>new Set(items.map(el=>el.getBoundingClientRect().left)).size)
+          assert.equal(columns,width<=720?1:2)
+          for(const slug of ['clavirt',...external,'ctx','llm-bench']){
+            assert(await cards.locator('a[href="'+repo+slug+'"]').isVisible())
+          }
+          const guide=repo+'gitlab-restic-drive/blob/main/README'
+          for(const suffix of ['.md','.ru.md'])assert(await cards.locator('a[href="'+guide+suffix+'"]').isVisible())
+          await titles.first().focus()
+          await page.keyboard.press('Tab')
+          assert(await cards.first().locator('.links a').first().evaluate(a=>a===document.activeElement))
+          await page.keyboard.press('Shift+Tab')
+          assert(await titles.first().evaluate(a=>a===document.activeElement))
+          await page.evaluate(()=>window.scrollTo(0,0))
         }
         if(await page.locator('.docs').count()){
           const headings=await page.locator('.prose h2').count()
@@ -129,8 +161,9 @@ await serve(async()=>{
       }
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
+        assert(await page.locator('.identity img').evaluate(img=>img.complete && img.naturalWidth>0))
         const projects=page.locator('.project')
-        assert.equal(await projects.count(),4)
+        assert.equal(await projects.count(),8)
         for(const [index,expected] of [[0,prefix+'projects/clavirt/#architecture'],[1,prefix+'projects/hop-nos/#architecture']]){
           const links=projects.nth(index).locator('.links a')
           assert.equal(await links.count(),index===0?3:1)
@@ -142,7 +175,11 @@ await serve(async()=>{
           await page.goto(origin+prefix)
         }
         assert.equal(await projects.nth(0).locator('small').textContent(),prefix==='/'?'Open source':'Открытый код')
-        assert.equal(await projects.nth(1).locator('small').textContent(),'Featured')
+        assert.equal(await projects.nth(1).locator('small').textContent(),prefix==='/'?'Featured':'Избранное')
+        const bounds=await projects.nth(1).boundingBox()
+        await projects.nth(1).click({position:{x:12,y:Math.floor(bounds.height/2)}})
+        assert.equal(page.url(),origin+prefix+'projects/hop-nos/')
+        await page.goto(origin+prefix)
         const card=projects.nth(0)
         for(const term of ['PostgreSQL 17','ALB','VPC','NAT','Terraform'])assert((await card.innerText()).includes(term))
         await card.locator('a[href$="#managed-services"]').click()

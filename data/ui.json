@@ -8,12 +8,10 @@
     "role": "Senior SRE & Platform Engineer",
     "explore": "Explore projects",
     "notes": "Engineering notes",
-    "featured": "Featured projects",
     "all": "All projects",
     "public": "Open source",
     "dev": "In development",
     "principles": "Engineering principles",
-    "expertise": "Areas of expertise",
     "latest": "Latest articles",
     "allPosts": "All articles",
     "source": "Source code",
@@ -25,13 +23,6 @@
     "next": "Related reading",
     "missing": "Page not found",
     "lost": "This address does not point to a page. Browse the projects or return home.",
-    "oss": "GitHub hosts the source code and examples for CLAVIRT, CTX and LLM Bench. Backup and recovery tools include",
-    "focus": [
-      "Site reliability and platform engineering",
-      "Linux systems, virtualization and networking",
-      "Go systems programming and infrastructure automation",
-      "Kubernetes and AI infrastructure"
-    ],
     "rules": [
       [
         "Safe defaults",
@@ -46,7 +37,6 @@
         "A restore rehearsal includes reading application data before traffic returns."
       ]
     ],
-    "intro": "I’ve spent over 20 years building and operating infrastructure. I build CLAVIRT for KVM virtualization and HOP NOS, a Linux network operating system, and maintain CTX and LLM Bench as open source.",
     "toc": "On this page",
     "menu": "Menu",
     "featuredBadge": "Featured",
@@ -54,10 +44,11 @@
     "architecture": "Architecture",
     "bench": "Sample report",
     "overview": "Overview",
-    "stack": "Linux · KVM · Networking · Go · Kubernetes",
     "sections": "Projects and articles",
     "contents": "Contents",
-    "sectionNav": "Section navigation"
+    "sectionNav": "Section navigation",
+    "benchmarks": "Benchmarks",
+    "proofs": "Proofs"
   },
   "ru": {
     "home": "Главная",
@@ -65,15 +56,13 @@
     "theme": "Сменить тему",
     "nav": "Основная",
     "crumb": "Навигационная цепочка",
-    "role": "Старший инженер по надёжности и платформам",
+    "role": "Senior SRE и платформенный инженер",
     "explore": "К проектам",
     "notes": "Заметки инженера",
-    "featured": "Избранные проекты",
     "all": "Все проекты",
     "public": "Открытый код",
     "dev": "В разработке",
     "principles": "Инженерные принципы",
-    "expertise": "Области работы",
     "latest": "Новые статьи",
     "allPosts": "Все статьи",
     "source": "Исходный код",
@@ -85,13 +74,6 @@
     "next": "По теме",
     "missing": "Страница не найдена",
     "lost": "По этому адресу страницы нет. Можно посмотреть проекты или вернуться на главную.",
-    "oss": "На GitHub доступны исходный код и примеры для CLAVIRT, CTX и LLM Bench. Для резервного копирования и восстановления предназначен",
-    "focus": [
-      "Надёжность инфраструктуры и разработка платформ",
-      "Linux, виртуализация и сети",
-      "Системное программирование на Go и автоматизация",
-      "Kubernetes и инфраструктура для ИИ"
-    ],
     "rules": [
       [
         "Безопасные настройки",
@@ -106,17 +88,17 @@
         "Пробное восстановление включает чтение данных приложения до возврата трафика."
       ]
     ],
-    "intro": "Более 20 лет занимаюсь инфраструктурой. Разрабатываю платформу виртуализации CLAVIRT и сетевую ОС HOP NOS, а CTX и LLM Bench развиваю в открытом коде.",
     "toc": "На этой странице",
     "menu": "Меню",
-    "featuredBadge": "Featured",
+    "featuredBadge": "Избранное",
     "quality": "Качество",
     "architecture": "Архитектура",
     "bench": "Пример отчёта",
     "overview": "Обзор",
-    "stack": "Linux · KVM · Сети · Go · Kubernetes",
     "sections": "Проекты и статьи",
     "contents": "Оглавление",
-    "sectionNav": "Навигация по разделам"
+    "sectionNav": "Навигация по разделам",
+    "benchmarks": "Замеры",
+    "proofs": "Доказательства"
   }
 }

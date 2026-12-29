@@ -6,8 +6,8 @@ description: "CLAVIRT управляет ВМ на KVM через libvirt. Из�
 slugid: "clavirt"
 repo: "https://github.com/glebvmx/clavirt"
 date: "2026-12-16"
-lastmod: "2026-12-21T16:56:27Z"
-short: "CLAVIRT управляет виртуальными машинами KVM через libvirt. В локальном плане Terraform доступны управляемый PostgreSQL 17, балансировщик приложений (ALB), сеть VPC, подсети, группы безопасности и шлюз NAT."
+lastmod: "2026-12-29T17:36:25Z"
+short: "Управляет виртуальными машинами KVM через libvirt. В плане Terraform можно увидеть PostgreSQL 17, балансировщик ALB, сеть VPC и шлюз NAT."
 weight: 1
 tech: ["Go","KVM","libvirt","Terraform","SQLite"]
 ---
