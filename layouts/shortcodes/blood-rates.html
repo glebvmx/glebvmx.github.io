@@ -1,14 +1,14 @@
 {{- $ru := eq site.Language.Lang "ru" -}}
-{{- $names := slice "Blood" "Blood Strict" "Rattle" "Rattle Strict" "Go · pierrec/lz4" "C · liblz4" -}}
-{{- $rates := slice 2621 2630 4237 3984 4825 4720 -}}
+{{- $names := slice "Blood" "Blood Strict" "Rattle" "Rattle Strict" "Go · pierrec/lz4" "C · liblz4" "Rust · lz4_flex" -}}
+{{- $rates := slice 4337 4297 4727 4714 5416 5159 4638 -}}
 <figure class="lz-panel">
   <figcaption>{{ if $ru }}Silesia · 1 МиБ · медиана в МиБ/с{{ else }}Silesia · 1 MiB · median MiB/s{{ end }}</figcaption>
   {{ range $i, $rate := $rates }}
     <div class="lz-rate"><span>{{ index $names $i }}</span><strong>{{ lang.FormatNumber 0 $rate }}</strong></div>
-    <svg width="100%" height="10" viewBox="0 0 5000 10" preserveAspectRatio="none" aria-hidden="true">
-      <rect width="5000" height="10" fill="var(--line)"></rect>
+    <svg width="100%" height="10" viewBox="0 0 5600 10" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="5600" height="10" fill="var(--line)"></rect>
       <rect width="{{ $rate }}" height="10" fill="{{ if lt $i 2 }}var(--blue){{ else }}var(--muted){{ end }}"></rect>
     </svg>
   {{ end }}
-  <p>{{ if $ru }}20 замеров на вариант. В обычном режиме Blood уступил Rattle 38%, Go 46%, а C 44%.{{ else }}20 observations per configuration. Blood in normal mode trailed Rattle by 38%, Go by 46% and C by 44%.{{ end }}</p>
+  <p>{{ if $ru }}По 30 замеров в отдельных процессах. На этом блоке впереди Go. В обычном режиме Blood уступил Rust около 6,5%.{{ else }}30 separate processes per configuration. Go led on this block. Blood in normal mode trailed Rust by about 6.5%.{{ end }}</p>
 </figure>
