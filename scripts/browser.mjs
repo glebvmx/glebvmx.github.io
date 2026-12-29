@@ -5,6 +5,60 @@ import assert from 'node:assert/strict'
 import {serve,origin} from './server.mjs'
 import {moves} from './routes.mjs'
 const strictArticle='/articles/rattle-strict-lz4/'
+const forwardingArticle='/articles/rattle-lz4-forwarding/'
+
+async function checkForwarding(page,js,lang){
+  const example=page.locator('.prose pre code').filter({hasText:'back = 896'})
+  // Each displacement and its first 16 source bytes should fit on one line.
+  const lines=await example.evaluate(el=>{
+    const range=document.createRange()
+    range.selectNodeContents(el)
+    return range.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+  })
+  assert(lines>1 && lines<=2.1,'The two source prefixes must occupy two lines')
+  const lanes=page.locator('figure.lz-panel[data-forwarding-lanes]')
+  const sweep=page.locator('figure.lz-panel[data-forwarding-sweep]')
+  const range='.forward-controls input[type=range]'
+  for(const [panel,min,max] of [[lanes,'32','64'],[sweep,'1','128']]){
+    assert(await panel.isVisible())
+    for(const controls of await panel.locator('.forward-controls').all())assert.equal(await controls.isVisible(),js)
+    const slider=panel.locator(range)
+    assert.equal(await slider.isVisible(),js)
+    assert.equal(await slider.getAttribute('min'),min)
+    assert.equal(await slider.getAttribute('max'),max)
+    assert.equal(await slider.inputValue(),'56')
+  }
+  const split=lanes.locator('output[data-split]')
+  const unit=lang==='ru'?'Б':'B'
+  const length=sweep.locator('.forward-controls select')
+  const base=sweep.locator('output[data-base]'),final=sweep.locator('output[data-final]')
+  for(const output of [split,base,final])assert(await output.isVisible())
+  assert.equal(await split.innerText(),'24 + 8 '+unit)
+  assert.equal(await length.isVisible(),js)
+  assert.equal(await length.inputValue(),'65536')
+  const format=new Intl.NumberFormat(lang)
+  async function checkRates(before,after){
+    for(const [output,value] of [[base,before],[final,after]]){
+      assert.equal((await output.innerText()).replace(/\s/g,' '),format.format(value).replace(/\s/g,' '))
+    }
+  }
+  await checkRates(6302,80600)
+  if(!js)return
+  await lanes.locator(range).press('ArrowRight')
+  assert.equal(await split.innerText(),'25 + 7 '+unit)
+  // Rounded medians from rattle-rnd v0.1.6, docs/measurements/v016/report/offsets.csv.
+  for(const [size,before,after] of [[16,10302,16424],[64,11421,13614],[256,8735,22272],[4096,6460,53766],[65536,6302,80600]]){
+    await length.selectOption(String(size))
+    await checkRates(before,after)
+  }
+  await sweep.locator(range).press('Home')
+  await checkRates(48116,73585)
+  await sweep.locator(range).press('End')
+  await checkRates(47046,48566)
+  await lanes.locator(range).press('ArrowLeft')
+  await sweep.locator(range).fill('56')
+}
+
 const paths=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html')&&!moves.has(f)).map(f=>'/'+f.replace(/index\.html$/,''))
 fs.mkdirSync('reports',{recursive:true})
 await serve(async()=>{
@@ -23,7 +77,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle].includes(route)){
+        if(['/','/ru/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith(strictArticle)){
@@ -32,6 +86,7 @@ await serve(async()=>{
           assert.equal(await page.locator('[data-rs-static] .rs-cells:visible').count(),js?0:2)
           assert(await page.locator('.rs-rates').isVisible())
         }
+        if(route.endsWith(forwardingArticle))await checkForwarding(page,js,route.startsWith('/ru/')?'ru':'en')
         if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
@@ -121,6 +176,19 @@ await serve(async()=>{
         await page.click('.tools [hreflang]')
         assert.equal(page.url(),origin+'/ru/')
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
+      }
+      await page.goto(origin+forwardingArticle)
+      if(js){
+        await page.locator('#lane-offset').fill('64')
+        await page.locator('#match-offset').fill('65')
+        await page.locator('#match-length').selectOption('256')
+      }
+      await page.locator('.tools [hreflang="ru"]').click()
+      await page.waitForURL(origin+'/ru'+forwardingArticle)
+      if(js){
+        assert.equal(await page.locator('[data-split]').innerText(),'32 + 0 Б')
+        assert.equal(await page.locator('#match-offset').inputValue(),'65')
+        assert.equal(await page.locator('#match-length').inputValue(),'256')
       }
       await page.goto(origin+strictArticle)
       const demo=page.locator('.rs-demo')

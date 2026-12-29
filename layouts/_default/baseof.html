@@ -48,6 +48,10 @@
 <link rel="stylesheet" href="/rattle-strict.css">
 <script src="/rattle-strict.js" defer></script>
 {{ end }}
+{{ if .HasShortcode "rattle-forwarding" }}
+<link rel="stylesheet" href="/rattle-forwarding.css">
+<script src="/rattle-forwarding.js" defer></script>
+{{ end }}
 {{ if not $err }}{{ partial "schema.html" . }}{{ end }}
 </head>
 <body>
