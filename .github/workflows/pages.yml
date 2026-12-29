@@ -10,7 +10,11 @@ on:
         required: false
         type: string
       source:
-        description: 'Exact source commit when preparing an archive'
+        description: 'Source SHA. Supply only this field to check delivery without building'
+        required: false
+        type: string
+      delivery_check:
+        description: 'SHA-256 of the archive manifest downloaded by the release client'
         required: false
         type: string
   schedule:
@@ -22,6 +26,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  delivery:
+    if: github.event_name == 'workflow_dispatch' && inputs.source != '' && inputs.prepare == '' && github.ref_type == 'branch' && github.ref_name != 'main' && github.actor == 'glebvmx'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the delivery client without rendering
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          test "$SOURCE" = "$GITHUB_SHA"
+          python3 -B scripts/test_delivery.py
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: delivery-check-${{ github.sha }}
+          path: delivery/archive.sha256
+          if-no-files-found: error
   prepare:
     if: github.event_name == 'workflow_dispatch' && inputs.prepare != '' && github.ref_type == 'branch' && github.ref_name != 'main' && github.actor == 'glebvmx'
     runs-on: ubuntu-24.04
@@ -29,6 +52,7 @@ jobs:
     env:
       VERSION: ${{ inputs.prepare }}
       SOURCE: ${{ inputs.source }}
+      DELIVERY_CHECK: ${{ inputs.delivery_check }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +63,7 @@ jobs:
         run: |
           [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$VERSION" =~ ^site-[a-z0-9-]+-r[0-9]+$ ]]
           [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$DELIVERY_CHECK" == "$(sha256sum delivery/archive.sha256 | cut -d' ' -f1)" ]]
           git merge-base --is-ancestor "$SOURCE" "$GITHUB_SHA"
           [[ -z "$(git log -1 --all --format=%H -- "delivery/site-$SOURCE.zip")" ]]
           # A second dispatch has a different run number, even on another branch.
@@ -83,7 +108,7 @@ jobs:
           npm run lighthouse
           sha256sum --quiet --check --strict "$RUNNER_TEMP/release/delivery/files.sha256"
   verify:
-    if: inputs.prepare == '' && inputs.source == ''
+    if: inputs.prepare == '' && inputs.source == '' && inputs.delivery_check == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -93,6 +118,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.16.0
+      - name: Check the delivery client
+        run: python3 -B scripts/test_delivery.py
       - name: Restore verified site archive
         run: bash scripts/restore.sh
       - run: npm ci && npx playwright install --with-deps chromium
