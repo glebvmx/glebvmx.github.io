@@ -38,11 +38,17 @@ jobs:
         shell: bash
         run: |
           [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$VERSION" =~ ^site-[a-z0-9-]+-r[0-9]+$ ]]
-          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ && ! -e "delivery/site-$SOURCE.zip" ]]
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$SOURCE" "$GITHUB_SHA"
-          git log -1 --format=%B "$SOURCE" | grep -Fw -- "$VERSION"
+          [[ -z "$(git log -1 --all --format=%H -- "delivery/site-$SOURCE.zip")" ]]
+          # A second dispatch has a different run number, even on another branch.
+          reservation="Pages-Reservation: $VERSION run $GITHUB_RUN_NUMBER"
+          git log -1 --format=%B "$SOURCE" | grep -Fx -- "$reservation"
+          # A different source cannot claim the same version in another ref.
+          [[ "$(git log --all --format=%H --fixed-strings --grep="Pages-Reservation: $VERSION run ")" == "$SOURCE" ]]
           git diff --exit-code "$SOURCE" "$GITHUB_SHA" -- . ':!.github/workflows' ':!README.md'
           git switch --detach "$SOURCE"
+          test ! -e "delivery/site-$SOURCE.zip"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.16.0
