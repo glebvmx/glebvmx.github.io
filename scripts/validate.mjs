@@ -275,6 +275,13 @@ if(!process.env.OFFLINE){
     }
   }
   await Promise.all([inspect(),inspect(),inspect()])
+  if(process.env.GITHUB_ACTIONS){
+    for(const [link,status] of failures){
+      const {origin,pathname}=new URL(link)
+      const url=(origin+pathname).replaceAll('%','%25')
+      console.error('::error file=scripts/validate.mjs,title=External link check::'+(status?'HTTP '+status:'Network error')+' after three attempts for '+url)
+    }
+  }
   assert.deepEqual(failures,[])
   console.log('All external URLs returned 200')
 }
