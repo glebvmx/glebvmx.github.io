@@ -8,7 +8,7 @@ lastmod: "2026-12-29T15:48:00Z"
 
 ## Системное программирование {#systems}
 
-**[blood-lz4](https://github.com/glebvmx/blood-lz4)** распаковывает блоки LZ4. В [таблице измерений](https://github.com/glebvmx/blood-lz4/blob/main/results/v0.1.2/matrix/summary.md) можно сравнить пять реализаций на одинаковых данных. [Как на скорость повлияло расстояние в 56 байт](/ru/articles/blood-lz4/).
+**[blood-lz4](https://github.com/glebvmx/blood-lz4)** распаковывает блоки LZ4. В [таблице измерений](https://github.com/glebvmx/blood-lz4/blob/main/results/v0.1.2/matrix/summary.md) можно сравнить реализации на одинаковых данных. [Как на скорость повлияло расстояние в 56 байт](/ru/articles/blood-lz4/).
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** использует один буфер для многих блоков. [Доказательства на AnTT](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) показывают, что результат распаковки сохраняется. [Методика измерений](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) · [Пошаговый разбор декодера](/ru/articles/rattle-strict-lz4/)
 

@@ -8,7 +8,7 @@ lastmod: "2026-12-29T15:48:00Z"
 
 ## Systems programming {#systems}
 
-**[blood-lz4](https://github.com/glebvmx/blood-lz4)** decodes LZ4 blocks. The [benchmark matrix](https://github.com/glebvmx/blood-lz4/blob/main/results/v0.1.2/matrix/summary.md) compares five implementations on the same inputs. [Why a 56-byte gap mattered](/articles/blood-lz4/).
+**[blood-lz4](https://github.com/glebvmx/blood-lz4)** decodes LZ4 blocks. The [benchmark matrix](https://github.com/glebvmx/blood-lz4/blob/main/results/v0.1.2/matrix/summary.md) compares implementations on the same inputs. [Why a 56-byte gap mattered](/articles/blood-lz4/).
 
 **[rattle-rnd](https://github.com/glebvmx/rattle-rnd)** reuses an output buffer across blocks. [AnTT proofs](https://github.com/glebvmx/rattle-rnd/blob/main/docs/VERIFICATION.md) cover output equivalence. [Reproduce the measurements](https://github.com/glebvmx/rattle-rnd/blob/main/docs/BENCHMARKS.md) or [step through the decoder](/articles/rattle-strict-lz4/).
 

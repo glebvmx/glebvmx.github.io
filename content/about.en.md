@@ -12,7 +12,7 @@ I develop [CLAVIRT](/projects/clavirt/), a virtualization management platform, a
 
 Both projects raise a question I often face in operations. If a change stops halfway through, how do you know whether it’s safe to continue?
 
-In CLAVIRT, the question comes up when a virtual machine moves between hosts. The [source code](https://github.com/glebvmx/clavirt) and [read-only demo](https://github.com/glebvmx/clavirt#try-the-project) are public. In HOP NOS, it comes up when a device boots a new kernel. The system keeps the last confirmed image available until the new one has proved it can boot.
+In CLAVIRT, the question comes up when a virtual machine moves between hosts. The [source code](https://github.com/glebvmx/clavirt) and [read-only demo](/projects/clavirt/#developer-alpha) are public. In HOP NOS, it comes up when a device boots a new kernel. Until the new image is explicitly confirmed, the next normal boot returns to the last confirmed image.
 
 ## Independent research lab {#research}
 
