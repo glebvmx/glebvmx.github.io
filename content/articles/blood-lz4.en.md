@@ -17,11 +17,14 @@ The [Blood port](https://github.com/glebvmx/blood-lz4) started with the independ
 
 Consider this ten-byte LZ4 block.
 
-    13 41 01 00 50 42 43 44 45 46
+    13 41 01 00
+    50 42 43 44 45 46
 
 The first token, `13` in hex, says to copy one literal and then seven bytes from earlier output. The literal is `A`. The offset is one. When copying starts, only the first `A` exists. The next six become available as the decoder writes them. The final sequence adds `BCDEF`.
 
-    A → AA → AAA → … → AAAAAAAA → AAAAAAAABCDEF
+    A → AA → AAA → …
+      → AAAAAAAA
+      → AAAAAAAABCDEF
 
 A snapshot of seven bytes taken at the start would include six bytes of old buffer contents. A forward loop gives the right answer, but every step depends on the preceding store. The first Blood version took 1,488 microseconds on the long run of `M` followed by five final literals.
 
