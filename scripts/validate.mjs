@@ -30,11 +30,19 @@ const topics=new Map([
   ['evaluating-llms','llm-bench'],
 ])
 let links=0
+// These model cards are cited only in the two editions of the LLM Bench study.
+const modelCards=new Set([
+  'https://gemma.ai/models/gemma-4/model-card/',
+  'https://huggingface.co/Qwen/Qwen3.6-35B-A3B',
+  'https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731',
+  'https://huggingface.co/zai-org/GLM-5.2'
+])
 function check(raw,from){
   const url=new URL(raw,from)
   assert.equal(url.protocol,'https:')
   if(url.origin!==base || /^\/(ctx|llm-bench)\//.test(url.pathname)){
-    assert(['github.com','glebvmx.github.io'].includes(url.hostname))
+    const study=from===base+'/articles/evaluating-llms/' || from===base+'/ru/articles/evaluating-llms/'
+    assert(['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
     url.hash=''
     external.add(url.href)
     return
@@ -181,6 +189,15 @@ for(const f of html){
       const revision=href.slice(repo.length).split('/')[0]
       assert.match(revision,/^[0-9a-f]{40}$/,f+' should reference a specific revision')
       assert.equal($('.prose a[href="'+repo+revision+'/tests.json"]').length,1,f+' task and validator revisions differ')
+      for(const kind of ['api','v100']){
+        const rows=$('.prose [data-bench="'+kind+'"] .bench-row')
+        assert.equal(rows.length,kind==='api'?8:5,f+' missing benchmark rows')
+        const pick=rows.filter('.bench-pick')
+        assert.equal(pick.find('span').text(),'Gemma 4 26B A4B')
+        assert.equal(pick.find('strong').text().replace(',','.'),kind==='api'?'85.14':'78.4')
+      }
+      assert.equal($('.bench-flow li').length,3)
+      assert.equal($('.prose #v100').length,1)
     }
     if(rattleArticles.includes(article[1])){
       assert.equal($('meta[property="og:type"]').attr('content'),'article')

@@ -21,7 +21,7 @@
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
 - [LLM Bench](https://glebvmx.github.io/projects/llm-bench/) evaluates infrastructure artifacts with dedicated toolchains and text tasks with a separate judge.
-- [LLM Bench reports](https://glebvmx.github.io/llm-bench/)
+- [LLM Bench results](https://glebvmx.github.io/llm-bench/) compare eight models on 70 DevOps tasks and 14 defensive security tasks.
 - [blood-lz4](https://github.com/glebvmx/blood-lz4) includes comparative LZ4 decompression benchmarks.
 - [rattle-rnd](https://github.com/glebvmx/rattle-rnd) includes an LZ4 decoder and AnTT proofs for output buffer reuse.
 - [rattle-acl-engine](https://github.com/glebvmx/rattle-acl-engine) checks IPv4 access policies and generates counterexamples.
@@ -39,7 +39,7 @@
 - [Two LZ4 Blocks, One Output. Which Block Breaks the Rules?](https://glebvmx.github.io/articles/rattle-strict-lz4/)
 - [An LZ4 Decoder in Rattle — One Buffer for Many Blocks](https://glebvmx.github.io/articles/rattle-decode-into/)
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
-- [Evaluating LLMs on Real Infrastructure Engineering Tasks](https://glebvmx.github.io/articles/evaluating-llms/)
+- [Eight LLMs on DevOps tasks and Gemma 4 26B on a single Tesla V100](https://glebvmx.github.io/articles/evaluating-llms/)
 
 ## Статьи на русском
 
@@ -48,4 +48,4 @@
 - [Два блока LZ4, один результат. Почему один из них неверен?](https://glebvmx.github.io/ru/articles/rattle-strict-lz4/)
 - [Декодер LZ4 на Rattle — один буфер для многих блоков](https://glebvmx.github.io/ru/articles/rattle-decode-into/)
 - [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
-- [Оценка языковых моделей на задачах инфраструктуры](https://glebvmx.github.io/ru/articles/evaluating-llms/)
+- [Восемь LLM на задачах DevOps. Gemma 4 26B на одной Tesla V100](https://glebvmx.github.io/ru/articles/evaluating-llms/)

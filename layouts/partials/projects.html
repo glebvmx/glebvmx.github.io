@@ -51,12 +51,13 @@
           <a href="{{ $repo }}/blob/main/README.md">{{ if $ru }}Руководство EN{{ else }}Guide EN{{ end }}</a>
           <a href="{{ $repo }}/blob/main/README.ru.md">{{ if $ru }}Руководство RU{{ else }}Guide RU{{ end }}</a>
         {{ else if $release }}
-          <a href="{{ if and $ru (eq $id "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
           {{ if eq $id "ctx" }}
+            <a href="{{ if $ru }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
             <a href="{{ $url }}#{{ if $ru }}архитектура{{ else }}architecture{{ end }}">{{ $u.architecture }}</a>
             <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
-          {{ else }}
-            <a href="https://glebvmx.github.io/llm-bench/sample-report.html">{{ $u.bench }}</a>
+          {{ else if eq $id "llm-bench" }}
+            <a href="{{ $release.docs }}">{{ if $ru }}Рейтинг{{ else }}Results{{ end }}</a>
+            <a href="{{ "articles/evaluating-llms/" | relLangURL }}">{{ if $ru }}Gemma на V100{{ else }}Gemma on V100{{ end }}</a>
           {{ end }}
           <a href="{{ $release.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
         {{ end }}

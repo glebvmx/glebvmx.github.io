@@ -1,0 +1,19 @@
+{
+  "v100": [
+    {"name": "Qwen3 30B", "value": 125.1},
+    {"name": "Qwen3-Coder 30B", "value": 106.1},
+    {"name": "gpt-oss-20b", "value": 92.7},
+    {"name": "Gemma 4 26B A4B", "value": 78.4},
+    {"name": "Gemma 4 31B", "value": 24.6}
+  ],
+  "api": [
+    {"name": "DeepSeek V4 Flash 0731", "value": 88.74, "main": 69, "security": 13},
+    {"name": "GLM 5.2", "value": 88.15, "main": 68, "security": 10},
+    {"name": "Gemma 4 31B", "value": 85.18, "main": 66, "security": 10},
+    {"name": "Gemma 4 26B A4B", "value": 85.14, "main": 66, "security": 9},
+    {"name": "Qwen3.6 35B A3B", "value": 78.98, "main": 58, "security": 4},
+    {"name": "gpt-oss-20b", "value": 69.57, "main": 44, "security": 5},
+    {"name": "Qwen3 30B A3B", "value": 67.76, "main": 49, "security": 6},
+    {"name": "Qwen3-Coder 30B A3B Instruct", "value": 62.24, "main": 46, "security": 4}
+  ]
+}

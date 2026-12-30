@@ -80,6 +80,11 @@ await serve(async()=>{
         if(['/','/ru/','/projects/','/ru/projects/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
+        if(route.endsWith('/articles/evaluating-llms/')){
+          const charts=page.locator('.prose .bench-chart')
+          assert.equal(await charts.count(),3)
+          assert(await charts.evaluateAll(items=>items.every(el=>el.offsetWidth>0 && el.scrollWidth<=el.clientWidth)))
+        }
         if(route.endsWith(strictArticle)){
           assert(await page.locator('.prose pre').evaluateAll(blocks=>blocks.every(b=>b.scrollWidth<=b.clientWidth)))
           assert.equal(await page.locator('[data-rs-live]').isVisible(),js)
