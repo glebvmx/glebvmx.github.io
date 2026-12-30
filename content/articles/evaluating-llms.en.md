@@ -5,7 +5,7 @@ title: "Eight LLMs on DevOps tasks and Gemma 4 26B on a single Tesla V100"
 description: "Eight Go programs compiled. Two deadlocked. How LLM Bench checks generated code and what two experiments revealed about Gemma."
 slugid: "evaluating-llms"
 date: "2026-09-15T09:00:00Z"
-lastmod: "2026-12-30T15:20:00Z"
+lastmod: "2026-12-30T15:43:00Z"
 related: ["/projects/llm-bench","/articles/why-ctx"]
 ---
 
@@ -108,6 +108,6 @@ On a single V100, I would start with Gemma 4 26B. It did well on the API tasks a
 
 ## References
 
-- [The 70 tasks](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/tests.json) and the [Go](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators.go), [Terraform](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_terraform.go) and [Kubernetes](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_kubernetes.go) validators.
+- [The 70 tasks](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/tests.json), [Go program checks](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators.go), [Terraform validation](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_terraform.go) and [Kubernetes schema checks](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_kubernetes.go).
 - [Run settings](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/examples/README.md) and [30 December aggregate data](https://glebvmx.github.io/llm-bench/measurements/2026-12-30.json).
 - [Local inference guide](https://github.com/glebvmx/llm-bench/blob/main/docs/models.md#local-inference) and [defensive security profile](https://github.com/glebvmx/llm-bench/blob/main/docs/profiles/defensive-security.md).

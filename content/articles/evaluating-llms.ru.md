@@ -5,7 +5,7 @@ title: "Восемь LLM на задачах DevOps. Gemma 4 26B на одной
 description: "Восемь программ на Go прошли сборку. Две упали при запуске. Как LLM Bench проверяет ответы и что показали два эксперимента с Gemma."
 slugid: "evaluating-llms"
 date: "2026-09-15T09:00:00Z"
-lastmod: "2026-12-30T15:20:00Z"
+lastmod: "2026-12-30T15:43:00Z"
 related: ["/projects/llm-bench","/articles/why-ctx"]
 ---
 
@@ -108,6 +108,6 @@ Gemma 4 26B использует смесь экспертов (MoE). По [да
 
 ## Источники
 
-- [Набор из 70 заданий](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/tests.json) и валидаторы [Go](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators.go), [Terraform](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_terraform.go) и [Kubernetes](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_kubernetes.go).
+- [Набор из 70 заданий](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/tests.json), [проверка программ на Go](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators.go), [валидация Terraform](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_terraform.go) и [проверка схем Kubernetes](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/internal/bench/validators_kubernetes.go).
 - [Условия прогона](https://github.com/glebvmx/llm-bench/blob/18e9068a01e9addb6406e6ff39d2356b59f9163d/examples/README.md) и [сводные результаты за 30 декабря](https://glebvmx.github.io/llm-bench/measurements/2026-12-30.json).
 - [Подключение локальной модели](https://github.com/glebvmx/llm-bench/blob/main/docs/models.md#local-inference) и [профиль защитного анализа](https://github.com/glebvmx/llm-bench/blob/main/docs/profiles/defensive-security.md).
