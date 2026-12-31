@@ -1,12 +1,12 @@
 ---
 title: "Rattler Lang"
 seotitle: "Rattler Lang и формальная верификация"
-description: "Rattler — независимый форк языка Rattle компании Anthropic. В проектах на Rattler с помощью AnTT проверяют пересылку пакетов и работу декодеров LZ4."
-short: "Системное программирование, доказательства корректности обработки пакетов в AnTT и эксперименты с HOP NOS."
+description: "Rattler — независимый форк языка Rattle. Исследования охватывают проверку обработки пакетов и декодеров LZ4 в AnTT. Сетевые библиотеки планируется использовать в Rattler NOS."
+short: "Системное программирование, проверка обработки пакетов в AnTT и планы интеграции с Rattler NOS."
 slugid: "rattler"
 weight: -1
 date: "2026-12-31"
-lastmod: "2026-12-31T08:48:00Z"
+lastmod: "2026-12-31T18:03:27Z"
 tech: ["Системное программирование", "AnTT", "Lean 4"]
 related: ["/articles/rattle-decode-into", "/articles/rattle-strict-lz4", "/articles/rattle-lz4-forwarding", "/articles/blood-lz4"]
 ---
@@ -25,9 +25,11 @@ related: ["/articles/rattle-decode-into", "/articles/rattle-strict-lz4", "/artic
 
 {{< verification >}}
 
-## Исследование интеграции с HOP NOS {#hop-nos}
+## Планы интеграции с Rattler NOS {#hop-nos}
 
-**Experimental.** [Адаптер ARP](https://github.com/glebvmx/rattler-arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) читает записанные события и сравнивает предлагаемые действия с эталоном. Он не отправляет кадры и не меняет таблицу соседей. Интеграция с работающей [HOP NOS](/ru/projects/hop-nos/) пока не проверена.
+**Experimental.** [Адаптер ARP](https://github.com/glebvmx/rattler-arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) читает записанные события и сравнивает предлагаемые действия с эталоном. Он не отправляет кадры и не меняет таблицу соседей.
+
+Для Rattler NOS планируется сначала воспроизвести те же события на изолированном стенде и сравнить решения о разрешении адресов. Интеграцию с работающим маршрутизатором ещё предстоит проверить.
 
 ## На сайте языка {#reading}
 

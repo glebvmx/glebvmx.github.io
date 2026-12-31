@@ -1,12 +1,12 @@
 ---
 title: "Rattler Lang"
 seotitle: "Rattler Lang and formal verification"
-description: "Rattler is an independent fork of Anthropic’s Rattle. Its research projects use AnTT to check how network components forward packets and how LZ4 decoders handle input."
-short: "Systems programming, proofs of packet processing with AnTT and experiments with HOP NOS."
+description: "Rattler is an independent fork of Rattle. Its projects use AnTT to verify packet processing and LZ4 decoding. The networking libraries are intended for Rattler NOS."
+short: "Systems programming, packet processing proofs in AnTT and plans for Rattler NOS."
 slugid: "rattler"
 weight: -1
 date: "2026-12-31"
-lastmod: "2026-12-31T08:48:00Z"
+lastmod: "2026-12-31T18:03:27Z"
 tech: ["Systems programming", "AnTT", "Lean 4"]
 related: ["/articles/rattle-decode-into", "/articles/rattle-strict-lz4", "/articles/rattle-lz4-forwarding", "/articles/blood-lz4"]
 ---
@@ -25,9 +25,11 @@ Six implementation studies use the [preserved Anthropic compiler (control A)](ht
 
 {{< verification >}}
 
-## HOP NOS integration research {#hop-nos}
+## Rattler NOS integration plan {#hop-nos}
 
-**Experimental.** The [ARP replay adapter](https://github.com/glebvmx/rattler-arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) reads recorded events and compares proposed actions with a reference. It sends no frames and leaves the neighbor table untouched. Live integration with [HOP NOS](/projects/hop-nos/) remains an open question.
+**Experimental.** The [ARP replay adapter](https://github.com/glebvmx/rattler-arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) reads recorded events and compares proposed actions with a reference. It sends no frames and leaves the neighbor table untouched.
+
+The first planned test for Rattler NOS is to replay the same events on an isolated test system and compare address resolution decisions. Live router integration remains untested.
 
 ## On the language site {#reading}
 
