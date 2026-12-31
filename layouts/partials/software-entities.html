@@ -4,8 +4,13 @@
 {{- end -}}
 {{- $url := $project.Permalink -}}
 {{- $slug := $project.Params.slugid -}}
-{{- $app := dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "author" .person "creator" .person -}}
 {{- $nodes := slice -}}
+{{- $app := dict -}}
+{{- if eq $slug "rattler" -}}
+  {{- $original := dict "@type" "SoftwareSourceCode" "name" "Rattle" "codeRepository" site.Data.rattler.upstream "author" (dict "@type" "Organization" "name" "Anthropic") -}}
+  {{- $app = dict "@type" "SoftwareSourceCode" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "codeRepository" site.Data.rattler.repo "maintainer" .person "isBasedOn" $original -}}
+{{- else -}}
+{{- $app = dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "author" .person "creator" .person -}}
 {{- if in (slice "clavirt" "hop-nos") $slug -}}
   {{- $app = merge $app (dict "applicationCategory" "SystemApplication" "operatingSystem" "Linux") -}}
 {{- end -}}
@@ -19,5 +24,6 @@
 {{- end -}}
 {{- with $release -}}
   {{- $app = merge $app (dict "applicationCategory" "DeveloperApplication" "softwareVersion" .tag "releaseNotes" .url "softwareHelp" (dict "@type" "CreativeWork" "url" .docs)) -}}
+{{- end -}}
 {{- end -}}
 {{- return (dict "app" (dict "@id" (index $app "@id")) "nodes" ($nodes | append $app)) -}}

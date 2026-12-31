@@ -77,7 +77,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/','/ru/projects/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
+        if(['/','/ru/','/projects/','/ru/projects/','/projects/rattler/','/ru/projects/rattler/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/articles/evaluating-llms/')){
@@ -108,25 +108,38 @@ await serve(async()=>{
         }
         if(['/','/ru/','/projects/','/ru/projects/'].includes(route)){
           const directory=page.locator('.research')
-          const own=['rattle','artex']
+          const own=['artex','rattle-registry']
           assert.deepEqual(await directory.locator('strong a').evaluateAll(links=>links.map(a=>a.href)),own.map(name=>'https://github.com/glebvmx/'+name))
-          for(const parent of ['anthropics/rattle','BaaRai/ARTEX']){
+          for(const parent of ['papaonlegs/rattle-registry','BaaRai/ARTEX']){
             assert(await directory.locator('a[href="https://github.com/'+parent+'"]').isVisible())
           }
           const prefix=route.startsWith('/ru/')?'/ru/':'/'
           const repo='https://github.com/glebvmx/'
-          const external=['blood-lz4','rattle-rnd','rattle-acl-engine','gitlab-restic-drive']
+          const external=['blood-lz4','gitlab-restic-drive']
+          const feature=page.locator('.rattler-feature')
+          assert(await feature.locator('img').evaluate(img=>img.complete && img.naturalWidth>0))
+          assert.deepEqual(await feature.locator('a').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[
+            prefix+'projects/rattler/','https://github.com/anthropics/rattle',prefix+'projects/rattler/#verification',
+            'https://glebvmx.github.io/rattler'+prefix,repo+'rattler'
+          ])
+          if(route===prefix){
+            const dates=await page.locator('.all-posts .post:visible time').evaluateAll(items=>items.map(t=>t.dateTime))
+            assert.equal(dates.length,6)
+            assert.deepEqual(dates,[...dates].sort())
+            assert.deepEqual(await page.locator('.directory > section').evaluateAll(items=>items.map(s=>s.className)),
+              ['rattler-feature','','all-posts','research',''])
+          }
           const titles=page.locator('.project-title')
-          assert.deepEqual(await titles.allTextContents(),['CLAVIRT','HOP NOS',...external,'CTX','LLM Bench'])
+          assert.deepEqual(await titles.allTextContents(),['CLAVIRT','HOP NOS','Blood LZ4','GitLab Restic Drive','CTX','LLM Bench'])
           assert.deepEqual(await titles.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[
             prefix+'projects/clavirt/',prefix+'projects/hop-nos/',...external.map(name=>repo+name),
             prefix+'projects/ctx/',prefix+'projects/llm-bench/'
           ])
           const icons=await page.locator('.project-icon path').evaluateAll(paths=>paths.map(path=>path.getAttribute('d')))
-          assert.equal(icons.length,8)
-          assert.equal(new Set(icons).size,8)
+          assert.equal(icons.length,6)
+          assert.equal(new Set(icons).size,6)
           const cards=page.locator('.project')
-          assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.id).filter(Boolean)),['systems','verification','backup'])
+          assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.id).filter(Boolean)),['systems','backup'])
           const columns=await cards.evaluateAll(items=>new Set(items.map(el=>el.getBoundingClientRect().left)).size)
           assert.equal(columns,width<=720?1:2)
           for(const slug of ['clavirt',...external,'ctx','llm-bench']){
@@ -139,6 +152,20 @@ await serve(async()=>{
           assert(await cards.first().locator('.links a').first().evaluate(a=>a===document.activeElement))
           await page.keyboard.press('Shift+Tab')
           assert(await titles.first().evaluate(a=>a===document.activeElement))
+          await page.evaluate(()=>window.scrollTo(0,0))
+        }
+        if(route.endsWith('/projects/rattler/')){
+          const rows=page.locator('.verification tbody tr')
+          assert.equal(await rows.count(),8)
+          assert(await rows.evaluateAll((items,mobile)=>items.every(row=>{
+            const [project,claim,proofs]=[...row.cells].map(c=>c.getBoundingClientRect())
+            return row.scrollWidth<=row.clientWidth+1 && (mobile
+              ? claim.top>=project.bottom-1 && proofs.top>=claim.bottom-1
+              : claim.left>=project.right-1 && proofs.left>=claim.right-1)
+          }),width<=720))
+          await rows.first().locator('a').first().focus()
+          await page.keyboard.press('Tab')
+          assert(await rows.first().locator('a').nth(1).evaluate(a=>a===document.activeElement))
           await page.evaluate(()=>window.scrollTo(0,0))
         }
         if(await page.locator('.docs').count()){
@@ -167,8 +194,13 @@ await serve(async()=>{
       for(const prefix of ['/','/ru/']){
         await page.goto(origin+prefix)
         assert(await page.locator('.identity img').evaluate(img=>img.complete && img.naturalWidth>0))
+        await page.locator('.rattler-feature .links a').first().press('Enter')
+        assert.equal(page.url(),origin+prefix+'projects/rattler/#verification')
+        await page.locator('.tools [hreflang]').click()
+        assert.equal(page.url(),origin+(prefix==='/'?'/ru/':'/')+'projects/rattler/')
+        await page.goto(origin+prefix)
         const projects=page.locator('.project')
-        assert.equal(await projects.count(),8)
+        assert.equal(await projects.count(),6)
         for(const [index,expected] of [[0,prefix+'projects/clavirt/#architecture'],[1,prefix+'projects/hop-nos/#architecture']]){
           const links=projects.nth(index).locator('.links a')
           assert.equal(await links.count(),index===0?3:1)

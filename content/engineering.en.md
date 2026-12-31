@@ -1,9 +1,9 @@
 ---
 title: "Engineering"
-description: "Conditions for safe retries, recovering from partial failures and reproducing a review across infrastructure projects."
+description: "Safe retries, recovery after partial failures and the assumptions behind proofs of network behavior in Rattler."
 slugid: "engineering"
 date: "2026-12-16"
-lastmod: "2026-12-16T19:49:49Z"
+lastmod: "2026-12-31T08:48:00Z"
 related: ["/articles/why-ctx","/articles/evaluating-llms"]
 ---
 
@@ -26,3 +26,7 @@ Traffic can return once all three conditions hold. A rehearsal should also estab
 ## Reproducible reviews {#keep-automated-reviews-reproducible}
 
 Generating a fresh model answer changes the subject of the test. Keeping the original response alongside the task and tool versions allows another engineer to reproduce the review. [LLM Bench](/projects/llm-bench/) reports validator output separately from a second model’s assessment.
+
+## Assumptions behind a proof {#proof-scope}
+
+In the [Rattler STP model](/projects/rattler/#rattler-stp), a spare link must bridge the two components left by a failed link. If both ends stay on the same side, the other component remains unreachable. Before applying the recovery result to an incident, check the topology, port roles and event timing.

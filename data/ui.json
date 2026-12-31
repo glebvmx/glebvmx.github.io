@@ -12,7 +12,7 @@
     "public": "Open source",
     "dev": "In development",
     "principles": "Engineering principles",
-    "latest": "Latest articles",
+    "latest": "Articles",
     "allPosts": "All articles",
     "source": "Source code",
     "docs": "Documentation",
@@ -35,6 +35,10 @@
       [
         "Recovery by design",
         "A restore rehearsal includes reading application data before traffic returns."
+      ],
+      [
+        "Proof scope",
+        "Each Rattler result names the model, states the assumptions and links to the proof."
       ]
     ],
     "toc": "On this page",
@@ -48,7 +52,10 @@
     "contents": "Contents",
     "sectionNav": "Section navigation",
     "benchmarks": "Benchmarks",
-    "proofs": "Proofs"
+    "proofs": "Proofs",
+    "other": "Other projects",
+    "language": "Language site",
+    "formal": "Formal verification"
   },
   "ru": {
     "home": "Главная",
@@ -63,7 +70,7 @@
     "public": "Открытый код",
     "dev": "В разработке",
     "principles": "Инженерные принципы",
-    "latest": "Новые статьи",
+    "latest": "Статьи",
     "allPosts": "Все статьи",
     "source": "Исходный код",
     "docs": "Документация",
@@ -86,6 +93,10 @@
       [
         "Возможность восстановления",
         "Пробное восстановление включает чтение данных приложения до возврата трафика."
+      ],
+      [
+        "Границы доказательства",
+        "Для каждого результата Rattler указаны модель, допущения и ссылка на доказательство."
       ]
     ],
     "toc": "На этой странице",
@@ -99,6 +110,9 @@
     "contents": "Оглавление",
     "sectionNav": "Навигация по разделам",
     "benchmarks": "Замеры",
-    "proofs": "Доказательства"
+    "proofs": "Доказательства",
+    "other": "Другие проекты",
+    "language": "Сайт языка",
+    "formal": "Формальная верификация"
   }
 }

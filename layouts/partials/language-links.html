@@ -1,0 +1,4 @@
+{{ $r := site.Data.rattler }}
+{{ $lang := site.Language.Lang }}
+<a href="{{ $r.site }}{{ if eq $lang "ru" }}ru/{{ end }}">{{ (index site.Data.ui $lang).language }} {{ partial "icon.html" "out" }}</a>
+<a href="{{ $r.repo }}">GitHub {{ partial "icon.html" "out" }}</a>

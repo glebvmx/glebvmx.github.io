@@ -12,7 +12,7 @@ Use the exact URL prefix `https://glebvmx.github.io/`. The hosted site controls 
 
 ## Checking discovery
 
-Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, the Russian root, the CLAVIRT, HOP NOS and CTX project pages. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
+Use URL Inspection in Google and Bing and the URL status tools in Yandex. Start with the root, the Russian root, the Rattler Lang, CLAVIRT, HOP NOS and CTX project pages. Compare live HTTP status, crawl permissions, rendered text and canonical selection. Request recrawling after material changes. A successful deployment or sitemap fetch alone cannot establish indexing.
 
 Review clicks, impressions and query trends by language and page monthly. Compare equivalent date windows for the two name spellings, the GitHub handle, project names and engineering topics. Investigate crawl errors, unexpected canonicals and localized pages returning a fallback language. No visitor analytics are required for this process.
 
@@ -27,6 +27,8 @@ AI Overviews draw from pages eligible for Search snippets. Keep the primary text
 The CLAVIRT developer alpha links to the public Go source and Apache-2.0 license. The demo and Terraform examples track the main branch. Keep these links separate from stable releases and check both language variants.
 
 ## Adding a project
+
+The bilingual research pages live under `/projects/rattler/` and `/ru/projects/rattler/`. Keep `/rattler/` external. Use `data/rattler.json` for proof revisions, check runs, scope and status definitions. The fork lists Gleb Orlioglo as maintainer and links to Anthropic’s original work.
 
 1. Copy an English and Russian pair in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.
 2. For a public release, verify repository ownership, source authority, license, implementation language, docs, report and release URLs. Extend the allowlist in `scripts/releases.mjs`, seed the verified record and adapt the software schema to the project's language and license. Keep unreleased projects to approved design goals.

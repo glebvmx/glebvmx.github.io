@@ -22,7 +22,7 @@ const removedSlugs=[...new Set([...moves.keys()].map(file=>file.split('/').at(-2
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
-const projects=['clavirt','hop-nos','ctx','llm-bench']
+const projects=['rattler','clavirt','hop-nos','ctx','llm-bench']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const rattleArticles=['rattle-decode-into','rattle-strict-lz4','rattle-lz4-forwarding']
 const topics=new Map([
@@ -40,7 +40,7 @@ const modelCards=new Set([
 function check(raw,from){
   const url=new URL(raw,from)
   assert.equal(url.protocol,'https:')
-  if(url.origin!==base || /^\/(ctx|llm-bench)\//.test(url.pathname)){
+  if(url.origin!==base || /^\/(ctx|llm-bench|rattler)\//.test(url.pathname)){
     const study=from===base+'/articles/evaluating-llms/' || from===base+'/ru/articles/evaluating-llms/'
     assert(['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
     url.hash=''
@@ -142,6 +142,15 @@ for(const f of html){
   for(const slug of projects){
     const node=nodes.get(softwareId(slug))
     if(!node)continue
+    if(slug==='rattler'){
+      assert.equal(node['@type'],'SoftwareSourceCode')
+      assert.equal(node.codeRepository,'https://github.com/glebvmx/rattler')
+      assert.equal(node.maintainer['@id'],personId)
+      assert(!node.author && !node.creator)
+      assert.equal(node.isBasedOn.codeRepository,'https://github.com/anthropics/rattle')
+      assert.deepEqual(node.isBasedOn.author,{'@type':'Organization',name:'Anthropic'})
+      continue
+    }
     assert.equal(node['@type'],'SoftwareApplication')
     assert.equal(node.creator['@id'],personId)
     assert.equal(node.author['@id'],personId)
@@ -217,6 +226,34 @@ for(const f of html){
     }
   }
   const project=en.match(/\/projects\/([^/]+)\/$/)
+  if(project?.[1]==='rattler'){
+    const rows=$('.verification tbody tr')
+    assert.deepEqual(rows.map((_,row)=>row.attribs.id).get(),[
+      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattler-bgp','rattle-acl-engine','rattle-rnd'
+    ])
+    assert.deepEqual($('.status-key dt').map((_,el)=>$(el).text()).get(),['Verified','Partial','Experimental','Planned'])
+    for(const row of rows){
+      const slug=row.attribs.id
+      const planned=slug==='rattler-bgp'
+      const links=$(row).find('td a').map((_,a)=>a.attribs.href).get()
+      const prefix='https://github.com/glebvmx/'+slug
+      const proofs=links.filter(url=>url.startsWith(prefix+'/blob/'))
+      assert(proofs.length && proofs.every(url=>/\/blob\/[0-9a-f]{40}\//.test(url)),slug)
+      assert.equal(new Set(proofs.map(url=>url.split('/')[6])).size,1)
+      assert.equal($(row).find('strong').first().text(),planned?'Planned':'Verified')
+      if(planned){
+        assert.equal(links.length,1)
+        assert(proofs[0].endsWith('/PROOFS.md'))
+      }else{
+        assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
+        assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
+      }
+    }
+    assert.equal($('#rattler-arp strong').last().text(),'Partial')
+    const language=base+'/rattler/'+(lang==='ru'?'ru/':'')
+    assert.equal($('article a[href^="'+language+'articles/"]').length,3)
+    assert.equal($('article aside a[href*="articles/"]').length,4)
+  }
   if(project?.[1]==='llm-bench'){
     const tech=$('article .stack').text().split(' · ')
     assert(tech.includes('Go') && !tech.includes('Python'),f+' outdated LLM Bench stack')
@@ -251,6 +288,8 @@ for(const f of html){
   }
 }
 assert.equal(files.filter(f=>f.startsWith('evidence/')).length,0)
+assert(!files.some(f=>f.startsWith('rattler/')))
+for(const prefix of ['/','/ru/'])assert(urls.has(base+prefix+'projects/rattler/'))
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 checkVoice(text('llms.txt').replace(/https?:\/\/\S+/g,''),'llms.txt')

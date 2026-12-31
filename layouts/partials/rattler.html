@@ -1,0 +1,15 @@
+{{ $u := index site.Data.ui site.Language.Lang }}
+{{ $r := site.Data.rattler }}
+{{ $page := site.GetPage "/projects/rattler" }}
+{{ $logo := (resources.Get "rattler.png").Resize "288x webp q92" }}
+<section class="rattler-feature" id="verification">
+  <img src="{{ $logo.RelPermalink }}" width="144" height="144" alt="">
+  <div>
+    <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
+    <p>{{ if eq site.Language.Lang "ru" }}Независимый форк языка <a href="{{ $r.upstream }}">Rattle компании Anthropic</a>.{{ else }}An independent fork of <a href="{{ $r.upstream }}">Anthropic’s Rattle</a>.{{ end }} {{ $page.Params.short }}</p>
+    <div class="links">
+      <a href="{{ $page.RelPermalink }}#verification">{{ $u.formal }} {{ partial "icon.html" "arrow" }}</a>
+      {{ partial "language-links.html" . }}
+    </div>
+  </div>
+</section>

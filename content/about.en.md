@@ -1,9 +1,9 @@
 ---
 title: "About the author"
-description: "I'm Gleb Orlioglo, a Senior SRE and Platform Engineer. I work on infrastructure, operating systems, networking, virtualization and systems programming."
+description: "I’m Gleb Orlioglo, a Senior SRE, Platform Engineer and maintainer of Rattler Lang. My work focuses on Linux, virtualization and networking."
 slugid: "about"
 date: "2026-12-16"
-lastmod: "2026-12-29T15:48:00Z"
+lastmod: "2026-12-31T08:48:00Z"
 ---
 
 ## Engineering practice {#how-to-read-the-projects}
@@ -16,9 +16,9 @@ In CLAVIRT, the question comes up when a virtual machine moves between hosts. Th
 
 ## Independent research lab {#research}
 
-I explore programming languages, performance optimization and formal verification. One experiment began with a puzzle. Why did an LZ4 decoder slow down when it had to [copy data from just 56 bytes back](/articles/blood-lz4/)? Another looked at [reusing the same output buffer](/articles/rattle-decode-into/) without changing the decoded bytes.
+My main research project is [Rattler Lang](/projects/rattler/), an independent fork of Anthropic’s Rattle. A switch makes the problem concrete. How can a proof show that only eligible ports receive a frame? For [IPv4 policies](/projects/rattler/#rattle-acl-engine), a counterexample can show exactly which packet a new rule would let through.
 
-For network policy changes, I work on the [Rattle ACL Engine](https://github.com/glebvmx/rattle-acl-engine). A concrete packet that would get through a rule is often the clearest explanation of a failed check.
+The LZ4 experiments started with two questions. Why did a decoder slow down when [copying from just 56 bytes back](/articles/blood-lz4/)? How can it [reuse an output buffer](/articles/rattle-decode-into/) and still return the same bytes?
 
 ## Open source {#public-sources}
 

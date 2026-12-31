@@ -1,0 +1,286 @@
+{
+  "repo": "https://github.com/glebvmx/rattler",
+  "upstream": "https://github.com/anthropics/rattle",
+  "site": "https://glebvmx.github.io/rattler/",
+  "statuses": [
+    {
+      "name": "Verified",
+      "en": "The checker accepted the proof under the listed assumptions.",
+      "ru": "Система проверила доказательство при указанных допущениях."
+    },
+    {
+      "name": "Partial",
+      "en": "The proof covers part of the claim. Tests cover the rest.",
+      "ru": "Доказана часть свойства. Остальное проверено тестами."
+    },
+    {
+      "name": "Experimental",
+      "en": "A prototype or replay explores a possible integration.",
+      "ru": "Прототип или повтор событий помогает оценить возможность интеграции."
+    },
+    {
+      "name": "Planned",
+      "en": "A research goal with no verified implementation yet.",
+      "ru": "Цель исследования. Проверенной реализации пока нет."
+    }
+  ],
+  "studies": [
+    {
+      "repo": "rattler-switch",
+      "sha": "fc489b89c1743c26d6d8993af1f19496a25aa110",
+      "release": "v0.1.11",
+      "ci": "52820612299",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "bridge/proofs/Pipeline.antt#L265-L332",
+          "en": "Forwarding",
+          "ru": "Коммутация"
+        },
+        {
+          "path": "PROOFS.md",
+          "en": "16 core properties",
+          "ru": "16 базовых свойств"
+        }
+      ],
+      "en": {
+        "result": "The Ethernet bridge sends one copy per eligible port and enforces VLAN membership and port isolation.",
+        "limit": "The controller supplies link state. The proof assumes valid port settings."
+      },
+      "ru": {
+        "result": "Мост Ethernet передаёт по одной копии на каждый разрешённый порт с учётом VLAN и изоляции портов.",
+        "limit": "Состояние каналов задаёт контроллер. Настройки портов должны быть корректны."
+      }
+    },
+    {
+      "repo": "rattler-stp",
+      "sha": "d36007bd3e5a797e890fcc9c6672adee6c872787",
+      "release": "v0.10.0",
+      "ci": "52816863451",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "recovery/proofs/Cut.antt",
+          "en": "Acyclicity",
+          "ru": "Отсутствие циклов"
+        },
+        {
+          "path": "recovery/proofs/Window.antt",
+          "en": "Timing",
+          "ru": "Сроки"
+        },
+        {
+          "path": "PROOFS.md#conditional-recovery",
+          "en": "Conditions",
+          "ru": "Условия"
+        }
+      ],
+      "en": {
+        "result": "After one tree link fails, a spare can restore connectivity without a cycle in the STP/RSTP model.",
+        "limit": "The remaining links form a forest. One spare crosses the cut, port roles stabilize and events arrive on time."
+      },
+      "ru": {
+        "result": "В модели STP/RSTP после обрыва одного ребра дерева резервный канал может восстановить связность без цикла.",
+        "limit": "Оставшиеся рёбра образуют лес. Разрез пересекает один резервный канал, роли портов стабильны, события приходят вовремя."
+      }
+    },
+    {
+      "repo": "rattler-lean",
+      "sha": "744059234d12c67db95a933be5cd2a589577a6d8",
+      "release": "v0.1.0",
+      "ci": "52831812836",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "lean/STP/Proof.lean#L97-L116",
+          "en": "Lean 4",
+          "ru": "Lean 4"
+        },
+        {
+          "path": "antt/src/Proof.antt#L79-L91",
+          "en": "AnTT",
+          "ru": "AnTT"
+        },
+        {
+          "path": "docs/theorem.md",
+          "en": "Bound",
+          "ru": "Оценка"
+        }
+      ],
+      "en": {
+        "result": "Lean 4 and AnTT independently bound the number of successful deliveries until the static STP queues drain and recover the final path rank.",
+        "limit": "Requires a certified path and local delivery rules. Timers, failures and restarts are outside the model."
+      },
+      "ru": {
+        "result": "В Lean 4 и AnTT независимо доказаны граница числа успешных доставок до опустошения очередей STP и итоговый ранг пути.",
+        "limit": "Топология статична, путь подтверждён, действуют локальные правила доставки. Модель исключает таймеры, отказы и перезапуски."
+      }
+    },
+    {
+      "repo": "rattler-arp",
+      "sha": "f00cf0a32f7324e5e030bff1f61a915fbd56cf78",
+      "release": "v0.9.1",
+      "ci": "52837913747",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "proofs/Codec.antt",
+          "en": "Codec",
+          "ru": "Кодек"
+        },
+        {
+          "path": "proofs/Indexed.antt#L85-L88",
+          "en": "Cache",
+          "ru": "Кеш"
+        },
+        {
+          "path": "PROOFS.md#obligations",
+          "en": "52 obligations",
+          "ru": "52 обязательства"
+        },
+        {
+          "path": "CORE.md",
+          "en": "Offline replay",
+          "ru": "Повтор событий"
+        }
+      ],
+      "en": {
+        "result": "Encoding and decoding a 28-byte ARP message preserves its fields. The indexed cache reproduces the linear cache’s state and actions.",
+        "limit": "For variable widths, proofs cover sizes and field boundaries. Tests cover the full round trip."
+      },
+      "ru": {
+        "result": "Кодек сохраняет поля 28-байтного сообщения ARP. Кеш с индексом воспроизводит состояние и действия линейного кеша.",
+        "limit": "Для полей переменной длины доказаны размеры и границы. Обратимость кодирования проверена тестами."
+      },
+      "coverage": "Partial"
+    },
+    {
+      "repo": "rattler-ip",
+      "sha": "611a1ca292c5351f62732418ceba5be52feb767c",
+      "release": "v0.6.0",
+      "ci": "52809013511",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "specs/Search.antt",
+          "en": "Route lookup",
+          "ru": "Поиск маршрута"
+        },
+        {
+          "path": "datagram/specs/Admission.antt",
+          "en": "IPv4",
+          "ru": "IPv4"
+        },
+        {
+          "path": "datagram/specs/IPv6.antt",
+          "en": "IPv6",
+          "ru": "IPv6"
+        },
+        {
+          "path": "PROOFS.md#packet-and-route-proofs-through-06",
+          "en": "Scope",
+          "ru": "Условия"
+        }
+      ],
+      "en": {
+        "result": "Routing selects the longest matching prefix. Reassembly restores the original IPv4 or IPv6 packet in any arrival order.",
+        "limit": "Fragmentation must succeed and every fragment must arrive exactly once, unchanged."
+      },
+      "ru": {
+        "result": "Поиск маршрута выбирает самый длинный подходящий префикс. Сборка восстанавливает исходный пакет IPv4 или IPv6 при любом порядке доставки.",
+        "limit": "Фрагментация должна завершиться успешно. Каждый фрагмент должен прийти ровно один раз и без изменений."
+      }
+    },
+    {
+      "repo": "rattler-bgp",
+      "sha": "90788a9294456b451a3af5954b04b24c59bfaaca",
+      "release": "",
+      "ci": null,
+      "status": "Planned",
+      "links": [
+        {
+          "path": "PROOFS.md",
+          "en": "Open obligations",
+          "ru": "Открытые обязательства"
+        }
+      ],
+      "en": {
+        "result": "BGP route policy verification is planned.",
+        "limit": "The draft fails verification. No implementation guarantee is claimed."
+      },
+      "ru": {
+        "result": "Планируется проверка политик маршрутизации BGP.",
+        "limit": "Черновик не проходит проверку. Доказанных гарантий для реализации нет."
+      }
+    },
+    {
+      "repo": "rattle-acl-engine",
+      "sha": "2c340ac989eb2a3637f65e09aaf65059881f6342",
+      "release": "v0.0.16",
+      "ci": "52922903918",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "checks/proofs/Coverage.antt#L259-L277",
+          "en": "Coverage",
+          "ru": "Покрытие"
+        },
+        {
+          "path": "docs/verification.md",
+          "en": "Guide",
+          "ru": "Руководство"
+        },
+        {
+          "path": "docs/scaling.md",
+          "en": "Scaling",
+          "ru": "Масштабирование"
+        }
+      ],
+      "en": {
+        "result": "AnTT checks that an IPv4 policy change respects the specified constraints or validates a counterexample packet.",
+        "limit": "Covers normalized TCP, UDP and ICMP packets. An unknown verdict gives no guarantee."
+      },
+      "ru": {
+        "result": "AnTT проверяет соблюдение ограничений при изменении правил IPv4 или подтверждает пакет-контрпример.",
+        "limit": "Модель охватывает нормализованные пакеты TCP, UDP и ICMP. При неопределённом результате гарантий нет."
+      }
+    },
+    {
+      "repo": "rattle-rnd",
+      "sha": "c7f364cad6d2a035d8598826878709864da002af",
+      "release": "v0.1.7",
+      "ci": "52685787543",
+      "status": "Verified",
+      "links": [
+        {
+          "path": "specs/Trace.antt#L274-L314",
+          "en": "Strict LZ4",
+          "ru": "Строгий LZ4"
+        },
+        {
+          "path": "migration/specs/Equivalence.antt",
+          "en": "2 equivalence theorems",
+          "ru": "2 теоремы об эквивалентности"
+        },
+        {
+          "path": "docs/VERIFICATION.md",
+          "en": "Proof guide",
+          "ru": "Доказательства"
+        },
+        {
+          "path": "docs/BENCHMARKS.md",
+          "en": "Benchmarks",
+          "ru": "Замеры"
+        }
+      ],
+      "en": {
+        "result": "Strict and permissive LZ4 decoding agree with their respective 0.1.4 models on output bytes and rejection.",
+        "limit": "Only the logical output is specified. Unused buffer space and performance are outside the equivalence proof."
+      },
+      "ru": {
+        "result": "Строгий и обычный декодеры LZ4 совпадают с соответствующими моделями 0.1.4 по выходным байтам и отказам.",
+        "limit": "Доказательство описывает результат распаковки. Оно не охватывает остаток буфера и скорость работы."
+      }
+    }
+  ]
+}
