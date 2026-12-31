@@ -162,7 +162,7 @@ await serve(async()=>{
             return row.scrollWidth<=row.clientWidth+1 && (mobile
               ? claim.top>=project.bottom-1 && proofs.top>=claim.bottom-1
               : claim.left>=project.right-1 && proofs.left>=claim.right-1)
-          },width<=720))
+          }),width<=720))
           await rows.first().locator('a').first().focus()
           await page.keyboard.press('Tab')
           assert(await rows.first().locator('a').nth(1).evaluate(a=>a===document.activeElement))

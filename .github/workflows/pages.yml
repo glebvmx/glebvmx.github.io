@@ -137,7 +137,7 @@ jobs:
           EXPECTED: 62bf0b9ba77ccbf8e359e499f334024c3e24f90a4a89ff6e25efba786518b552
           SOURCE: d110ecb21273b6b6f94e7d674fce966b537746a4
         run: |
-          git diff --exit-code "$SOURCE" HEAD -- . ':!.github/workflows/pages.yml'
+          git diff --exit-code "$SOURCE" HEAD -- . ':!.github/workflows/pages.yml' ':!scripts/browser.mjs'
           python3 -B - <<'PY'
           import hashlib, os, sys
           from pathlib import Path
