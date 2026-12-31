@@ -107,49 +107,17 @@ jobs:
           sha256sum --quiet --check --strict "$RUNNER_TEMP/release/delivery/files.sha256"
   verify:
     if: inputs.prepare == '' && inputs.source == '' && inputs.delivery_check == ''
-    permissions:
-      actions: read
-      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.16.0
       - name: Check the delivery client
         run: python3 -B scripts/test_delivery.py
-      - name: Retrieve the original site-rattle-r19 bundle for verification
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'content/rattler-verification'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          github-token: ${{ github.token }}
-          run-id: 52935080321
-          artifact-ids: 18316159473
-          skip-decompress: true
-          path: ${{ runner.temp }}/original
-      - name: Verify the original archive, manifest and source commit
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'content/rattler-verification'
-        env:
-          EXPECTED: 62bf0b9ba77ccbf8e359e499f334024c3e24f90a4a89ff6e25efba786518b552
-          SOURCE: d110ecb21273b6b6f94e7d674fce966b537746a4
-        run: |
-          git diff --exit-code "$SOURCE" HEAD -- . ':!.github/workflows/pages.yml' ':!scripts/browser.mjs'
-          python3 -B - <<'PY'
-          import hashlib, os, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          import delivery
-          root=Path(os.environ["RUNNER_TEMP"])
-          bundle,=[p for p in (root/"original").rglob("*") if p.is_file()]
-          assert hashlib.sha256(bundle.read_bytes()).hexdigest()==os.environ["EXPECTED"]
-          delivery.install(bundle, os.environ["SOURCE"])
-          bundle.rename(root/"site-rattle-r19.zip")
-          print("::notice::"+delivery.PIN.read_text().strip())
-          PY
       - name: Restore verified site archive
         run: bash scripts/restore.sh
       - run: npm ci && npx playwright install --with-deps chromium
@@ -160,42 +128,16 @@ jobs:
             echo "::notice::Updated release metadata is available for the next site version."
             git restore data/releases.json
           fi
-      - name: Check npm run
-        run: |
-          npm run lint 2>&1 | tee "$RUNNER_TEMP/result.log" || {
-            python3 -c 'from pathlib import Path; import os; print("::error::"+Path(os.environ["RUNNER_TEMP"],"result.log").read_text()[-3200:].replace("%","%25").replace(chr(10),"%0A"))'
-            exit 1
-          }
-        shell: bash
-      - name: Check npm test
-        run: |
-          npm test 2>&1 | tee "$RUNNER_TEMP/result.log" || {
-            python3 -c 'from pathlib import Path; import os; print("::error::"+Path(os.environ["RUNNER_TEMP"],"result.log").read_text()[-3200:].replace("%","%25").replace(chr(10),"%0A"))'
-            exit 1
-          }
-        shell: bash
+      - run: npm run lint
+      - run: npm test
       - name: Verify Schema.org classes and property domains
         run: |
           curl --retry 3 -fsSL https://schema.org/version/latest/schemaorg-current-https.jsonld -o "$RUNNER_TEMP/vocabulary.json"
           python3 scripts/schema.py "$RUNNER_TEMP/vocabulary.json"
-      - name: Measure Lighthouse and annotate any score below 95
-        run: |
-          result=0
-          npm run lighthouse || result=$?
-          if [[ -f reports/lighthouse.json ]]; then
-            jq -c '.[] | select([.scores[]] | min < 95)' reports/lighthouse.json | while read -r item; do echo "::error::$item"; done
-          fi
-          exit "$result"
+      - run: npm run lighthouse
       - run: node scripts/smoke.mjs --projects
       - name: Confirm unchanged release bytes
         run: sha256sum --quiet --check --strict delivery/files.sha256
-      - name: Keep the verified original bundle byte for byte
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'content/rattler-verification'
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
-        with:
-          path: ${{ runner.temp }}/site-rattle-r19.zip
-          if-no-files-found: error
-          archive: false
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
         with:
