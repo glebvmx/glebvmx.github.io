@@ -163,14 +163,14 @@ jobs:
       - name: Check npm run
         run: |
           npm run lint 2>&1 | tee "$RUNNER_TEMP/result.log" || {
-            tail -45 "$RUNNER_TEMP/result.log" | cut -c1-240 | while read -r line; do echo "::error::$line"; done
+            python3 -c 'from pathlib import Path; import os; print("::error::"+Path(os.environ["RUNNER_TEMP"],"result.log").read_text()[-3200:].replace("%","%25").replace(chr(10),"%0A"))'
             exit 1
           }
         shell: bash
       - name: Check npm test
         run: |
           npm test 2>&1 | tee "$RUNNER_TEMP/result.log" || {
-            tail -45 "$RUNNER_TEMP/result.log" | cut -c1-240 | while read -r line; do echo "::error::$line"; done
+            python3 -c 'from pathlib import Path; import os; print("::error::"+Path(os.environ["RUNNER_TEMP"],"result.log").read_text()[-3200:].replace("%","%25").replace(chr(10),"%0A"))'
             exit 1
           }
         shell: bash
