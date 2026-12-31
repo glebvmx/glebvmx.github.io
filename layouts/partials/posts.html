@@ -1,4 +1,6 @@
-{{ range (site.GetPage "/articles").RegularPages.ByDate.Reverse }}
+{{ $posts := (site.GetPage "/articles").RegularPages.ByDate }}
+{{ if not .IsHome }}{{ $posts = $posts.Reverse }}{{ end }}
+{{ range $posts }}
 <div class="post">
   <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
   {{ if $.IsHome }}

@@ -9,7 +9,7 @@ const results=[]
 await serve(async()=>{
  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
  try{
-  for(const route of ['/','/ru/','/projects/ctx/','/projects/llm-bench/','/ru/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
+  for(const route of ['/','/ru/','/projects/rattler/','/ru/projects/rattler/','/projects/ctx/','/projects/llm-bench/','/ru/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
     '/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',
     '/articles/rattle-strict-lz4/','/ru/articles/rattle-strict-lz4/',
     '/articles/rattle-lz4-forwarding/','/ru/articles/rattle-lz4-forwarding/',

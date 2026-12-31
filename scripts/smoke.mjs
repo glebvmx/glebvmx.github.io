@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {checkRobots,checkSnippetDirectives,googlebot} from './search-access.mjs'
 const root='https://glebvmx.github.io/'
-const projects=['ctx/','ctx/quality/','ctx/docs/','ctx/ru/','ctx/ru/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
+const projects=['rattler/','rattler/ru/','ctx/','ctx/quality/','ctx/docs/','ctx/ru/','ctx/ru/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
 const pages=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('index.html'))
 const targets=process.argv.includes('--projects')?projects:[...projects,...pages,'robots.txt','sitemap.xml','ru/sitemap.xml','sitemap-en.xml','llms.txt','index.xml','ru/index.xml','favicon.svg','site.css']
 for(const file of targets){

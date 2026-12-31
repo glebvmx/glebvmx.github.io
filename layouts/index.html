@@ -12,20 +12,19 @@
   </div>
 </section>
 <div class="wrap directory">
+  {{ partial "rattler.html" . }}
   <section>
     <div class="row">
-      <h2>{{ $catalog.Title }}</h2>
+      <h2>{{ $u.other }}</h2>
       <a href="{{ $catalog.RelPermalink }}">{{ $u.all }} {{ partial "icon.html" "arrow" }}</a>
     </div>
     {{ partial "projects.html" . }}
   </section>
-  <div class="columns">
-    <section>
+  <section class="all-posts">
       <div class="row"><h2>{{ $u.latest }}</h2><a href="{{ "articles/" | relLangURL }}">{{ $u.allPosts }} {{ partial "icon.html" "arrow" }}</a></div>
       {{ partial "posts.html" . }}
-    </section>
-    <div class="research">{{ $catalog.Content }}</div>
-  </div>
+  </section>
+  <section class="research">{{ $catalog.Content }}</section>
   <section>
     <div class="row"><h2>{{ $u.principles }}</h2><a href="{{ "engineering/" | relLangURL }}">{{ $u.notes }} {{ partial "icon.html" "arrow" }}</a></div>
     <div class="principles">{{ range $u.rules }}<div><h3>{{ index . 0 }}</h3><p>{{ index . 1 }}</p></div>{{ end }}</div>

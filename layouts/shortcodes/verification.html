@@ -1,0 +1,35 @@
+{{ $lang := site.Language.Lang }}
+{{ $ru := eq $lang "ru" }}
+<div class="verification">
+  <dl class="status-key">
+    {{ range site.Data.rattler.statuses }}
+      <div><dt lang="en">{{ .name }}</dt><dd>{{ index . $lang }}</dd></div>
+    {{ end }}
+  </dl>
+  <table aria-labelledby="verification">
+    <thead><tr>
+      <th scope="col">{{ if $ru }}Проект и релиз{{ else }}Project and release{{ end }}</th>
+      <th scope="col">{{ if $ru }}Результат и ограничения{{ else }}Result and limits{{ end }}</th>
+      <th scope="col">{{ if $ru }}Источники{{ else }}Evidence{{ end }}</th>
+    </tr></thead>
+    <tbody>
+      {{ range site.Data.rattler.studies }}
+        {{ $id := .repo }}
+        {{ $repo := printf "%s/%s" site.Params.github .repo }}
+        {{ $pin := printf "%s/blob/%s/" $repo .sha }}
+        {{ $copy := index . $lang }}
+        <tr id="{{ .repo }}">
+          <th scope="row"><a href="{{ $repo }}">{{ .repo }}</a>
+            {{ with .release }}<a href="{{ $repo }}/releases/tag/{{ . }}">{{ . }}</a>{{ else }}—{{ end }}
+          </th>
+          <td><strong lang="en">{{ .status }}</strong> {{ $copy.result }}
+            <div>{{ with .coverage }}<strong lang="en">{{ . }}</strong> {{ end }}{{ $copy.limit }}</div>
+          </td>
+          <td>{{ range .links }}<a href="{{ printf "%s%s" $pin .path }}">{{ index . $lang }}</a>{{ end }}
+            {{ with .ci }}<a href="{{ $repo }}/actions/runs/{{ . }}" aria-label="CI · {{ $id }}">CI</a>{{ end }}
+          </td>
+        </tr>
+      {{ end }}
+    </tbody>
+  </table>
+</div>

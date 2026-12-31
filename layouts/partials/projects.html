@@ -9,7 +9,7 @@
     {{ $repo := printf "https://github.com/glebvmx/%s" $id }}
     {{ $release := index site.Data.releases $id }}
     {{ $url := $repo }}
-    {{ $title := $id }}
+    {{ $title := .title | default $id }}
     {{ $summary := index $copy "text" }}
     {{ with $page }}
       {{ $url = .RelPermalink }}
@@ -39,14 +39,6 @@
         {{ else if eq $id "blood-lz4" }}
           <a href="{{ $repo }}/blob/main/results/v0.1.2/matrix/summary.md">{{ $u.benchmarks }}</a>
           <a href="{{ "articles/blood-lz4/" | relLangURL }}">{{ if $ru }}Почему 56 байтов{{ else }}Why 56 bytes{{ end }}</a>
-        {{ else if eq $id "rattle-rnd" }}
-          <a href="{{ $repo }}/blob/main/docs/VERIFICATION.md">{{ $u.proofs }}</a>
-          <a href="{{ $repo }}/blob/main/docs/BENCHMARKS.md">{{ $u.benchmarks }}</a>
-          <a href="{{ "articles/rattle-strict-lz4/" | relLangURL }}">{{ if $ru }}Разбор LZ4{{ else }}LZ4 walkthrough{{ end }}</a>
-          <a href="{{ "articles/rattle-lz4-forwarding/" | relLangURL }}">{{ if $ru }}От 156 до 16 мкс{{ else }}156 to 16 µs{{ end }}</a>
-        {{ else if eq $id "rattle-acl-engine" }}
-          <a href="{{ $repo }}/blob/main/docs/verification.md">{{ $u.proofs }}</a>
-          <a href="{{ $repo }}/blob/main/docs/scaling.md">{{ if $ru }}Масштабирование{{ else }}Scaling{{ end }}</a>
         {{ else if eq $id "gitlab-restic-drive" }}
           <a href="{{ $repo }}/blob/main/README.md">{{ if $ru }}Руководство EN{{ else }}Guide EN{{ end }}</a>
           <a href="{{ $repo }}/blob/main/README.ru.md">{{ if $ru }}Руководство RU{{ else }}Guide RU{{ end }}</a>

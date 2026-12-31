@@ -31,32 +31,8 @@
       "ru": {
         "label": "Сжатие данных",
         "text": "Декодер LZ4 и замеры скорости на одинаковых входных данных."
-      }
-    },
-    {
-      "id": "rattle-rnd",
-      "icon": "M8 15a18 18 0 0 1 31-2l3 5m-10-2 10 2 1-10M40 33a18 18 0 0 1-31 2l-3-5m10 2L6 30 5 40M14 20h20v8H14zM20 20v8m8-8v8",
-      "en": {
-        "label": "Performance",
-        "text": "One output buffer serves multiple LZ4 blocks. AnTT proofs show that the decoded bytes stay the same."
       },
-      "ru": {
-        "label": "Производительность",
-        "text": "Один буфер для распаковки нескольких блоков LZ4. Доказательства на AnTT показывают, что результат не меняется."
-      }
-    },
-    {
-      "id": "rattle-acl-engine",
-      "anchor": "verification",
-      "icon": "M24 3 41 9v11c0 12-8 20-17 25C15 40 7 32 7 20V9ZM16 23l6 6 11-13",
-      "en": {
-        "label": "Formal verification",
-        "text": "Compare IPv4 access policies and see which packet violates a constraint."
-      },
-      "ru": {
-        "label": "Формальная верификация",
-        "text": "Находит пакет, который два набора правил IPv4 обработают по-разному."
-      }
+      "title": "Blood LZ4"
     },
     {
       "id": "gitlab-restic-drive",
@@ -69,7 +45,8 @@
       "ru": {
         "label": "Резервное копирование",
         "text": "Шифрует резервные копии GitLab с помощью Restic и проверяет данные при передаче в Google Drive."
-      }
+      },
+      "title": "GitLab Restic Drive"
     },
     {
       "id": "ctx",

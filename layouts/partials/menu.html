@@ -1,5 +1,5 @@
-{{ range slice "/projects" "/engineering" "/articles" "/about" }}
+{{ range slice "/projects/rattler" "/projects" "/engineering" "/articles" "/about" }}
   {{ with site.GetPage . }}
-    <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ else if .IsAncestor $ }} aria-current="true"{{ end }}>{{ .Title }}</a>
+    <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ else if and (.IsAncestor $) (ne $.Params.slugid "rattler") }} aria-current="true"{{ end }}>{{ .Title }}</a>
   {{ end }}
 {{ end }}
