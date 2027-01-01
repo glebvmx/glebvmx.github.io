@@ -9,12 +9,12 @@ const results=[]
 await serve(async()=>{
  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage']})
  try{
-  for(const route of ['/','/ru/','/projects/rattler/','/ru/projects/rattler/','/projects/ctx/','/projects/llm-bench/','/ru/projects/llm-bench/','/projects/clavirt/','/ru/projects/clavirt/','/projects/hop-nos/','/ru/projects/hop-nos/',
-    '/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',
-    '/articles/rattle-strict-lz4/','/ru/articles/rattle-strict-lz4/',
-    '/articles/rattle-lz4-forwarding/','/ru/articles/rattle-lz4-forwarding/',
-    '/articles/blood-lz4/','/ru/articles/blood-lz4/',
-    '/articles/why-ctx/','/ru/articles/why-ctx/','/articles/evaluating-llms/','/ru/articles/evaluating-llms/']){
+  for(const route of ['/','/projects/rattler/','/projects/ctx/','/projects/llm-bench/','/projects/clavirt/','/projects/hop-nos/',
+    '/articles/rattle-decode-into/',
+    '/articles/rattle-strict-lz4/',
+    '/articles/rattle-lz4-forwarding/',
+    '/articles/blood-lz4/',
+    '/articles/why-ctx/','/articles/evaluating-llms/']){
    for(const mode of ['mobile','desktop']){
     const {lhr}=await lighthouse(origin+route,{port:chrome.port,logLevel:'error',onlyCategories:['performance','accessibility','best-practices','seo']},mode==='desktop'?desktop:undefined)
     const scores=Object.fromEntries(Object.entries(lhr.categories).map(([key,value])=>[key,Math.round(value.score*100)]))

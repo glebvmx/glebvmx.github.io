@@ -10,10 +10,6 @@ section = ["HTML"]
 weight = 1
 languageCode = "en"
 title = "Gleb Orlioglo"
-[languages.ru]
-weight = 2
-languageCode = "ru"
-title = "Глеб Орлиогло"
 [params]
 github = "https://github.com/glebvmx"
 [params.verification]

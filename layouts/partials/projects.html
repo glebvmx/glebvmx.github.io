@@ -41,7 +41,6 @@
           <a href="{{ "articles/blood-lz4/" | relLangURL }}">{{ if $ru }}Почему 56 байтов{{ else }}Why 56 bytes{{ end }}</a>
         {{ else if eq $id "gitlab-restic-drive" }}
           <a href="{{ $repo }}/blob/main/README.md">{{ if $ru }}Руководство EN{{ else }}Guide EN{{ end }}</a>
-          <a href="{{ $repo }}/blob/main/README.ru.md">{{ if $ru }}Руководство RU{{ else }}Guide RU{{ end }}</a>
         {{ else if $release }}
           {{ if eq $id "ctx" }}
             <a href="{{ if $ru }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>

@@ -146,7 +146,7 @@ await serve(async()=>{
             assert(await cards.locator('a[href="'+repo+slug+'"]').isVisible())
           }
           const guide=repo+'gitlab-restic-drive/blob/main/README'
-          for(const suffix of ['.md','.ru.md'])assert(await cards.locator('a[href="'+guide+suffix+'"]').isVisible())
+          for(const suffix of ['.md'])assert(await cards.locator('a[href="'+guide+suffix+'"]').isVisible())
           await titles.first().focus()
           await page.keyboard.press('Tab')
           assert(await cards.first().locator('.links a').first().evaluate(a=>a===document.activeElement))
@@ -183,6 +183,11 @@ await serve(async()=>{
         }
       }
       for(const [file,path] of moves){
+        if(path.startsWith('/blog-ru/')){
+          const response=await context.request.get(origin+'/'+file)
+          assert((await response.text()).includes('0;url='+path))
+          continue
+        }
         await page.goto(origin+'/'+file.replace(/index.html$/,''))
         await page.waitForURL(origin+path,{timeout:7000})
         if(js){
@@ -191,13 +196,12 @@ await serve(async()=>{
           await page.waitForURL(origin+path+'#'+section,{timeout:7000})
         }
       }
-      for(const prefix of ['/','/ru/']){
+      for(const prefix of ['/']){
         await page.goto(origin+prefix)
         assert(await page.locator('.identity img').evaluate(img=>img.complete && img.naturalWidth>0))
         await page.locator('.rattler-feature .links a').first().press('Enter')
         assert.equal(page.url(),origin+prefix+'projects/rattler/#verification')
-        await page.locator('.tools [hreflang]').click()
-        assert.equal(page.url(),origin+(prefix==='/'?'/ru/':'/')+'projects/rattler/')
+        assert.equal(await page.locator('.tools [hreflang]').count(),0)
         await page.goto(origin+prefix)
         const projects=page.locator('.project')
         assert.equal(await projects.count(),6)
@@ -247,8 +251,7 @@ await serve(async()=>{
       if(js){
         await page.goto(origin+'/')
         await page.click('#theme')
-        await page.click('.tools [hreflang]')
-        assert.equal(page.url(),origin+'/ru/')
+        await page.reload()
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
       }
       await page.goto(origin+forwardingArticle)
@@ -257,19 +260,17 @@ await serve(async()=>{
         await page.locator('#match-offset').fill('65')
         await page.locator('#match-length').selectOption('256')
       }
-      await page.locator('.tools [hreflang="ru"]').click()
-      await page.waitForURL(origin+'/ru'+forwardingArticle)
+      await page.reload()
       if(js){
-        assert.equal(await page.locator('[data-split]').innerText(),'32 + 0 Б')
+        assert.equal(await page.locator('[data-split]').innerText(),'32 + 0 B')
         assert.equal(await page.locator('#match-offset').inputValue(),'65')
         assert.equal(await page.locator('#match-length').inputValue(),'256')
       }
       await page.goto(origin+strictArticle)
       const demo=page.locator('.rs-demo')
       if(js)await demo.locator('[data-pair="2,5"]').click()
-      for(const [lang,path] of [['ru','/ru'+strictArticle],['en',strictArticle]]){
-        await page.locator('.tools [hreflang="'+lang+'"]').click()
-        await page.waitForURL(origin+path)
+      for(const lang of ['en']){
+        await page.reload()
         assert.equal(await page.locator('html').getAttribute('lang'),lang)
         if(!js)continue
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')

@@ -1,9 +1,7 @@
-# Gleb Orlioglo / Глеб Орлиогло
 
 > Senior SRE and Platform Engineer. Maintainer of Qedran and developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
-- [На русском](https://glebvmx.github.io/ru/)
 - [Engineering principles](https://glebvmx.github.io/engineering/)
 - [GitHub](https://github.com/glebvmx)
 - [About the author and the research lab](https://glebvmx.github.io/about/)
@@ -15,9 +13,7 @@ Designed for AI. Verified by mathematics. AnTT checks specific properties under 
 
 - [Qedran](https://glebvmx.github.io/projects/rattler/) is an independent language derived from [Anthropic’s Rattle](https://github.com/anthropics/rattle). Anthropic developed the original compiler and AnTT. Gleb Orlioglo maintains [the fork](https://github.com/glebvmx/rattler).
 - [Formal verification](https://glebvmx.github.io/projects/rattler/#verification) links pinned proofs and limits for Ethernet, STP, Lean 4, ARP, IP, IPv4 policies and LZ4. Qedran NOS event replay is planned. Live router integration remains untested.
-- [Qedran и формальная верификация](https://glebvmx.github.io/ru/projects/rattler/#verification)
 - [Language site](https://glebvmx.github.io/rattler/)
-- [Сайт языка](https://glebvmx.github.io/rattler/ru/)
 
 - [rattle-rnd](https://github.com/glebvmx/rattle-rnd) includes an LZ4 decoder and AnTT proofs for output buffer reuse.
 - [rattle-acl-engine](https://github.com/glebvmx/rattle-acl-engine) checks IPv4 access policies and generates counterexamples.
@@ -27,9 +23,7 @@ Designed for AI. Verified by mathematics. AnTT checks specific properties under 
 - [CLAVIRT](https://glebvmx.github.io/projects/clavirt/) manages KVM virtual machines on Linux. Its Go control plane uses libvirt. The developer alpha includes a read-only demo with clavirtctl and a local Terraform plan for Managed PostgreSQL 17, application load balancing, VPC subnets, a security group and a NAT Gateway.
 - [CLAVIRT source code](https://github.com/glebvmx/clavirt)
 - [CLAVIRT Terraform provider](https://github.com/glebvmx/clavirt/blob/main/terraform-provider-clavirt/README.md)
-- [CLAVIRT на русском](https://glebvmx.github.io/ru/projects/clavirt/)
 - [HOP NOS](https://glebvmx.github.io/projects/hop-nos/) is a Linux network operating system with a Go userland. A new kernel boots as a trial and the confirmed image remains available for fallback.
-- [HOP NOS на русском](https://glebvmx.github.io/ru/projects/hop-nos/)
 - [CTX](https://glebvmx.github.io/projects/ctx/) persists task state and verifiable Git citations across independent agent sessions.
 - [CTX documentation](https://glebvmx.github.io/ctx/docs/)
 - [CTX release checks](https://glebvmx.github.io/ctx/quality/)
@@ -51,12 +45,3 @@ Designed for AI. Verified by mathematics. AnTT checks specific properties under 
 - [An LZ4 Decoder in Rattle — One Buffer for Many Blocks](https://glebvmx.github.io/articles/rattle-decode-into/)
 - [Persistent Engineering Context for AI Agents with CTX](https://glebvmx.github.io/articles/why-ctx/)
 - [Eight LLMs on DevOps tasks and Gemma 4 26B on a single Tesla V100](https://glebvmx.github.io/articles/evaluating-llms/)
-
-## Статьи на русском
-
-- [Как декодер LZ4 на Rattle ускорился в 9,7 раза на блоке с повторами](https://glebvmx.github.io/ru/articles/rattle-lz4-forwarding/)
-- [Как расстояние в 56 байтов повлияло на распаковку LZ4 в Blood](https://glebvmx.github.io/ru/articles/blood-lz4/)
-- [Два блока LZ4, один результат. Почему один из них неверен?](https://glebvmx.github.io/ru/articles/rattle-strict-lz4/)
-- [Декодер LZ4 на Rattle — один буфер для многих блоков](https://glebvmx.github.io/ru/articles/rattle-decode-into/)
-- [Как CTX сохраняет инженерный контекст между сессиями ИИ-агентов](https://glebvmx.github.io/ru/articles/why-ctx/)
-- [Восемь LLM на задачах DevOps. Gemma 4 26B на одной Tesla V100](https://glebvmx.github.io/ru/articles/evaluating-llms/)

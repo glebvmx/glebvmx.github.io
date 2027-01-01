@@ -1,6 +1,6 @@
 # Gleb Orlioglo — engineering website
 
-Bilingual static site for [glebvmx.github.io](https://glebvmx.github.io/). Hugo renders the site in English and Russian. JavaScript remembers the theme and lets readers explore LZ4 block endings. The article shows both original examples when scripts are disabled. Inter and IBM Plex Mono are served locally with their licenses.
+English static site for [glebvmx.github.io](https://glebvmx.github.io/). Russian articles live in a [separate publication](https://glebvmx.github.io/blog-ru/). JavaScript remembers the theme and lets readers explore LZ4 block endings. The article shows both original examples when scripts are disabled. Inter and IBM Plex Mono are served locally with their licenses.
 
 ## Verify a published version
 
@@ -40,7 +40,7 @@ Use first person on the homepage and the About page. Open technical articles wit
 
 The validation suite checks rendered prose, labels, metadata, feeds and the machine-readable guide. It excludes code and marked quotations from the prose check. Review both languages manually for repetition and implied first-person verbs.
 
-- Pair every English Markdown file with a Russian one at the same path. Use `date` for first publication and change `lastmod` for substantive edits. Before the first deployment, confirm that these dates reflect publication.
+- Write articles in English. Preserve historical inbound URLs in the route map. Use `date` for first publication and change `lastmod` for substantive edits. Before the first deployment, confirm that these dates reflect publication.
 - Add articles under `content/articles/`. Use a short `seotitle` for long headlines, set a distinct description and list related page paths without language prefixes. The site builds both feeds, cards, structured data and sitemaps automatically. Add selected reading to `static/llms.txt`.
 - Keep project paths under `content/projects/`. The repository never owns the project sites under `/ctx/`, `/rattler/` or `/llm-bench/`. See [search and maintenance](docs/seo.md).
 - Use only public sources. Never place resumes, contact information, internal addresses, credentials or operational logs in source files or the deploy directory.

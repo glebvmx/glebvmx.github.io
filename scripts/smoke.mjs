@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {checkRobots,checkSnippetDirectives,googlebot} from './search-access.mjs'
 const root='https://glebvmx.github.io/'
-const projects=['rattler/','rattler/ru/','ctx/','ctx/quality/','ctx/docs/','ctx/ru/','ctx/ru/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
+const projects=['rattler/','ctx/','ctx/quality/','ctx/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
 const pages=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('index.html'))
-const targets=process.argv.includes('--projects')?projects:[...projects,...pages,'robots.txt','sitemap.xml','ru/sitemap.xml','sitemap-en.xml','llms.txt','index.xml','ru/index.xml','favicon.svg','site.css']
+const targets=process.argv.includes('--projects')?projects:[...projects,...pages,'robots.txt','sitemap.xml','llms.txt','index.xml','favicon.svg','site.css']
 for(const file of targets){
  const url=root+file.replace(/index\.html$/,'')
  const indexable=pages.includes(file)&&!moves.has(file)
@@ -22,7 +22,7 @@ for(const file of targets){
      checkSnippetDirectives(doc,response.headers,url)
      const schema=page=>JSON.parse(page('script[type="application/ld+json"]').text())
      assert.deepEqual(schema(doc),schema(expected),url+' JSON-LD differs from the release')
-     for(const lang of ['en','ru','x-default']){
+     for(const lang of ['en','x-default']){
        const href=page=>page('link[hreflang="'+lang+'"]').attr('href')
        assert.equal(href(doc),href(expected),url+' hreflang '+lang)
      }
