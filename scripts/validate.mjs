@@ -74,7 +74,7 @@ for(const f of html){
   assert.equal($('html').attr('lang'),lang)
   assert.equal($('[hreflang="ru"]').length,0)
   assert.equal($('h1').length,1)
-  if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
+  assert(!/\p{Script=Cyrillic}/u.test($('html').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   const technical=en!==base+'/' && en!==base+'/about/'
   const articlePage=/\/articles\/[^/]+\/$/.test(en)
@@ -99,7 +99,7 @@ for(const f of html){
     s.add(v)
   }
   assert.equal($('meta[name="author"]').attr('content'),'Gleb Orlioglo')
-  assert(($('body').text().match(/Gleb Orlioglo|Глеб Орлиогло/g) || []).length<=1)
+  assert(($('body').text().match(/Gleb Orlioglo/g) || []).length<=1)
   for(const e of $('a[href],link[href],img[src],script[src]')) check(e.attribs.href||e.attribs.src,url)
   if(f.endsWith('404.html')){
     assert.equal($('meta[name=robots]').attr('content'),'noindex')
@@ -178,7 +178,7 @@ for(const f of html){
   assert(Date.parse(page.dateModified)>=Date.parse(page.datePublished) && page.datePublished>'2000',f+' publication dates')
   if(!technical){
     assert.equal(page['@type'],'ProfilePage',f)
-    assert(!/20\+? (years|лет)|codebase private|исходный код закрыт/i.test($('main').text()),f)
+    assert(!/20\+? years|codebase private/i.test($('main').text()),f)
     for(const key of ['Systems programming','Formal verification'])assert(person.knowsAbout.includes(key))
     assert.equal(page.mainEntity['@id'],personId)
     assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,f+' ProfilePage dateModified requires a time and time zone')
@@ -245,7 +245,7 @@ for(const f of html){
       assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
     }
     assert.equal($('#rattler-arp strong').last().text(),'Partial')
-    const language=base+'/rattler/'+(lang==='ru'?'ru/':'')
+    const language=base+'/rattler/'
     assert.equal($('article a[href^="'+language+'articles/"]').length,3)
     assert.equal($('article aside a[href*="articles/"]').length,4)
   }
@@ -260,7 +260,7 @@ for(const f of html){
     assert.equal(application.operatingSystem,'Linux')
     if(project[1]==='clavirt'){
       const repo='https://github.com/glebvmx/clavirt'
-      const ext=lang==='ru'?'.ru.md':'.md'
+      const ext='.md'
       for(const path of ['', '/blob/main/LICENSE', '/blob/main/docs/getting-started'+ext,
         '/blob/main/terraform-provider-clavirt/README'+ext, '/tree/main/examples/terraform']){
         assert.equal($('article a[href="'+repo+path+'"]').length,1,f+' missing '+path)
@@ -270,7 +270,7 @@ for(const f of html){
     }else{
       assert(!/codeRepository|SoftwareSourceCode/.test(JSON.stringify(ld)))
       assert.equal($('article a[href^="https://github.com/"]').length,0)
-      assert.equal($('article .links small').text().trim(),lang==='en'?'Featured':'Избранное')
+      assert.equal($('article .links small').text().trim(),'Featured')
     }
     assert.equal($('.architecture svg[role="img"] title').length,2)
     assert.equal($('.architecture svg .component').length,2*(en.includes('hop-nos')?9:10))
@@ -304,6 +304,10 @@ for(const item of xml('sitemap.xml').urlset.url){
 }
 assert.deepEqual(map,urls)
 checkRobots(text('robots.txt'),base)
+const moved=xml('ru/index.xml').rss.channel
+assert.equal(moved.language,'en')
+assert.equal(moved.item.link,base+'/blog-ru/index.xml')
+assert.equal(moved['itunes:new-feed-url'],moved.item.link)
 for(const f of ['index.xml']){
   const channel=xml(f).rss.channel
   const items=channel.item
