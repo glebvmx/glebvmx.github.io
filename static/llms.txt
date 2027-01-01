@@ -1,5 +1,5 @@
 
-> Senior SRE and Platform Engineer. Maintainer of Qedran and developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. English and Russian editions.
+> Senior SRE and Platform Engineer. Maintainer of Qedran and developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. This portfolio is published in English.
 
 - [Home](https://glebvmx.github.io/)
 - [Engineering principles](https://glebvmx.github.io/engineering/)
