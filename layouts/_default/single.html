@@ -20,7 +20,7 @@
         {{ partial "language-links.html" . }}
       {{ else }}{{ with index site.Data.releases .Params.slugid }}
         <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
-        <a href="{{ if and (eq site.Language.Lang "ru") (eq $.Params.slugid "ctx") }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ .docs }}{{ end }}">{{ $u.docs }}</a>
+        <a href="{{ .docs }}">{{ $u.docs }}</a>
         <a href="{{ .url }}">{{ $u.release }} {{ .tag }} · {{ .date }}</a>
       {{ else }}{{ with .Params.repo }}
         <a href="{{ . }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>
