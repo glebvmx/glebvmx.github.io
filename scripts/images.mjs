@@ -47,17 +47,16 @@ try{
     const path=new URL($('meta[property="og:image"]').attr('content')).pathname
     const url=new URL($('link[rel=canonical]').attr('href'))
     const [section,id]=url.pathname.replace(/^\/(ru\/)?/,'').split('/')
-    const ru=$('html').attr('lang')==='ru'
     const title=$('title').text().split(' — ').slice(0,-1).join(' — ')
     const pageTitle=$('h1').text()
     const category=$('.crumb a').last().text()
-    const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
+    const card={kind:'info',label:'Engineering',headline:pageTitle,
       sub:'',link:url.host+url.pathname,detail:''}
     if(!section){
       Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:'Qedran  ·  CLAVIRT  ·  HOP NOS'})
     }else if(section==='articles' && id){
       Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
-        link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
+        link:url.host+'/articles/',detail:$('time').first().text()})
     }else if(section==='projects' && id){
       const [name,subtitle]=pageTitle.split(' — ')
       Object.assign(card,{kind:'project',label:category,headline:name,sub:subtitle||$('article .stack').text(),

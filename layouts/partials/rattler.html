@@ -8,7 +8,7 @@
     <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
     <p lang="en">Quod Erat Demonstrandum.</p>
     <p lang="en"><strong>Designed for AI. Verified by mathematics.</strong></p>
-    <p>{{ if eq site.Language.Lang "ru" }}Независимый язык на основе <a href="{{ $r.upstream }}">Rattle компании Anthropic</a>.{{ else }}An independent language derived from <a href="{{ $r.upstream }}">Anthropic’s Rattle</a>.{{ end }} {{ $page.Params.short }}</p>
+    <p>An independent language derived from <a href="{{ $r.upstream }}">Anthropic’s Rattle</a>. {{ $page.Params.short }}</p>
     <div class="links">
       <a href="{{ $page.RelPermalink }}#verification">{{ $u.formal }} {{ partial "icon.html" "arrow" }}</a>
       {{ partial "language-links.html" . }}

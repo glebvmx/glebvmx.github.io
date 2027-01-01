@@ -1,28 +1,27 @@
-{{ $ru := eq site.Language.Lang "ru" }}
 {{ $labels := slice
-  (cond $ru "Оператор" "Operator")
+  "Operator"
   "CLI"
-  (cond $ru "API управления" "Management API")
-  (cond $ru "Демон на Go" "Go daemon")
+  "Management API"
+  "Go daemon"
   "SQLite"
-  (cond $ru "Восстановление" "Backup & restore")
+  "Backup & restore"
   "libvirt"
   "QEMU / KVM"
-  (cond $ru "Гостевые ВМ" "Virtual machines")
-  (cond $ru "Хранилище" "Storage") }}
+  "Virtual machines"
+  "Storage" }}
 {{ $detail := slice
-  (cond $ru "план изменения" "change plan")
-  (cond $ru "версия ВМ" "VM version")
+  "change plan"
+  "VM version"
   "HTTP / TLS"
-  (cond $ru "исполнитель" "executor")
-  (cond $ru "журнал и версии" "state & journal")
-  (cond $ru "резервные копии" "integrity checks")
-  (cond $ru "управление ВМ" "domain control")
-  (cond $ru "исполнение" "guest runtime")
-  (cond $ru "приложения" "applications")
-  (cond $ru "тома и диски" "volumes & disks") }}
-{{ $title := cond $ru "Архитектура CLAVIRT" "CLAVIRT architecture" }}
-{{ $desc := cond $ru "Оператор передаёт запрос из CLI в API. Демон на Go ведёт журнал SQLite и управляет ВМ через libvirt. QEMU и KVM исполняют гостевые системы. Для восстановления нужны управляющее состояние и содержимое дисков." "The operator uses the CLI to call the API. The Go daemon journals changes in SQLite and controls VMs through libvirt. QEMU and KVM run the guests. Recovery requires both the journal and disk contents." }}
+  "executor"
+  "state & journal"
+  "integrity checks"
+  "domain control"
+  "guest runtime"
+  "applications"
+  "volumes & disks" }}
+{{ $title := "CLAVIRT architecture" }}
+{{ $desc := "The operator uses the CLI to call the API. The Go daemon journals changes in SQLite and controls VMs through libvirt. QEMU and KVM run the guests. Recovery requires both the journal and disk contents." }}
 <figure class="architecture">
 {{ range $mode := slice "wide" "compact" }}
 {{ $small := eq $mode "compact" }}
@@ -40,8 +39,8 @@
 <defs><marker id="tip-{{ $mode }}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="var(--blue)"/></marker></defs>
 <rect width="{{ $width }}" height="{{ cond $small 382 328 }}" rx="4" fill="var(--tint)"/>
 <rect y="{{ cond $small 392 340 }}" width="{{ $width }}" height="{{ cond $small 232 156 }}" rx="4" fill="var(--plate)"/>
-<g class="plane"><text x="18" y="26">{{ if $ru }}УПРАВЛЕНИЕ{{ else }}CONTROL PLANE{{ end }}</text>
-<text x="18" y="{{ cond $small 420 368 }}">{{ if $ru }}ДАННЫЕ · LINUX{{ else }}DATA PLANE · LINUX{{ end }}</text></g>
+<g class="plane"><text x="18" y="26">CONTROL PLANE</text>
+<text x="18" y="{{ cond $small 420 368 }}">DATA PLANE · LINUX</text></g>
 <g stroke="var(--blue)" stroke-width="1.7" fill="none" marker-end="url(#tip-{{ $mode }})">
 {{ range $edges }}<path d="{{ . }}"/>{{ end }}
 <path d="{{ if $small }}M88 360V444{{ else }}M590 214V392{{ end }}" stroke-dasharray="5 5"/>
@@ -54,5 +53,5 @@
 {{ end }}
 </svg>
 {{ end }}
-<figcaption>{{ if $ru }}Сплошные линии показывают управление и зависимости. Пунктир связывает резервную копию с данными дисков. Журнал и диски восстанавливаются раздельно.{{ else }}Solid lines show control and dependencies. The dashed line marks the disk data needed for recovery. The journal and disk contents are restored separately.{{ end }}</figcaption>
+<figcaption>Solid lines show control and dependencies. The dashed line marks the disk data needed for recovery. The journal and disk contents are restored separately.</figcaption>
 </figure>

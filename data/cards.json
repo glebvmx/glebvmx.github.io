@@ -5,9 +5,6 @@
       "icon": "M6 10 24 2 42 10 24 18Z M6 10v12l18 8 18-8V10M24 18v12M6 27l18 8 18-8v9l-18 8-18-8ZM11 19l6 3m-6 12 6 3",
       "en": {
         "label": "Virtualization"
-      },
-      "ru": {
-        "label": "Виртуализация"
       }
     },
     {
@@ -15,9 +12,6 @@
       "icon": "M16 18h16v12H16z M24 18V5m-5 5 5-5 5 5M24 30v13m-5-5 5 5 5-5M16 24H3l5-5M3 24l5 5M32 24h13l-5-5m5 5-5 5M20 24h1m5 0h2",
       "en": {
         "label": "Network OS"
-      },
-      "ru": {
-        "label": "Сетевая ОС"
       }
     },
     {
@@ -27,10 +21,6 @@
       "en": {
         "label": "Data compression",
         "text": "Compare LZ4 block decoders on the same data and explore why a 56-byte gap mattered."
-      },
-      "ru": {
-        "label": "Сжатие данных",
-        "text": "Декодер LZ4 и замеры скорости на одинаковых входных данных."
       },
       "title": "Blood LZ4"
     },
@@ -42,10 +32,6 @@
         "label": "Backup & recovery",
         "text": "Encrypt GitLab backups with Restic and verify the data during transfer to Google Drive."
       },
-      "ru": {
-        "label": "Резервное копирование",
-        "text": "Шифрует резервные копии GitLab с помощью Restic и проверяет данные при передаче в Google Drive."
-      },
       "title": "GitLab Restic Drive"
     },
     {
@@ -53,9 +39,6 @@
       "icon": "M6 7h25v17H15l-9 7ZM19 29v7h13l9 7V19h-5M12 13h13M12 18h8",
       "en": {
         "label": "Agent infrastructure"
-      },
-      "ru": {
-        "label": "Контекст ИИ-агентов"
       }
     },
     {
@@ -63,9 +46,6 @@
       "icon": "M5 41h38M9 35v-9h6v9Zm12 0V16h6v19Zm12 0V6h6v29ZM6 16l9-8 5 1 5-6",
       "en": {
         "label": "Evaluation"
-      },
-      "ru": {
-        "label": "Оценка моделей"
       }
     }
   ]

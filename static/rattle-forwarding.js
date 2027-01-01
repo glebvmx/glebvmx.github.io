@@ -6,7 +6,7 @@
   const laneOffset = lanes.querySelector('input')
   const offset = sweep.querySelector('input')
   const length = sweep.querySelector('select')
-  // Keep the selected experiment when the reader switches language in this tab.
+  // Keep the selected experiment when the page reloads in this tab.
   for (const field of [laneOffset, offset, length]) {
     const key = 'rattle-forwarding:' + field.id
     try {
@@ -20,7 +20,7 @@
   function showLoad() {
     const d = laneOffset.valueAsNumber
     lanes.querySelector('[data-distance]').textContent = d
-    lanes.querySelector('[data-split]').textContent = (d - 32) + ' + ' + (64 - d) + (language === 'ru' ? ' Б' : ' B')
+    lanes.querySelector('[data-split]').textContent = (d - 32) + ' + ' + (64 - d) + ' B'
     // The source covers half of the 64-byte history. The split stays at P-32.
     lanes.style.setProperty('--start', (64 - d) / 64 * 100 + '%')
     lanes.style.setProperty('--first', (d - 32) / 32 * 100 + '%')

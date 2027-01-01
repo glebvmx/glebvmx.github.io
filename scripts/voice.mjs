@@ -1,18 +1,5 @@
-// Match whole words in both scripts. Russian verbs can imply a first-person
-// subject. This list catches recurring editorial patterns, not all inflections.
-const personal=new Set(`
-  i me my mine myself we us our ours ourselves
-  я меня мне мной мною мы нас нам нами
-  мой моя моё мое мои моего моей моему мою моим моими моих моём моем
-  наш наша наше наши нашего нашей нашему нашу нашим нашими наших нашем
-  проверяю проверяем проверим сверяю сверяем сравниваю сравниваем сравним
-  использую используем разрабатываю разрабатываем проектирую проектируем
-  фиксирую фиксируем сохраняю сохраняем храню храним оставляю оставляем
-  запускаю запускаем читаю читаем пишу пишем вижу видим получаю получаем
-  выполняю выполняем выбираю выбираем считаю считаем разделяю разделяем
-  разбираю разбираем разберём разберем рассмотрим покажу покажем расскажу
-  попробуем посмотрим представим возьмём возьмем делаю делаем хочу хотим
-`.trim().split(/\s+/))
+// Match whole words in English technical copy.
+const personal=new Set('i me my mine myself we us our ours ourselves'.split(' '))
 
 export function firstPerson(text){
   const words=text.replace(/\bI\/O\b/gi,'').toLowerCase().match(/\p{L}+/gu) || []

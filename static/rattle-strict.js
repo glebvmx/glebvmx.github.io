@@ -3,7 +3,6 @@
   const key = 'rattle-strict-lz4:example'
   for (const fig of document.querySelectorAll('.rs-demo')) {
     const find = key => fig.querySelector('[data-rs-' + key + ']')
-    const ru = fig.lang === 'ru'
     const picks = fig.querySelectorAll('button[data-pair]')
     const start = find('start'), tail = find('tail')
     function draw(s, l) {
@@ -30,8 +29,8 @@
       find('math').textContent = 'L = ' + l + (l >= 5 ? ' ≥ ' : ' < ') + '5 · M + L = ' +
         m + ' + ' + l + ' = ' + (m + l) + (m + l >= 12 ? ' ≥ ' : ' < ') + '12'
       find('result').textContent = enough
-        ? (ru ? 'Strict принимает блок' : 'Strict accepts the block')
-        : (ru ? 'Strict отклоняет блок' : 'Strict rejects the block')
+        ? 'Strict accepts the block'
+        : 'Strict rejects the block'
       fig.dataset.accepted = String(enough)
     }
     function update(s, l) {
@@ -44,7 +43,7 @@
     for (const input of [start, tail]) {
       input.addEventListener('input', () => update(Number(start.value), Number(tail.value)))
     }
-    // The site's language link navigates to a separate page in the same tab.
+    // Keep the current example when the page reloads in this tab.
     let pair = '1,5'
     try {
       const saved = sessionStorage.getItem(key)

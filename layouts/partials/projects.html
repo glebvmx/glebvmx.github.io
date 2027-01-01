@@ -1,6 +1,5 @@
 {{ $lang := site.Language.Lang }}
 {{ $u := index site.Data.ui $lang }}
-{{ $ru := eq $lang "ru" }}
 <div class="project-grid">
   {{ range site.Data.cards.projects }}
     {{ $id := .id }}
@@ -31,24 +30,24 @@
       <p>{{ $summary }}</p>
       <div class="links">
         {{ if eq $id "clavirt" }}
-          <a href="{{ $url }}#managed-services">{{ if $ru }}Управляемые сервисы{{ else }}Managed services{{ end }}</a>
+          <a href="{{ $url }}#managed-services">Managed services</a>
           <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
           <a href="{{ $page.Params.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
         {{ else if eq $id "hop-nos" }}
           <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
         {{ else if eq $id "blood-lz4" }}
           <a href="{{ $repo }}/blob/main/results/v0.1.2/matrix/summary.md">{{ $u.benchmarks }}</a>
-          <a href="{{ "articles/blood-lz4/" | relLangURL }}">{{ if $ru }}Почему 56 байтов{{ else }}Why 56 bytes{{ end }}</a>
+          <a href="{{ "articles/blood-lz4/" | relLangURL }}">Why 56 bytes</a>
         {{ else if eq $id "gitlab-restic-drive" }}
-          <a href="{{ $repo }}/blob/main/README.md">{{ if $ru }}Руководство EN{{ else }}Guide EN{{ end }}</a>
+          <a href="{{ $repo }}/blob/main/README.md">Guide EN</a>
         {{ else if $release }}
           {{ if eq $id "ctx" }}
-            <a href="{{ if $ru }}https://glebvmx.github.io/ctx/ru/docs/{{ else }}{{ $release.docs }}{{ end }}">{{ $u.docs }}</a>
-            <a href="{{ $url }}#{{ if $ru }}архитектура{{ else }}architecture{{ end }}">{{ $u.architecture }}</a>
+            <a href="{{ $release.docs }}">{{ $u.docs }}</a>
+            <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
             <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
           {{ else if eq $id "llm-bench" }}
-            <a href="{{ $release.docs }}">{{ if $ru }}Рейтинг{{ else }}Results{{ end }}</a>
-            <a href="{{ "articles/evaluating-llms/" | relLangURL }}">{{ if $ru }}Gemma на V100{{ else }}Gemma on V100{{ end }}</a>
+            <a href="{{ $release.docs }}">Results</a>
+            <a href="{{ "articles/evaluating-llms/" | relLangURL }}">Gemma on V100</a>
           {{ end }}
           <a href="{{ $release.repo }}">GitHub {{ partial "icon.html" "out" }}</a>
         {{ end }}

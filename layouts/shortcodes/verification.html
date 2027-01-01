@@ -1,5 +1,4 @@
 {{ $lang := site.Language.Lang }}
-{{ $ru := eq $lang "ru" }}
 <div class="verification">
   <dl class="status-key">
     {{ range site.Data.rattler.statuses }}
@@ -8,9 +7,9 @@
   </dl>
   <table aria-labelledby="verification">
     <thead><tr>
-      <th scope="col">{{ if $ru }}Проект и релиз{{ else }}Project and release{{ end }}</th>
-      <th scope="col">{{ if $ru }}Результат и ограничения{{ else }}Result and limits{{ end }}</th>
-      <th scope="col">{{ if $ru }}Источники{{ else }}Evidence{{ end }}</th>
+      <th scope="col">Project and release</th>
+      <th scope="col">Result and limits</th>
+      <th scope="col">Evidence</th>
     </tr></thead>
     <tbody>
       {{ range site.Data.rattler.studies }}
