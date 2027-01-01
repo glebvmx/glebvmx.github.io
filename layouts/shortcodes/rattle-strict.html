@@ -1,10 +1,9 @@
-{{- $ru := eq site.Language.Lang "ru" -}}
 <figure class="lz-panel rs-demo" lang="{{ site.Language.Lang }}">
-  <figcaption>{{ if $ru }}Сколько байт осталось до конца?{{ else }}How many bytes remain?{{ end }}</figcaption>
-  <div class="rs-legend"><span>{{ if $ru }}Литерал{{ else }}Literal{{ end }}</span><span>{{ if $ru }}Копия{{ else }}Copy{{ end }}</span></div>
+  <figcaption>How many bytes remain?</figcaption>
+  <div class="rs-legend"><span>Literal</span><span>Copy</span></div>
   <div data-rs-static>
     {{ range $s := slice 1 2 }}
-    <div class="rs-summary">{{ if $ru }}Блок{{ else }}Block{{ end }} {{ $s }} · {{ sub 8 $s }} + 5 = {{ sub 13 $s }} · {{ if eq $s 1 }}{{ if $ru }}принят{{ else }}accepted{{ end }}{{ else }}{{ if $ru }}отклонён{{ else }}rejected{{ end }}{{ end }}</div>
+    <div class="rs-summary">Block {{ $s }} · {{ sub 8 $s }} + 5 = {{ sub 13 $s }} · {{ if eq $s 1 }}accepted{{ else }}rejected{{ end }}</div>
     <div class="rs-cells" aria-hidden="true">
       {{- range $index, $char := split "AAAAAAAABCDEF" "" -}}
         <span{{ if and (ge $index $s) (lt $index 8) }} class="rs-copy"{{ end }}>{{ $char }}</span>
@@ -14,16 +13,16 @@
   </div>
   <div data-rs-live hidden>
     <div class="rs-picks">
-      <button type="button" data-pair="1,5">{{ if $ru }}Блок 1{{ else }}Block 1{{ end }}</button>
-      <button type="button" data-pair="2,5">{{ if $ru }}Блок 2{{ else }}Block 2{{ end }}</button>
-      <button type="button" data-pair="2,6">{{ if $ru }}Блок 2 + G{{ else }}Block 2 + G{{ end }}</button>
+      <button type="button" data-pair="1,5">Block 1</button>
+      <button type="button" data-pair="2,5">Block 2</button>
+      <button type="button" data-pair="2,6">Block 2 + G</button>
     </div>
     <div data-rs-bytes class="rs-cells" aria-hidden="true"></div>
     <div class="rs-hex" data-rs-hex></div>
-    <label><span>{{ if $ru }}Букв A до копирования{{ else }}Initial A literals{{ end }} <b aria-hidden="true" data-rs-s></b></span>
+    <label><span>Initial A literals <b aria-hidden="true" data-rs-s></b></span>
       <input type="range" min="1" max="4" value="1" data-rs-start>
     </label>
-    <label><span>{{ if $ru }}Литералов в конце{{ else }}Final literals{{ end }} <b aria-hidden="true" data-rs-l></b></span>
+    <label><span>Final literals <b aria-hidden="true" data-rs-l></b></span>
       <input type="range" min="0" max="7" value="5" data-rs-tail>
     </label>
     <div class="rs-answer" role="status" aria-atomic="true">
@@ -31,5 +30,5 @@
       <strong data-rs-result></strong>
     </div>
   </div>
-  <p>{{ if $ru }}В начале результата всегда восемь букв A. Обычный декодер принимает каждый блок.{{ else }}Every example produces eight As before the tail. The permissive decoder accepts them all.{{ end }}</p>
+  <p>Every example produces eight As before the tail. The permissive decoder accepts them all.</p>
 </figure>

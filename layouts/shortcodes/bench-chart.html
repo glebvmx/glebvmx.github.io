@@ -1,13 +1,12 @@
-{{- $ru := eq site.Language.Lang "ru" -}}
 {{- $series := .Get 0 -}}
 {{- $local := eq $series "v100" -}}
 {{- $max := cond $local 130 100 -}}
 <figure class="bench-chart" data-bench="{{ $series }}">
   <figcaption>
     {{ if $local }}
-      {{ if $ru }}Одна Tesla V100 · токенов/с{{ else }}One Tesla V100 · tokens/s{{ end }}
+      One Tesla V100 · tokens/s
     {{ else }}
-      {{ if $ru }}Через API · баллы из 100{{ else }}Hosted API · score out of 100{{ end }}
+      Hosted API · score out of 100
     {{ end }}
   </figcaption>
   {{ range index site.Data.bench $series }}
@@ -20,13 +19,13 @@
         <rect width="{{ .value }}" height="8" fill="{{ if $highlight }}var(--blue){{ else }}var(--muted){{ end }}"></rect>
       </svg>
       {{ if not $local }}
-        <small>{{ if $ru }}Основной набор{{ else }}Main{{ end }} {{ .main }}/70 · {{ if $ru }}Защита{{ else }}Security{{ end }} {{ .security }}/14</small>
+        <small>Main {{ .main }}/70 · Security {{ .security }}/14</small>
       {{ end }}
     </div>
   {{ end }}
   <p>{{ if $local }}
-    {{ if $ru }}Средняя скорость в раннем наборе из 14 задач. Показаны пять моделей из архива.{{ else }}Mean generation speed across the original 14 tasks. Five models from the archive.{{ end }}
+    Mean generation speed across the original 14 tasks. Five models from the archive.
   {{ else }}
-    {{ if $ru }}30 декабря 2026 года · один прогон. В балл входят проверки, письменные ответы и скорость API.{{ else }}30 December 2026 · one run. The score includes validation, written grades and API speed.{{ end }}
+    30 December 2026 · one run. The score includes validation, written grades and API speed.
   {{ end }}</p>
 </figure>

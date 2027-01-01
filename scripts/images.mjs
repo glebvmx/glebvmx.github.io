@@ -5,9 +5,7 @@ import {chromium} from 'playwright'
 import {load} from 'cheerio'
 
 fs.mkdirSync('public/fonts',{recursive:true})
-for (const lang of ['latin','cyrillic']) {
-  fs.copyFileSync('node_modules/@fontsource-variable/inter/files/inter-'+lang+'-wght-normal.woff2','public/fonts/inter-'+lang+'.woff2')
-}
+fs.copyFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2','public/fonts/inter-latin.woff2')
 fs.copyFileSync('node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2','public/fonts/mono.woff2')
 for(const [pkg,name] of [['@fontsource-variable/inter','inter'],['@fontsource/ibm-plex-mono','mono']]){
   fs.copyFileSync('node_modules/'+pkg+'/LICENSE','public/fonts/'+name+'-license.txt')
@@ -22,10 +20,9 @@ fs.rmSync('public/en/index.html',{force:true})
 const browser=await chromium.launch()
 try{
   const page=await browser.newPage({viewport:{width:1200,height:630}})
-  const font=lang=>fs.readFileSync('public/fonts/inter-'+lang+'.woff2').toString('base64')
+  const font=fs.readFileSync('public/fonts/inter-latin.woff2').toString('base64')
   await page.setContent(`<style>
-  @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font('latin')})}
-  @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font('cyrillic')});unicode-range:U+0400-045F}
+  @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font})}
   body{font:500 30px Inter;color:#202b36;margin:0}
   header,footer{display:flex;align-items:center;padding-inline:68px}
   header{background:#172b40;color:#fff;height:112px}
@@ -47,17 +44,16 @@ try{
     const path=new URL($('meta[property="og:image"]').attr('content')).pathname
     const url=new URL($('link[rel=canonical]').attr('href'))
     const [section,id]=url.pathname.replace(/^\/(ru\/)?/,'').split('/')
-    const ru=$('html').attr('lang')==='ru'
     const title=$('title').text().split(' — ').slice(0,-1).join(' — ')
     const pageTitle=$('h1').text()
     const category=$('.crumb a').last().text()
-    const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
+    const card={kind:'info',label:'Engineering',headline:pageTitle,
       sub:'',link:url.host+url.pathname,detail:''}
     if(!section){
       Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:'Qedran  ·  CLAVIRT  ·  HOP NOS'})
     }else if(section==='articles' && id){
       Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
-        link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
+        link:url.host+'/articles/',detail:$('time').first().text()})
     }else if(section==='projects' && id){
       const [name,subtitle]=pageTitle.split(' — ')
       Object.assign(card,{kind:'project',label:category,headline:name,sub:subtitle||$('article .stack').text(),

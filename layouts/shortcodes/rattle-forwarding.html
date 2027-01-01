@@ -1,9 +1,8 @@
-{{- $ru := eq site.Language.Lang "ru" -}}
-{{- $byte := cond $ru "Б" "B" -}}
-{{- $distance := cond $ru "Расстояние" "Distance" -}}
+{{- $byte := "B" -}}
+{{- $distance := "Distance" -}}
 {{- if eq (.Get 0) "lanes" -}}
 <figure class="lz-panel forward" data-forwarding-lanes>
-  <figcaption>{{ if $ru }}Откуда берутся 32 байта загрузки{{ else }}Where the 32 bytes of a load come from{{ end }}</figcaption>
+  <figcaption>Where the 32 bytes of a load come from</figcaption>
   <div class="forward-bounds" aria-hidden="true"><span>P−64</span><span>P−32</span><span>P</span></div>
   <div class="forward-stores" aria-hidden="true"><span>32 {{ $byte }}</span><span>32 {{ $byte }}</span></div>
   <div class="forward-load" aria-hidden="true"><div><span></span></div></div>
@@ -12,8 +11,8 @@
     <output data-split for="lane-offset">24 + 8 {{ $byte }}</output>
   </div>
   <div class="forward-controls" hidden>
-    <input id="lane-offset" type="range" min="32" max="64" value="56" aria-label="{{ if $ru }}Расстояние до источника в байтах{{ else }}Load distance in bytes{{ end }}">
-    {{ if $ru }}Сдвиньте ползунок до 64. Вся загрузка поместится в одну запись.{{ else }}Move the slider to 64. The whole load fits inside one store.{{ end }}
+    <input id="lane-offset" type="range" min="32" max="64" value="56" aria-label="Load distance in bytes">
+    Move the slider to 64. The whole load fits inside one store.
   </div>
 </figure>
 {{- else -}}
@@ -22,10 +21,10 @@
 {{- $series := site.Data.forwarding -}}
 {{- $initial := index $series "65536" -}}
 <figure class="lz-panel forward" data-forwarding-sweep data-series="{{ $series | jsonify }}">
-  <figcaption>{{ if $ru }}Скорость декодирования при 128 смещениях{{ else }}Throughput across 128 match distances{{ end }}</figcaption>
+  <figcaption>Throughput across 128 match distances</figcaption>
   <div class="forward-row">
-    <span>{{ if $ru }}МиБ/с{{ else }}MiB/s{{ end }}</span>
-    <span data-static-length>{{ if $ru }}Длина совпадения 65 536 Б{{ else }}Match length 65,536 B{{ end }}</span>
+    <span>MiB/s</span>
+    <span data-static-length>Match length 65,536 B</span>
   </div>
   <div class="forward-chart" aria-hidden="true">
     <div class="forward-axis">{{ range slice 100000 75000 50000 25000 0 }}<span>{{ . }}</span>{{ end }}</div>
@@ -39,13 +38,13 @@
     <div class="forward-bounds">{{ range slice 1 32 64 96 128 }}<span>{{ . }}</span>{{ end }}</div>
   </div>
   <div class="forward-row forward-results">
-    <span class="forward-v0">v0.1.5 <output for="match-offset match-length" data-base>{{ if $ru }}6 302{{ else }}6,302{{ end }}</output></span>
-    <span class="forward-v1">v0.1.6 <output for="match-offset match-length" data-final>{{ if $ru }}80 600{{ else }}80,600{{ end }}</output></span>
+    <span class="forward-v0">v0.1.5 <output for="match-offset match-length" data-base>6,302</output></span>
+    <span class="forward-v1">v0.1.6 <output for="match-offset match-length" data-final>80,600</output></span>
   </div>
   <div class="forward-row">
     <span>{{ $distance }} <b data-distance>56</b> {{ $byte }}</span>
     <div class="forward-controls" hidden>
-      <label>{{ if $ru }}Длина совпадения{{ else }}Match length{{ end }}
+      <label>Match length
         <select id="match-length">
           {{ range slice 16 64 256 4096 65536 }}
           <option value="{{ . }}"{{ if eq . 65536 }} selected{{ end }}>{{ . }} {{ $byte }}</option>
@@ -55,8 +54,8 @@
     </div>
   </div>
   <div class="forward-controls" hidden>
-    <input id="match-offset" type="range" min="1" max="128" value="56" aria-label="{{ if $ru }}Расстояние совпадения в байтах{{ else }}Match distance in bytes{{ end }}">
+    <input id="match-offset" type="range" min="1" max="128" value="56" aria-label="Match distance in bytes">
   </div>
-  <p>{{ if $ru }}Медианы из двух отдельных серий. Объём включает 128 начальных и пять конечных байтов.{{ else }}Medians from separate runs. Output includes 128 initial bytes and five final literals.{{ end }}</p>
+  <p>Medians from separate runs. Output includes 128 initial bytes and five final literals.</p>
 </figure>
 {{- end -}}

@@ -1,13 +1,11 @@
-{{- $ru := eq site.Language.Lang "ru" -}}
 <figure class="lz-panel rs-rates">
-  <figcaption>{{ if $ru }}Скорость на блоках по 64 КиБ{{ else }}Throughput on 64 KiB blocks{{ end }}</figcaption>
-  <p>{{ if $ru }}МБ/с распакованных данных, один буфер{{ else }}MB/s of decoded data, one reusable buffer{{ end }}</p>
+  <figcaption>Throughput on 64 KiB blocks</figcaption>
+  <p>MB/s of decoded data, one reusable buffer</p>
   {{- $names := slice "LZ4_decompress_safe" "decode_strict_into" "decode_into" "Prepass + decode_into" -}}
-  {{- if $ru }}{{ $names = slice "LZ4_decompress_safe" "decode_strict_into" "decode_into" "Разбор + decode_into" }}{{ end -}}
   {{- $values := slice 4897 4337 4299 2757 -}}
   {{ range $i, $rate := $values }}
     <div class="lz-rate"><span>{{ index $names $i }}</span><strong>{{ lang.FormatNumber 0 $rate }}</strong></div>
     <div class="lz-track" aria-hidden="true"><div class="lz-fill rs-bar-{{ $i }}"></div></div>
   {{ end }}
-  <p>{{ if $ru }}Для каждого семейства данных взята медиана времени за 18 раундов. На диаграмме показано геометрическое среднее скорости по шести семействам.{{ else }}Each rate uses the geometric mean across six families after taking the median time over 18 rounds within each family.{{ end }}</p>
+  <p>Each rate uses the geometric mean across six families after taking the median time over 18 rounds within each family.</p>
 </figure>

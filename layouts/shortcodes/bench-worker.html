@@ -1,9 +1,8 @@
-{{- $ru := eq site.Language.Lang "ru" -}}
 <figure class="bench-chart">
-  <figcaption>{{ if $ru }}Пул воркеров на Go · путь восьми решений{{ else }}Go worker pool · eight submissions{{ end }}</figcaption>
+  <figcaption>Go worker pool · eight submissions</figcaption>
   <ol class="bench-flow">
-    <li><strong>8/8</strong><span>{{ if $ru }}Форматирование и анализ{{ else }}Format and inspect{{ end }}</span><code>gofmt · go vet</code></li>
-    <li><strong>8/8</strong><span>{{ if $ru }}Сборка{{ else }}Build{{ end }}</span><code>go build</code></li>
-    <li><strong>6/8</strong><span>{{ if $ru }}Завершились без ошибки{{ else }}Exited successfully{{ end }}</span><code>{{ if $ru }}2 блокировки{{ else }}2 deadlocks{{ end }}</code></li>
+    <li><strong>8/8</strong><span>Format and inspect</span><code>gofmt · go vet</code></li>
+    <li><strong>8/8</strong><span>Build</span><code>go build</code></li>
+    <li><strong>6/8</strong><span>Exited successfully</span><code>2 deadlocks</code></li>
   </ol>
 </figure>
