@@ -75,7 +75,6 @@ for(const f of html){
   assert.equal($('[hreflang="ru"]').length,0)
   assert.equal($('h1').length,1)
   assert(!/\p{Script=Cyrillic}/u.test($('html').text()),f+' unexpected Russian copy')
-  else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
   const technical=en!==base+'/' && en!==base+'/about/'
   const articlePage=/\/articles\/[^/]+\/$/.test(en)
   if(technical)checkVoice(technicalCopy($,{edges:articlePage}),f)

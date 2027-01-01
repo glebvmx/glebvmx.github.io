@@ -83,6 +83,8 @@ jobs:
           tar -xzf hugo_extended_0.145.0_linux-amd64.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: npm ci && npx playwright install --with-deps chromium
+      - name: Check script syntax before rendering
+        run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Render once and pin the original files
         shell: bash
         run: |
@@ -129,23 +131,7 @@ jobs:
             git restore data/releases.json
           fi
       - run: npm run lint
-      - name: Run site tests and report failing source locations
-        shell: bash
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/site-test.log"
-          for file in scripts/*.mjs; do
-            node --check "$file" || { echo "::error file=$file::Invalid module syntax"; exit 1; }
-          done
-          if npm test 2>&1 | tee "$log"; then exit 0; fi
-          # Keep annotations limited to repository paths and line numbers.
-          grep -Eo 'scripts/[a-zA-Z0-9._-]+\.mjs:[0-9]+(:[0-9]+)?' "$log" | sort -u |
-            while IFS=: read -r file line column; do
-              echo "::error file=$file,line=$line,col=${column:-1}::Site test failed"
-            done || true
-          grep -Eo '[A-Za-z]+Error|ERR_[A-Z_]+|not ok [0-9]+' "$log" | sort -u |
-            while read -r kind; do echo "::error::$kind"; done || true
-          exit 1
+      - run: npm test
       - name: Verify Schema.org classes and property domains
         run: |
           curl --retry 3 -fsSL https://schema.org/version/latest/schemaorg-current-https.jsonld -o "$RUNNER_TEMP/vocabulary.json"
