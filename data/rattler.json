@@ -192,28 +192,6 @@
       }
     },
     {
-      "repo": "rattler-bgp",
-      "sha": "90788a9294456b451a3af5954b04b24c59bfaaca",
-      "release": "",
-      "ci": null,
-      "status": "Planned",
-      "links": [
-        {
-          "path": "PROOFS.md",
-          "en": "Open obligations",
-          "ru": "Открытые обязательства"
-        }
-      ],
-      "en": {
-        "result": "BGP route policy verification is planned.",
-        "limit": "The draft fails verification. No implementation guarantee is claimed."
-      },
-      "ru": {
-        "result": "Планируется проверка политик маршрутизации BGP.",
-        "limit": "Черновик не проходит проверку. Доказанных гарантий для реализации нет."
-      }
-    },
-    {
       "repo": "rattle-acl-engine",
       "sha": "2c340ac989eb2a3637f65e09aaf65059881f6342",
       "release": "v0.0.16",

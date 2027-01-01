@@ -229,25 +229,19 @@ for(const f of html){
   if(project?.[1]==='rattler'){
     const rows=$('.verification tbody tr')
     assert.deepEqual(rows.map((_,row)=>row.attribs.id).get(),[
-      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattler-bgp','rattle-acl-engine','rattle-rnd'
+      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattle-acl-engine','rattle-rnd'
     ])
     assert.deepEqual($('.status-key dt').map((_,el)=>$(el).text()).get(),['Verified','Partial','Experimental','Planned'])
     for(const row of rows){
       const slug=row.attribs.id
-      const planned=slug==='rattler-bgp'
       const links=$(row).find('td a').map((_,a)=>a.attribs.href).get()
       const prefix='https://github.com/glebvmx/'+slug
       const proofs=links.filter(url=>url.startsWith(prefix+'/blob/'))
       assert(proofs.length && proofs.every(url=>/\/blob\/[0-9a-f]{40}\//.test(url)),slug)
       assert.equal(new Set(proofs.map(url=>url.split('/')[6])).size,1)
-      assert.equal($(row).find('strong').first().text(),planned?'Planned':'Verified')
-      if(planned){
-        assert.equal(links.length,1)
-        assert(proofs[0].endsWith('/PROOFS.md'))
-      }else{
-        assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
-        assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
-      }
+      assert.equal($(row).find('strong').first().text(),'Verified')
+      assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
+      assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
     }
     assert.equal($('#rattler-arp strong').last().text(),'Partial')
     const language=base+'/rattler/'+(lang==='ru'?'ru/':'')

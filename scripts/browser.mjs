@@ -156,7 +156,7 @@ await serve(async()=>{
         }
         if(route.endsWith('/projects/rattler/')){
           const rows=page.locator('.verification tbody tr')
-          assert.equal(await rows.count(),8)
+          assert.equal(await rows.count(),7)
           assert(await rows.evaluateAll((items,mobile)=>items.every(row=>{
             const [project,claim,proofs]=[...row.cells].map(c=>c.getBoundingClientRect())
             return row.scrollWidth<=row.clientWidth+1 && (mobile
