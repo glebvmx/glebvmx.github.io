@@ -1,15 +1,17 @@
 ---
-title: "Rattler Lang"
-seotitle: "Rattler Lang and formal verification"
-description: "Rattler is an independent fork of Rattle. Its projects use AnTT to verify packet processing and LZ4 decoding. The networking libraries are intended for Rattler NOS."
-short: "Systems programming, packet processing proofs in AnTT and plans for Rattler NOS."
+title: "Qedran"
+seotitle: "Qedran and formal verification"
+description: "Designed for AI. Verified by mathematics. AnTT checks specific properties under stated assumptions. Full compiler correctness remains open."
+short: "AnTT checks specific properties under stated assumptions. Full compiler correctness remains open."
 slugid: "rattler"
 weight: -1
 date: "2026-12-31"
-lastmod: "2026-12-31T18:03:27Z"
+lastmod: "2027-01-01T16:04:00Z"
 tech: ["Systems programming", "AnTT", "Lean 4"]
 related: ["/articles/rattle-decode-into", "/articles/rattle-strict-lz4", "/articles/rattle-lz4-forwarding", "/articles/blood-lz4"]
 ---
+
+Qedran is an independent systems programming language for AI agents derived from Rattle. The project has no official affiliation with Anthropic. Earlier research retains the name Rattler Lang.
 
 ## From a contract to a proof {#contracts}
 
@@ -25,11 +27,11 @@ Six implementation studies use the [preserved Anthropic compiler (control A)](ht
 
 {{< verification >}}
 
-## Rattler NOS integration plan {#hop-nos}
+## Qedran NOS integration plan {#hop-nos}
 
 **Experimental.** The [ARP replay adapter](https://github.com/glebvmx/rattler-arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) reads recorded events and compares proposed actions with a reference. It sends no frames and leaves the neighbor table untouched.
 
-The first planned test for Rattler NOS is to replay the same events on an isolated test system and compare address resolution decisions. Live router integration remains untested.
+The first planned test for Qedran NOS is to replay the same events on an isolated test system and compare address resolution decisions. Live router integration remains untested.
 
 ## On the language site {#reading}
 

@@ -1,6 +1,6 @@
 # Gleb Orlioglo / Глеб Орлиогло
 
-> Senior SRE and Platform Engineer. Maintainer of Rattler Lang and developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. English and Russian editions.
+> Senior SRE and Platform Engineer. Maintainer of Qedran and developer of CLAVIRT and HOP NOS. Research in systems programming, performance optimization and formal verification. English and Russian editions.
 
 - [Home](https://glebvmx.github.io/)
 - [На русском](https://glebvmx.github.io/ru/)
@@ -9,11 +9,13 @@
 - [About the author and the research lab](https://glebvmx.github.io/about/)
 - [Projects](https://glebvmx.github.io/projects/)
 
-## Rattler Lang
+## Qedran
 
-- [Rattler Lang](https://glebvmx.github.io/projects/rattler/) is an independent fork of [Anthropic’s Rattle](https://github.com/anthropics/rattle). Anthropic developed the original compiler and AnTT. Gleb Orlioglo maintains [the fork](https://github.com/glebvmx/rattler).
+Designed for AI. Verified by mathematics. AnTT checks specific properties under stated assumptions. Full compiler correctness remains open.
+
+- [Qedran](https://glebvmx.github.io/projects/rattler/) is an independent language derived from [Anthropic’s Rattle](https://github.com/anthropics/rattle). Anthropic developed the original compiler and AnTT. Gleb Orlioglo maintains [the fork](https://github.com/glebvmx/rattler).
 - [Formal verification](https://glebvmx.github.io/projects/rattler/#verification) links pinned proofs and limits for Ethernet, STP, Lean 4, ARP, IP, IPv4 policies and LZ4. BGP is planned. HOP NOS integration is experimental.
-- [Rattler Lang и формальная верификация](https://glebvmx.github.io/ru/projects/rattler/#verification)
+- [Qedran и формальная верификация](https://glebvmx.github.io/ru/projects/rattler/#verification)
 - [Language site](https://glebvmx.github.io/rattler/)
 - [Сайт языка](https://glebvmx.github.io/rattler/ru/)
 

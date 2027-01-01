@@ -54,7 +54,7 @@ try{
     const card={kind:'info',label:ru?'Инженерия':'Engineering',headline:pageTitle,
       sub:'',link:url.host+url.pathname,detail:''}
     if(!section){
-      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:'Rattler Lang  ·  CLAVIRT  ·  HOP NOS'})
+      Object.assign(card,{kind:'home',label:'glebvmx',headline:pageTitle,sub:$('.role').text(),detail:'Qedran  ·  CLAVIRT  ·  HOP NOS'})
     }else if(section==='articles' && id){
       Object.assign(card,{kind:'article',label:category,headline:title,sub:$('aside a[href*="/projects/"]').first().text().trim(),
         link:url.host+(ru?'/ru/articles/':'/articles/'),detail:$('time').first().text()})
@@ -63,7 +63,7 @@ try{
       Object.assign(card,{kind:'project',label:category,headline:name,sub:subtitle||$('article .stack').text(),
         detail:$('.kicker').text()||$('article small').text()||$('article .links a').last().text().split(' · ')[0]})
     }else{
-      card.sub=section==='about' || section==='projects' ? 'Rattler Lang  ·  CLAVIRT  ·  HOP NOS' : $('.intro').text()
+      card.sub=section==='about' || section==='projects' ? 'Qedran  ·  CLAVIRT  ·  HOP NOS' : $('.intro').text()
     }
     await page.evaluate(async ({kind,label,headline,sub,link,detail})=>{
       const el=s=>document.querySelector(s)
