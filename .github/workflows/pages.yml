@@ -83,6 +83,8 @@ jobs:
           tar -xzf hugo_extended_0.145.0_linux-amd64.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: npm ci && npx playwright install --with-deps chromium
+      - name: Check script syntax before rendering
+        run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Render once and pin the original files
         shell: bash
         run: |

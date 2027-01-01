@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Engineering articles — feed moved</title>
+    <link>https://glebvmx.github.io/blog-ru/</link>
+    <description>Subscription update for readers of the previous feed.</description>
+    <language>en</language>
+    <itunes:new-feed-url>https://glebvmx.github.io/blog-ru/index.xml</itunes:new-feed-url>
+    <item>
+      <title>The Russian articles have moved to a separate blog</title>
+      <link>https://glebvmx.github.io/blog-ru/index.xml</link>
+      <guid isPermaLink="false">glebvmx.github.io/ru/feed-moved</guid>
+      <description>Subscribe at https://glebvmx.github.io/blog-ru/index.xml to keep receiving new articles.</description>
+    </item>
+  </channel>
+</rss>

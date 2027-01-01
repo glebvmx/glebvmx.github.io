@@ -29,7 +29,7 @@ async function checkForwarding(page,js,lang){
     assert.equal(await slider.inputValue(),'56')
   }
   const split=lanes.locator('output[data-split]')
-  const unit=lang==='ru'?'Б':'B'
+  const unit='B'
   const length=sweep.locator('.forward-controls select')
   const base=sweep.locator('output[data-base]'),final=sweep.locator('output[data-final]')
   for(const output of [split,base,final])assert(await output.isVisible())
@@ -91,7 +91,7 @@ await serve(async()=>{
           assert.equal(await page.locator('[data-rs-static] .rs-cells:visible').count(),js?0:2)
           assert(await page.locator('.rs-rates').isVisible())
         }
-        if(route.endsWith(forwardingArticle))await checkForwarding(page,js,route.startsWith('/ru/')?'ru':'en')
+        if(route.endsWith(forwardingArticle))await checkForwarding(page,js,'en')
         if(route.endsWith('/projects/clavirt/')||route.endsWith('/projects/hop-nos/')){
           const diagram=page.locator('figure.architecture svg:visible')
           assert.equal(await diagram.count(),1)
@@ -215,8 +215,8 @@ await serve(async()=>{
           assert.equal(page.url(),origin+expected)
           await page.goto(origin+prefix)
         }
-        assert.equal(await projects.nth(0).locator('small').textContent(),prefix==='/'?'Open source':'Открытый код')
-        assert.equal(await projects.nth(1).locator('small').textContent(),prefix==='/'?'Featured':'Избранное')
+        assert.equal(await projects.nth(0).locator('small').textContent(),'Open source')
+        assert.equal(await projects.nth(1).locator('small').textContent(),'Featured')
         const bounds=await projects.nth(1).boundingBox()
         await projects.nth(1).click({position:{x:12,y:Math.floor(bounds.height/2)}})
         assert.equal(page.url(),origin+prefix+'projects/hop-nos/')
@@ -250,8 +250,14 @@ await serve(async()=>{
       }
       if(js){
         await page.goto(origin+'/')
+        const paper=()=>page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor)
+        const light='rgb(255, 255, 255)', dark='rgb(14, 22, 33)'
+        assert.equal(await paper(),colorScheme==='dark'?dark:light)
         await page.click('#theme')
+        const expectedPaper=colorScheme==='dark'?light:dark
+        assert.equal(await paper(),expectedPaper)
         await page.reload()
+        assert.equal(await paper(),expectedPaper)
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
       }
       await page.goto(origin+forwardingArticle)
@@ -276,7 +282,7 @@ await serve(async()=>{
         assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme==='dark'?'light':'dark')
         assert.equal(await demo.getAttribute('data-accepted'),'false')
         assert.equal(await demo.locator('[data-rs-bytes]').textContent(),'AAAAAAAABCDEF')
-        assert.equal(await demo.locator('[data-rs-result]').textContent(),lang==='ru'?'Strict отклоняет блок':'Strict rejects the block')
+        assert.equal(await demo.locator('[data-rs-result]').textContent(),'Strict rejects the block')
       }
       if(js){
         await demo.locator('[data-rs-tail]').press('ArrowRight')
