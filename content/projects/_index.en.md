@@ -1,6 +1,6 @@
 ---
 title: "Projects"
-description: "Rattler Lang and verified networking research, virtualization and routing platforms, performance measurements and independent forks."
+description: "Qedran and verified networking research, virtualization and routing platforms, performance measurements and independent forks."
 slugid: "_index"
 date: "2026-12-16"
 lastmod: "2026-12-31T08:48:00Z"

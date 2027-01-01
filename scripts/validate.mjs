@@ -18,7 +18,7 @@ const html=files.filter(f=>f.endsWith('.html'))
 const text=f=>fs.readFileSync('public/'+f,'utf8')
 for(const file of moves.keys())assert(files.includes(file),'missing redirect page '+file)
 for(const file of gone)assert(!files.includes(file),'intentionally removed file is back: '+file)
-const removedSlugs=[...new Set([...moves.keys()].map(file=>file.split('/').at(-2)))]
+const removedSlugs=[...new Set([...moves.keys()].filter(file=>file.startsWith("articles/")).map(file=>file.split('/').at(-2)))]
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
@@ -40,7 +40,7 @@ const modelCards=new Set([
 function check(raw,from){
   const url=new URL(raw,from)
   assert.equal(url.protocol,'https:')
-  if(url.origin!==base || /^\/(ctx|llm-bench|rattler)\//.test(url.pathname)){
+  if(url.origin!==base || /^\/(ctx|llm-bench|rattler|blog-ru)\//.test(url.pathname)){
     const study=from===base+'/articles/evaluating-llms/' || from===base+'/ru/articles/evaluating-llms/'
     assert(['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
     url.hash=''
@@ -70,8 +70,9 @@ for(const f of html){
   assert.equal($('figure.capture,.transcript').length,0,f+' contains a console capture')
   const url=base+'/'+f.replace(/index\.html$/,'')
   const en=url.replace(base+'/ru/',base+'/')
-  const lang=url===en?'en':'ru'
+  const lang='en'
   assert.equal($('html').attr('lang'),lang)
+  assert.equal($('[hreflang="ru"]').length,0)
   assert.equal($('h1').length,1)
   if(lang==='en')assert(!/[А-Яа-яЁё]/.test($('main').text()),f+' unexpected Russian copy')
   else assert(!/Resilient by Design|Routing|On this page|Open source|Closed source/.test($('main').text()),f+' untranslated labels')
@@ -90,7 +91,7 @@ for(const f of html){
   }
   assert.equal($('link[rel=canonical]').attr('href'),url)
   assert.equal($('img:not([alt])').length,0)
-  for(const [l,h] of Object.entries({en,ru:en.replace(base,base+'/ru'),'x-default':en})){
+  for(const [l,h] of Object.entries({en,'x-default':en})){
     assert.equal($('link[hreflang="'+l+'"]').attr('href'),h)
   }
   for(const [s,v] of [[titles,$('title').text()],[descriptions,$('meta[name=description]').attr('content')]]){
@@ -129,7 +130,7 @@ for(const f of html){
   const person=nodes.get(personId), website=nodes.get(websiteId)
   assert.equal(person['@type'],'Person')
   assert.equal(person.name,'Gleb Orlioglo')
-  assert.deepEqual(person.alternateName,['Глеб Орлиогло','glebvmx'])
+  assert.deepEqual(person.alternateName,['glebvmx'])
   assert.deepEqual(person.sameAs,['https://github.com/glebvmx'])
   assert.equal(person.url,base+'/')
   assert.equal(website['@type'],'WebSite')
@@ -229,25 +230,19 @@ for(const f of html){
   if(project?.[1]==='rattler'){
     const rows=$('.verification tbody tr')
     assert.deepEqual(rows.map((_,row)=>row.attribs.id).get(),[
-      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattler-bgp','rattle-acl-engine','rattle-rnd'
+      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattle-acl-engine','rattle-rnd'
     ])
     assert.deepEqual($('.status-key dt').map((_,el)=>$(el).text()).get(),['Verified','Partial','Experimental','Planned'])
     for(const row of rows){
       const slug=row.attribs.id
-      const planned=slug==='rattler-bgp'
       const links=$(row).find('td a').map((_,a)=>a.attribs.href).get()
       const prefix='https://github.com/glebvmx/'+slug
       const proofs=links.filter(url=>url.startsWith(prefix+'/blob/'))
       assert(proofs.length && proofs.every(url=>/\/blob\/[0-9a-f]{40}\//.test(url)),slug)
       assert.equal(new Set(proofs.map(url=>url.split('/')[6])).size,1)
-      assert.equal($(row).find('strong').first().text(),planned?'Planned':'Verified')
-      if(planned){
-        assert.equal(links.length,1)
-        assert(proofs[0].endsWith('/PROOFS.md'))
-      }else{
-        assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
-        assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
-      }
+      assert.equal($(row).find('strong').first().text(),'Verified')
+      assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
+      assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
     }
     assert.equal($('#rattler-arp strong').last().text(),'Partial')
     const language=base+'/rattler/'+(lang==='ru'?'ru/':'')
@@ -289,7 +284,8 @@ for(const f of html){
 }
 assert.equal(files.filter(f=>f.startsWith('evidence/')).length,0)
 assert(!files.some(f=>f.startsWith('rattler/')))
-for(const prefix of ['/','/ru/'])assert(urls.has(base+prefix+'projects/rattler/'))
+assert(urls.has(base+'/projects/rattler/'))
+assert(![...urls].some(url=>url.startsWith(base+'/ru/')))
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))
 checkVoice(text('llms.txt').replace(/https?:\/\/\S+/g,''),'llms.txt')
@@ -300,18 +296,15 @@ const xml=f=>{
   return new XMLParser().parse(text(f))
 }
 const map=new Set()
-for(const m of xml('sitemap.xml').sitemapindex.sitemap){
-  check(m.loc,base)
-  for(const item of xml(new URL(m.loc).pathname.slice(1)).urlset.url){
-    assert(item.loc.startsWith(new URL('.',m.loc).href),item.loc+' outside '+m.loc)
-    assert(!map.has(item.loc))
-    map.add(item.loc)
-    assert(item.lastmod)
-  }
+for(const item of xml('sitemap.xml').urlset.url){
+  check(item.loc,base)
+  assert(!map.has(item.loc))
+  map.add(item.loc)
+  assert(item.lastmod)
 }
 assert.deepEqual(map,urls)
 checkRobots(text('robots.txt'),base)
-for(const f of ['index.xml','ru/index.xml']){
+for(const f of ['index.xml']){
   const channel=xml(f).rss.channel
   const items=channel.item
   checkVoice([channel,...items].flatMap(i=>[i.title,i.description]).join(' '),f)

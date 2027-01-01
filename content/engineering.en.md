@@ -1,6 +1,6 @@
 ---
 title: "Engineering"
-description: "Safe retries, recovery after partial failures and the assumptions behind proofs of network behavior in Rattler."
+description: "Safe retries, recovery after partial failures and the assumptions behind proofs of network behavior in Qedran."
 slugid: "engineering"
 date: "2026-12-16"
 lastmod: "2026-12-31T08:48:00Z"

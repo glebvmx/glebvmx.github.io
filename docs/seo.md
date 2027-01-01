@@ -6,9 +6,9 @@ Use the exact URL prefix `https://glebvmx.github.io/`. The hosted site controls 
 
 1. Add the URL prefix in [Google Search Console](https://search.google.com/search-console/). Choose HTML tag verification and copy only its public content value into `params.verification.google-site-verification` in `hugo.toml`.
 2. Add the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Import a verified Search Console property if offered, or use meta verification. Set `msvalidate` to the public content value for `msvalidate.01`.
-3. Add the same HTTPS property in [Яндекс Вебмастере](https://webmaster.yandex.ru/). Follow the [HTML verification instructions](https://yandex.ru/support/webmaster/ru/service/rights) and set `yandex-verification`.
+3. Add the same HTTPS property in [Yandex Webmaster](https://webmaster.yandex.ru/). Follow the [HTML verification instructions](https://yandex.ru/support/webmaster/ru/service/rights) and set `yandex-verification`.
 4. Deploy the three configured values through a PR. Check the live homepage source, complete verification in each console and retain the public tags. Keep passwords, API keys and session credentials out of the site.
-5. Submit [the sitemap index](https://glebvmx.github.io/sitemap.xml) in each console. Confirm the English map at `/sitemap-en.xml` and Russian map at `/ru/sitemap.xml` can be fetched and processed. Keep the default language map at the site root so all listed URLs fall under its directory. Record processing errors separately from the number of indexed URLs.
+5. Submit [the sitemap](https://glebvmx.github.io/sitemap.xml) in each console. Confirm the English sitemap can be fetched and processed. Keep the default language map at the site root so all listed URLs fall under its directory. Record processing errors separately from the number of indexed URLs.
 
 ## Checking discovery
 
@@ -28,12 +28,12 @@ The CLAVIRT developer alpha links to the public Go source and Apache-2.0 license
 
 ## Adding a project
 
-The bilingual research pages live under `/projects/rattler/` and `/ru/projects/rattler/`. Keep `/rattler/` external. Use `data/rattler.json` for proof revisions, check runs, scope and status definitions. The fork lists Gleb Orlioglo as maintainer and links to Anthropic’s original work.
+The English research page lives under `/projects/rattler/`. Keep `/rattler/` external. Use `data/rattler.json` for proof revisions, check runs, scope and status definitions. The fork lists Gleb Orlioglo as maintainer and links to Anthropic’s original work.
 
-1. Copy an English and Russian pair in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.
+1. Copy an English article in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Use a distinct heading, description and body per locale. Add a corresponding icon to the icon partial.
 2. For a public release, verify repository ownership, source authority, license, implementation language, docs, report and release URLs. Extend the allowlist in `scripts/releases.mjs`, seed the verified record and adapt the software schema to the project's language and license. Keep unreleased projects to approved design goals.
 3. Choose durable primary sources. Link the project and relevant articles in both directions. Update the public reading list and any project smoke targets.
-4. Run all checks in the README. Confirm the English and Russian canonicals, alternates, generated image and graph. After deployment use the [Schema.org validator](https://validator.schema.org/) and inspect each new URL in the consoles. Rich-result eligibility is separate from JSON-LD validity.
+4. Run all checks in the README. Confirm the English canonical URLs, alternates, generated image and graph. After deployment use the [Schema.org validator](https://validator.schema.org/) and inspect each new URL in the consoles. Rich-result eligibility is separate from JSON-LD validity.
 
 ## Removed pages and redirects
 
