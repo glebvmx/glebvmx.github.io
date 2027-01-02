@@ -108,11 +108,10 @@ await serve(async()=>{
         }
         if(['/','/ru/','/projects/','/ru/projects/'].includes(route)){
           const directory=page.locator('.research')
-          const own=['artex','rattle-registry']
-          assert.deepEqual(await directory.locator('strong a').evaluateAll(links=>links.map(a=>a.href)),own.map(name=>'https://github.com/glebvmx/'+name))
-          for(const parent of ['papaonlegs/rattle-registry','BaaRai/ARTEX']){
-            assert(await directory.locator('a[href="https://github.com/'+parent+'"]').isVisible())
-          }
+          assert.deepEqual(await directory.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+            'https://github.com/glebvmx/artex','https://github.com/BaaRai/ARTEX'
+          ])
+          for(const link of await directory.locator('a').all())assert(await link.isVisible())
           const prefix=route.startsWith('/ru/')?'/ru/':'/'
           const repo='https://github.com/glebvmx/'
           const external=['blood-lz4','gitlab-restic-drive']

@@ -6,7 +6,7 @@ short: "AnTT checks specific properties under stated assumptions. Full compiler 
 slugid: "qedran"
 weight: -1
 date: "2026-12-31"
-lastmod: "2027-01-02T10:26:00Z"
+lastmod: "2027-01-02T12:18:00Z"
 tech: ["Systems programming", "AnTT", "Lean 4"]
 related: ["/articles/rattle-decode-into", "/articles/rattle-strict-lz4", "/articles/rattle-lz4-forwarding", "/articles/blood-lz4"]
 ---
@@ -27,15 +27,17 @@ Six implementation studies use the [preserved Anthropic compiler (control A)](ht
 
 {{< verification >}}
 
-## Qedran NOS integration plan {#hop-nos}
+## Qedran NOS in the lab {#hop-nos}
 
-[Qedran NOS](https://github.com/glebvmx/qedran-nos) is an experimental two-port router. The [BGP](https://github.com/glebvmx/bgp), [OSPF](https://github.com/glebvmx/ospf) and [BFD](https://github.com/glebvmx/bfd) projects describe planned protocol support. The proofs above cover specific library operations only.
+[Qedran NOS](https://github.com/glebvmx/qedran-nos) runs in an isolated QEMU guest with two Ethernet ports. Its [packet worker](https://github.com/glebvmx/qedran-nos/blob/595056dac116afce12a01086a051eee498b93810/replay/engine/src/main.rt) parses Ethernet frames, handles ARP messages and looks up IP prefixes. Go manages the neighbor table and queues packets while an address is unresolved.
 
-**Experimental.** The [ARP replay adapter](https://github.com/glebvmx/arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) reads recorded events and compares proposed actions with a reference. It sends no frames and leaves the neighbor table untouched.
+The [IPv4 lab results](https://github.com/glebvmx/qedran-nos/blob/595056dac116afce12a01086a051eee498b93810/lab/RESULTS.md) describe the integration tests. The library proofs cover individual operations. The driver, queue and complete forwarding path remain outside their scope.
 
-The first planned test for Qedran NOS is to replay the same events on an isolated test system and compare address resolution decisions. Live router integration remains untested.
+The [ARP replay adapter](https://github.com/glebvmx/arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/CORE.md) compares recorded events offline. [BGP](https://github.com/glebvmx/bgp), [OSPF](https://github.com/glebvmx/ospf) and [BFD](https://github.com/glebvmx/bfd) are planned.
 
-## Earlier language articles {#reading}
+## Language guide and research {#reading}
+
+Try the queue example in the [Qedran language guide](https://qedran.dev/guide). The [parallel MIR proposal](https://github.com/glebvmx/qedran/blob/main/ROADMAP.md#parallel-mir-generation) asks whether the compiler can generate its intermediate representation faster while producing exactly the same bytes. Single-threaded replay remains the reference.
 
 - [How the language works](https://qedran.dev/articles/overview)
 - [Language design and verification compared with Rust](https://qedran.dev/articles/language-design)

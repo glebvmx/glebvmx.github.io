@@ -3,7 +3,7 @@ title: "About the author"
 description: "I’m Gleb Orlioglo, a Senior SRE, Platform Engineer and maintainer of Qedran. My work focuses on Linux, virtualization and networking."
 slugid: "about"
 date: "2026-12-16"
-lastmod: "2026-12-31T08:48:00Z"
+lastmod: "2027-01-02T12:18:00Z"
 ---
 
 ## Engineering practice {#how-to-read-the-projects}
@@ -22,4 +22,4 @@ The LZ4 experiments started with two questions. Why did a decoder slow down when
 
 ## Open source {#public-sources}
 
-I built [CTX](/projects/ctx/) to preserve engineering decisions across independent agent sessions. [LLM Bench](/projects/llm-bench/) evaluates how models handle infrastructure tasks. The [project directory](/projects/) links to the repositories, measurements and forks.
+I built [CTX](/projects/ctx/) to preserve engineering decisions across independent agent sessions. [LLM Bench](/projects/llm-bench/) evaluates how models handle infrastructure tasks. The [project directory](/projects/) links to source code and measurements.
