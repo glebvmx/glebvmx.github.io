@@ -17,8 +17,8 @@
         {{ $repo := printf "%s/%s" site.Params.github .repo }}
         {{ $pin := printf "%s/blob/%s/" $repo .sha }}
         {{ $copy := index . $lang }}
-        <tr id="{{ .repo }}">
-          <th scope="row"><a href="{{ $repo }}">{{ .repo }}</a>
+        <tr id="{{ .anchor | default .repo }}">
+          <th scope="row"{{ with .anchor }} id="{{ $id }}"{{ end }}><a href="{{ $repo }}">{{ .repo }}</a>
             {{ with .release }}<a href="{{ $repo }}/releases/tag/{{ . }}">{{ . }}</a>{{ else }}—{{ end }}
           </th>
           <td><strong lang="en">{{ .status }}</strong> {{ $copy.result }}

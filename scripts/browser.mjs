@@ -65,7 +65,7 @@ await serve(async()=>{
   const browser=await chromium.launch()
   try{
     let errors=0
-    for(const [name,width,height,colorScheme,js] of [['desktop',1440,980,'light',true],['laptop',1024,768,'light',false],['tablet',768,1024,'dark',false],['mobile',390,844,'dark',true],['small',320,650,'light',false]]){
+    for(const [name,width,height,colorScheme,js] of [['desktop',1440,980,'light',true],['laptop',1024,768,'light',false],['tablet',768,1024,'dark',false],['phone',430,932,'light',true],['mobile',390,844,'dark',true],['small',320,650,'light',false]]){
       const context=await browser.newContext({viewport:{width,height},colorScheme,javaScriptEnabled:js})
       const page=await context.newPage()
       for(const route of paths){
@@ -120,7 +120,7 @@ await serve(async()=>{
           assert(await feature.locator('img').evaluate(img=>img.complete && img.naturalWidth>0))
           assert.deepEqual(await feature.locator('a').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[
             prefix+'projects/rattler/','https://github.com/anthropics/rattle',prefix+'projects/rattler/#verification',
-            'https://glebvmx.github.io/rattler'+prefix,repo+'rattler'
+            'https://qedran.dev/',repo+'rattler'
           ])
           if(route===prefix){
             const dates=await page.locator('.all-posts .post:visible time').evaluateAll(items=>items.map(t=>t.dateTime))

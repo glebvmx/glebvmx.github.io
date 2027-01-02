@@ -3,6 +3,7 @@
   <h1>{{ .Title }}</h1><p class="intro">{{ .Description }}</p>
   {{ if eq .Section "projects" }}
     {{ partial "rattler.html" . }}
+    <h2 class="catalog-title">{{ (index site.Data.ui site.Language.Lang).other }}</h2>
     {{ partial "projects.html" . }}
     <div class="research">{{ .Content }}</div>
   {{ else }}

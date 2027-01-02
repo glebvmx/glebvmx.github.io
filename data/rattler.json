@@ -1,7 +1,7 @@
 {
   "repo": "https://github.com/glebvmx/rattler",
   "upstream": "https://github.com/anthropics/rattle",
-  "site": "https://glebvmx.github.io/rattler/",
+  "site": "https://qedran.dev/",
   "statuses": [
     {
       "name": "Verified",
@@ -22,7 +22,7 @@
   ],
   "studies": [
     {
-      "repo": "rattler-switch",
+      "repo": "l2-switch",
       "sha": "fc489b89c1743c26d6d8993af1f19496a25aa110",
       "release": "v0.1.11",
       "ci": "52820612299",
@@ -40,10 +40,11 @@
       "en": {
         "result": "The Ethernet bridge sends one copy per eligible port and enforces VLAN membership and port isolation.",
         "limit": "The controller supplies link state. The proof assumes valid port settings."
-      }
+      },
+      "anchor": "rattler-switch"
     },
     {
-      "repo": "rattler-stp",
+      "repo": "stp",
       "sha": "d36007bd3e5a797e890fcc9c6672adee6c872787",
       "release": "v0.10.0",
       "ci": "52816863451",
@@ -65,10 +66,11 @@
       "en": {
         "result": "After one tree link fails, a spare can restore connectivity without a cycle in the STP/RSTP model.",
         "limit": "The remaining links form a forest. One spare crosses the cut, port roles stabilize and events arrive on time."
-      }
+      },
+      "anchor": "rattler-stp"
     },
     {
-      "repo": "rattler-lean",
+      "repo": "stp-lean",
       "sha": "744059234d12c67db95a933be5cd2a589577a6d8",
       "release": "v0.1.0",
       "ci": "52831812836",
@@ -90,10 +92,11 @@
       "en": {
         "result": "Lean 4 and AnTT independently bound the number of successful deliveries until the static STP queues drain and recover the final path rank.",
         "limit": "Requires a certified path and local delivery rules. Timers, failures and restarts are outside the model."
-      }
+      },
+      "anchor": "rattler-lean"
     },
     {
-      "repo": "rattler-arp",
+      "repo": "arp",
       "sha": "f00cf0a32f7324e5e030bff1f61a915fbd56cf78",
       "release": "v0.9.1",
       "ci": "52837913747",
@@ -120,10 +123,11 @@
         "result": "Encoding and decoding a 28-byte ARP message preserves its fields. The indexed cache reproduces the linear cache’s state and actions.",
         "limit": "For variable widths, proofs cover sizes and field boundaries. Tests cover the full round trip."
       },
-      "coverage": "Partial"
+      "coverage": "Partial",
+      "anchor": "rattler-arp"
     },
     {
-      "repo": "rattler-ip",
+      "repo": "ip-prefix",
       "sha": "611a1ca292c5351f62732418ceba5be52feb767c",
       "release": "v0.6.0",
       "ci": "52809013511",
@@ -149,10 +153,11 @@
       "en": {
         "result": "Routing selects the longest matching prefix. Reassembly restores the original IPv4 or IPv6 packet in any arrival order.",
         "limit": "Fragmentation must succeed and every fragment must arrive exactly once, unchanged."
-      }
+      },
+      "anchor": "rattler-ip"
     },
     {
-      "repo": "rattle-acl-engine",
+      "repo": "acl-engine",
       "sha": "2c340ac989eb2a3637f65e09aaf65059881f6342",
       "release": "v0.0.16",
       "ci": "52922903918",
@@ -174,7 +179,8 @@
       "en": {
         "result": "AnTT checks that an IPv4 policy change respects the specified constraints or validates a counterexample packet.",
         "limit": "Covers normalized TCP, UDP and ICMP packets. An unknown verdict gives no guarantee."
-      }
+      },
+      "anchor": "rattle-acl-engine"
     },
     {
       "repo": "rattle-rnd",

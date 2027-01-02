@@ -69,5 +69,12 @@
 {{ if and (not .IsHome) (not $err) }}<nav class="crumb" aria-label="{{ $u.crumb }}">{{ range .Ancestors.Reverse }}<a href="{{ .RelPermalink }}">{{ if .IsHome }}{{ $u.home }}{{ else }}{{ .Title }}{{ end }}</a><span>/</span>{{ end }}{{ .Title }}</nav>{{ end }}
 {{ block "main" . }}{{ end }}
 </main>
-<footer><div class="wrap"><span>© glebvmx</span> <a href="{{ site.Params.github }}">GitHub {{ partial "icon.html" "out" }}</a><a href="{{ site.Home.RelPermalink }}index.xml">RSS</a></div></footer>
+<footer>
+  <div class="wrap">
+    <span>© Gleb Orlioglo</span>
+    <a href="{{ site.Data.rattler.site }}">Qedran</a>
+    <a href="{{ site.Params.github }}">GitHub profile {{ partial "icon.html" "out" }}</a>
+    <a href="{{ site.Home.RelPermalink }}index.xml">RSS</a>
+  </div>
+</footer>
 </body></html>

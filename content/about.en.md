@@ -16,7 +16,7 @@ In CLAVIRT, the question comes up when a virtual machine moves between hosts. Th
 
 ## Independent research lab {#research}
 
-My main research project is [Qedran](/projects/rattler/), an independent language derived from Anthropic’s Rattle. A switch makes the problem concrete. How can a proof show that only eligible ports receive a frame? For [IPv4 policies](/projects/rattler/#rattle-acl-engine), a counterexample can show exactly which packet a new rule would let through.
+My main research project is [Qedran](/projects/rattler/), an independent language derived from Anthropic’s Rattle. A switch makes the problem concrete. How can a proof show that only eligible ports receive a frame? For [IPv4 policies](/projects/rattler/#acl-engine), a counterexample can show exactly which packet a new rule would let through.
 
 The LZ4 experiments started with two questions. Why did a decoder slow down when [copying from just 56 bytes back](/articles/blood-lz4/)? How can it [reuse an output buffer](/articles/rattle-decode-into/) and still return the same bytes?
 
