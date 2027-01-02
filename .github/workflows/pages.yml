@@ -27,6 +27,9 @@ concurrency:
 
 jobs:
   delivery:
+    permissions:
+      actions: read
+      contents: read
     if: github.event_name == 'workflow_dispatch' && inputs.source != '' && inputs.prepare == '' && github.ref_type == 'branch' && github.ref_name != 'main' && github.actor == 'glebvmx'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -45,6 +48,42 @@ jobs:
           name: delivery-check-${{ github.sha }}
           path: delivery/archive.sha256
           if-no-files-found: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '18459225699'
+          run-id: '53280648303'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pinned
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Inspect the original r27 site without building or publishing
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find "$RUNNER_TEMP/pinned" -type f)
+          test "${#files[@]}" = 1
+          echo "9c5ac7981a3b2d98f0be775141fd0703510b0678d8894ada424d2a02c1735ee0  ${files[0]}" | sha256sum -c -
+          unzip -oq "${files[0]}"
+          bash scripts/restore.sh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: 22.16.0
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Report the failing validation
+        run: |
+          set -eo pipefail
+          for cmd in "npm run lint" "npm test"; do
+            if ! $cmd >"$RUNNER_TEMP/results" 2>&1; then
+              python3 - <<'REPORT'
+          import os, pathlib, re
+          lines = pathlib.Path(os.environ['RUNNER_TEMP'], 'results').read_text().splitlines()
+          for line in lines[-32:]:
+              line = re.sub(r'[^a-zA-Z0-9 ._/:+=>()#-]', ' ', line).strip()
+              if line:
+                  print('::error::' + line[:180])
+          REPORT
+              exit 1
+            fi
+          done
   prepare:
     if: github.event_name == 'workflow_dispatch' && inputs.prepare != '' && github.ref_type == 'branch' && github.ref_name != 'main' && github.actor == 'glebvmx'
     runs-on: ubuntu-24.04
