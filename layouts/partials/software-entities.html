@@ -6,9 +6,9 @@
 {{- $slug := $project.Params.slugid -}}
 {{- $nodes := slice -}}
 {{- $app := dict -}}
-{{- if eq $slug "rattler" -}}
-  {{- $original := dict "@type" "SoftwareSourceCode" "name" "Rattle" "codeRepository" site.Data.rattler.upstream "author" (dict "@type" "Organization" "name" "Anthropic") -}}
-  {{- $app = dict "@type" "SoftwareSourceCode" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "codeRepository" site.Data.rattler.repo "sameAs" site.Data.rattler.site "alternateName" "Rattler" "maintainer" .person "isBasedOn" $original -}}
+{{- if eq $slug "qedran" -}}
+  {{- $original := dict "@type" "SoftwareSourceCode" "name" "Rattle" "codeRepository" site.Data.qedran.upstream "author" (dict "@type" "Organization" "name" "Anthropic") -}}
+  {{- $app = dict "@type" "SoftwareSourceCode" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "codeRepository" site.Data.qedran.repo "sameAs" site.Data.qedran.site "maintainer" .person "isBasedOn" $original -}}
 {{- else -}}
 {{- $app = dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $url) "url" $url "name" $project.Title "author" .person "creator" .person -}}
 {{- if in (slice "clavirt" "hop-nos") $slug -}}

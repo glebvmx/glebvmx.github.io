@@ -11,8 +11,8 @@
 
 Designed for AI. Verified by mathematics. AnTT checks specific properties under stated assumptions. Full compiler correctness remains open.
 
-- [Qedran](https://glebvmx.github.io/projects/rattler/) is an independent language derived from [Anthropic’s Rattle](https://github.com/anthropics/rattle). Anthropic developed the original compiler and AnTT. Gleb Orlioglo maintains [the fork](https://github.com/glebvmx/rattler).
-- [Formal verification](https://glebvmx.github.io/projects/rattler/#verification) links pinned proofs and limits for Ethernet, STP, Lean 4, ARP, IP, IPv4 policies and LZ4. Qedran NOS event replay is planned. Live router integration remains untested.
+- [Qedran](https://glebvmx.github.io/projects/qedran/) is an independent language derived from [Anthropic’s Rattle](https://github.com/anthropics/rattle). Anthropic developed the original compiler and AnTT. Gleb Orlioglo maintains [the fork](https://qedran.dev/source).
+- [Formal verification](https://glebvmx.github.io/projects/qedran/#verification) links pinned proofs and limits for Ethernet, STP, Lean 4, ARP, IP, IPv4 policies and LZ4. Qedran NOS event replay is planned. Live router integration remains untested.
 - [Qedran website](https://qedran.dev/)
 
 - [rattle-rnd](https://github.com/glebvmx/rattle-rnd) includes an LZ4 decoder and AnTT proofs for output buffer reuse.

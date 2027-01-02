@@ -77,7 +77,7 @@ await serve(async()=>{
           console.error('Overflow',name,route)
           errors++
         }
-        if(['/','/ru/','/projects/','/ru/projects/','/projects/rattler/','/ru/projects/rattler/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
+        if(['/','/ru/','/projects/','/ru/projects/','/projects/qedran/','/ru/projects/qedran/','/projects/ctx/','/ru/articles/why-ctx/','/articles/rattle-decode-into/','/ru/articles/rattle-decode-into/',strictArticle,'/ru'+strictArticle,forwardingArticle,'/ru'+forwardingArticle].includes(route)){
           await page.screenshot({path:'reports/'+name+route.replaceAll('/','-')+'view.png',fullPage:true})
         }
         if(route.endsWith('/articles/evaluating-llms/')){
@@ -116,18 +116,18 @@ await serve(async()=>{
           const prefix=route.startsWith('/ru/')?'/ru/':'/'
           const repo='https://github.com/glebvmx/'
           const external=['blood-lz4','gitlab-restic-drive']
-          const feature=page.locator('.rattler-feature')
+          const feature=page.locator('.qedran-feature')
           assert(await feature.locator('img').evaluate(img=>img.complete && img.naturalWidth>0))
           assert.deepEqual(await feature.locator('a').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[
-            prefix+'projects/rattler/','https://github.com/anthropics/rattle',prefix+'projects/rattler/#verification',
-            'https://qedran.dev/',repo+'rattler'
+            prefix+'projects/qedran/','https://github.com/anthropics/rattle',prefix+'projects/qedran/#verification',
+            'https://qedran.dev/','https://qedran.dev/source'
           ])
           if(route===prefix){
             const dates=await page.locator('.all-posts .post:visible time').evaluateAll(items=>items.map(t=>t.dateTime))
             assert.equal(dates.length,6)
             assert.deepEqual(dates,[...dates].sort())
             assert.deepEqual(await page.locator('.directory > section').evaluateAll(items=>items.map(s=>s.className)),
-              ['rattler-feature','','all-posts','research',''])
+              ['qedran-feature','','all-posts','research',''])
           }
           const titles=page.locator('.project-title')
           assert.deepEqual(await titles.allTextContents(),['CLAVIRT','HOP NOS','Blood LZ4','GitLab Restic Drive','CTX','LLM Bench'])
@@ -154,7 +154,7 @@ await serve(async()=>{
           assert(await titles.first().evaluate(a=>a===document.activeElement))
           await page.evaluate(()=>window.scrollTo(0,0))
         }
-        if(route.endsWith('/projects/rattler/')){
+        if(route.endsWith('/projects/qedran/')){
           const rows=page.locator('.verification tbody tr')
           assert.equal(await rows.count(),7)
           assert(await rows.evaluateAll((items,mobile)=>items.every(row=>{
@@ -196,11 +196,16 @@ await serve(async()=>{
           await page.waitForURL(origin+path+'#'+section,{timeout:7000})
         }
       }
+      if(js){
+        await page.goto(origin+'/projects/rattler/#rattler-ip')
+        await page.waitForURL(origin+'/projects/qedran/#ip-prefix',{timeout:7000})
+        assert.equal(await page.locator('tr#ip-prefix th a').first().getAttribute('href'),'https://github.com/glebvmx/ip-prefix')
+      }
       for(const prefix of ['/']){
         await page.goto(origin+prefix)
         assert(await page.locator('.identity img').evaluate(img=>img.complete && img.naturalWidth>0))
-        await page.locator('.rattler-feature .links a').first().press('Enter')
-        assert.equal(page.url(),origin+prefix+'projects/rattler/#verification')
+        await page.locator('.qedran-feature .links a').first().press('Enter')
+        assert.equal(page.url(),origin+prefix+'projects/qedran/#verification')
         assert.equal(await page.locator('.tools [hreflang]').count(),0)
         await page.goto(origin+prefix)
         const projects=page.locator('.project')

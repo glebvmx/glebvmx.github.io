@@ -1,8 +1,8 @@
 {{ $u := index site.Data.ui site.Language.Lang }}
-{{ $r := site.Data.rattler }}
-{{ $page := site.GetPage "/projects/rattler" }}
+{{ $r := site.Data.qedran }}
+{{ $page := site.GetPage "/projects/qedran" }}
 {{ $logo := resources.Get "qedran.svg" }}
-<section class="rattler-feature" id="verification">
+<section class="qedran-feature" id="verification">
   <img src="{{ $logo.RelPermalink }}" width="144" height="144" alt="">
   <div>
     <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>

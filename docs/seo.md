@@ -28,7 +28,7 @@ The CLAVIRT developer alpha links to the public Go source and Apache-2.0 license
 
 ## Adding a project
 
-The English research page lives under `/projects/rattler/`. Keep `/rattler/` external. Use `data/rattler.json` for proof revisions, check runs, scope and status definitions. The fork lists Gleb Orlioglo as maintainer and links to Anthropic’s original work.
+The English research page lives under `/projects/qedran/`. Use `data/qedran.json` for proof revisions, check runs, scope and status definitions. The fork lists Gleb Orlioglo as maintainer and links to Anthropic’s original work.
 
 1. Copy an English article in `content/projects/`. Choose one shared slug, title, card order, concise summaries, a technology list and related reading. Write the heading, description and body in English. Add a corresponding icon to the icon partial.
 2. For a public release, verify repository ownership, source authority, license, implementation language, docs, report and release URLs. Extend the allowlist in `scripts/releases.mjs`, seed the verified record and adapt the software schema to the project's language and license. Keep unreleased projects to approved design goals.

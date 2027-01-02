@@ -16,7 +16,7 @@
       <div class="byline"><a href="{{ "about/" | relLangURL }}">{{ site.Title }}</a> · {{ $u.published }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time> · {{ .ReadingTime }} {{ $u.minRead }}{{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }} · {{ $u.updated }} {{ .Lastmod | time.Format ":date_medium" }}{{ end }}</div>
     {{ else if eq .Section "projects" }}
       <div class="links">
-      {{ if eq .Params.slugid "rattler" }}
+      {{ if eq .Params.slugid "qedran" }}
         {{ partial "language-links.html" . }}
       {{ else }}{{ with index site.Data.releases .Params.slugid }}
         <a href="{{ .repo }}">{{ $u.source }} {{ partial "icon.html" "out" }}</a>

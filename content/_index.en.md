@@ -8,4 +8,4 @@ lastmod: "2027-01-02T09:45:00Z"
 
 I build [virtualization tools](/projects/clavirt/) and [network operating systems](/projects/hop-nos/).
 
-I maintain [Qedran](/projects/rattler/) and study how to verify packet processing in my [research lab](/about/#research).
+I maintain [Qedran](/projects/qedran/) and study how to verify packet processing in my [research lab](/about/#research).

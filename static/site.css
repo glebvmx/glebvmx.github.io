@@ -352,18 +352,18 @@ aside a{display:block;padding-block:4px;font-size:14.5px;font-weight:500}
 
 /* The language project spans the same grid as the rest of the directory. */
 .directory>section+section{margin-top:36px}
-.rattler-feature{display:grid;grid-template-columns:144px minmax(0,1fr);gap:28px;align-items:center;
+.qedran-feature{display:grid;grid-template-columns:144px minmax(0,1fr);gap:28px;align-items:center;
   padding:clamp(20px,3vw,34px);background:var(--plate);border:1px solid var(--line-strong);
   border-radius:14px;scroll-margin-top:24px;overflow-wrap:anywhere}
-.catalog .rattler-feature{margin-bottom:16px}
-.rattler-feature h2{font-size:clamp(25px,2.6vw,32px);letter-spacing:-.035em}
-.rattler-feature img{background:#fff;border-radius:12px;padding:8px}
-.rattler-feature h2 a{color:var(--ink)}
-.rattler-feature p{margin:9px 0 16px;max-width:72ch;line-height:1.55}
-.rattler-feature .feature-caption{color:var(--muted);font:13px/1.5 var(--mono);margin:4px 0 12px}
-.rattler-feature .links a{background:var(--paper);border:1px solid var(--line-strong);padding:7px 11px;border-radius:7px;font-size:14px}
-.rattler-feature .links a:first-child{background:var(--blue);color:var(--paper);border-color:var(--blue)}
-.rattler-feature .links a:hover{text-decoration:underline}
+.catalog .qedran-feature{margin-bottom:16px}
+.qedran-feature h2{font-size:clamp(25px,2.6vw,32px);letter-spacing:-.035em}
+.qedran-feature img{background:#fff;border-radius:12px;padding:8px}
+.qedran-feature h2 a{color:var(--ink)}
+.qedran-feature p{margin:9px 0 16px;max-width:72ch;line-height:1.55}
+.qedran-feature .feature-caption{color:var(--muted);font:13px/1.5 var(--mono);margin:4px 0 12px}
+.qedran-feature .links a{background:var(--paper);border:1px solid var(--line-strong);padding:7px 11px;border-radius:7px;font-size:14px}
+.qedran-feature .links a:first-child{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.qedran-feature .links a:hover{text-decoration:underline}
 .all-posts .post{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;margin:0}
 .all-posts .post:hover{box-shadow:none}
 .all-posts .row{margin-bottom:0}
@@ -386,8 +386,8 @@ aside a{display:block;padding-block:4px;font-size:14.5px;font-weight:500}
   .all-posts .post{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:baseline}
 }
 @media(max-width:720px){
-  .rattler-feature{display:block}
-  .rattler-feature img{width:78px;height:auto;margin-bottom:10px}
+  .qedran-feature{display:block}
+  .qedran-feature img{width:78px;height:auto;margin-bottom:10px}
   .status-key{grid-template-columns:1fr}
   .verification table,.verification tbody{display:block}
   .verification thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}

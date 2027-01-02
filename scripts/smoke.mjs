@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {checkRobots,checkSnippetDirectives,googlebot} from './search-access.mjs'
 const root='https://glebvmx.github.io/'
-const projects=['rattler/','ctx/','ctx/quality/','ctx/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
+const projects=['https://qedran.dev/','ctx/','ctx/quality/','ctx/docs/','llm-bench/','llm-bench/sample-report.html','llm-bench/profile-sample-report.html']
 const pages=fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('index.html'))
 const targets=process.argv.includes('--projects')?projects:[...projects,...pages,'robots.txt','sitemap.xml','llms.txt','index.xml','favicon.svg','site.css']
 for(const file of targets){
- const url=root+file.replace(/index\.html$/,'')
+ const url=new URL(file.replace(/index\.html$/,''),root).href
  const indexable=pages.includes(file)&&!moves.has(file)
  const response=await fetch(url,{headers:indexable?{'User-Agent':googlebot}:{},signal:AbortSignal.timeout(20000)})
  assert.equal(response.status,200,url)
@@ -35,7 +35,7 @@ for(const file of targets){
 
 if(!process.argv.includes('--projects')){
   for(const [file,path] of moves){
-    const url=root+file.replace(/index\.html$/,'')
+    const url=new URL(file.replace(/index\.html$/,''),root).href
     for(const candidate of [url,url.slice(0,-1),url+'index.html']){
       const response=await fetch(candidate,{headers:{'User-Agent':googlebot},signal:AbortSignal.timeout(20000)})
       assert.equal(response.status,200,candidate)

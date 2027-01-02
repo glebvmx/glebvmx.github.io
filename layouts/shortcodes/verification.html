@@ -1,7 +1,7 @@
 {{ $lang := site.Language.Lang }}
 <div class="verification">
   <dl class="status-key">
-    {{ range site.Data.rattler.statuses }}
+    {{ range site.Data.qedran.statuses }}
       <div><dt lang="en">{{ .name }}</dt><dd>{{ index . $lang }}</dd></div>
     {{ end }}
   </dl>
@@ -12,13 +12,13 @@
       <th scope="col">Evidence</th>
     </tr></thead>
     <tbody>
-      {{ range site.Data.rattler.studies }}
+      {{ range site.Data.qedran.studies }}
         {{ $id := .repo }}
         {{ $repo := printf "%s/%s" site.Params.github .repo }}
         {{ $pin := printf "%s/blob/%s/" $repo .sha }}
         {{ $copy := index . $lang }}
-        <tr id="{{ .anchor | default .repo }}">
-          <th scope="row"{{ with .anchor }} id="{{ $id }}"{{ end }}><a href="{{ $repo }}">{{ .repo }}</a>
+        <tr id="{{ .repo }}">
+          <th scope="row"><a href="{{ $repo }}">{{ .repo }}</a>
             {{ with .release }}<a href="{{ $repo }}/releases/tag/{{ . }}">{{ . }}</a>{{ else }}—{{ end }}
           </th>
           <td><strong lang="en">{{ .status }}</strong> {{ $copy.result }}
