@@ -42,7 +42,8 @@ function check(raw,from){
   assert.equal(url.protocol,'https:')
   if(url.origin!==base || /^\/(ctx|llm-bench|rattler|blog-ru)\//.test(url.pathname)){
     const study=from===base+'/articles/evaluating-llms/' || from===base+'/ru/articles/evaluating-llms/'
-    assert(['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
+    assert(!/^https:\/\/github\.com\/glebvmx\/(?:rattle|rattler-(?:arp|ip|lean|stp|switch)|rattle-acl-engine)(?:[/?#]|$)/.test(url.href),from+' → '+raw)
+    assert(url.href==='https://qedran.dev/' || ['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
     url.hash=''
     external.add(url.href)
     return
@@ -145,6 +146,7 @@ for(const f of html){
     if(slug==='rattler'){
       assert.equal(node['@type'],'SoftwareSourceCode')
       assert.equal(node.codeRepository,'https://github.com/glebvmx/rattler')
+      assert.equal(node.sameAs,'https://qedran.dev/')
       assert.equal(node.maintainer['@id'],personId)
       assert(!node.author && !node.creator)
       assert.equal(node.isBasedOn.codeRepository,'https://github.com/anthropics/rattle')
@@ -232,8 +234,11 @@ for(const f of html){
       'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattle-acl-engine','rattle-rnd'
     ])
     assert.deepEqual($('.status-key dt').map((_,el)=>$(el).text()).get(),['Verified','Partial','Experimental','Planned'])
-    for(const row of rows){
-      const slug=row.attribs.id
+    const repositories=['l2-switch','stp','stp-lean','arp','ip-prefix','acl-engine','rattle-rnd']
+    for(const [index,row] of rows.toArray().entries()){
+      const slug=repositories[index]
+      assert.equal($(row).find('th a').first().attr('href'),'https://github.com/glebvmx/'+slug)
+      if(row.attribs.id!==slug)assert.equal($(row).find('th').attr('id'),slug)
       const links=$(row).find('td a').map((_,a)=>a.attribs.href).get()
       const prefix='https://github.com/glebvmx/'+slug
       const proofs=links.filter(url=>url.startsWith(prefix+'/blob/'))

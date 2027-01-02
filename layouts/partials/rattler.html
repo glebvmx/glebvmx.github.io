@@ -6,9 +6,9 @@
   <img src="{{ $logo.RelPermalink }}" width="144" height="144" alt="">
   <div>
     <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
-    <p lang="en">Quod Erat Demonstrandum.</p>
+    <p class="feature-caption">Quod Erat Demonstrandum.</p>
     <p lang="en"><strong>Designed for AI. Verified by mathematics.</strong></p>
-    <p>An independent language derived from <a href="{{ $r.upstream }}">Anthropic’s Rattle</a>. {{ $page.Params.short }}</p>
+    <p>A systems language for AI agents derived from <a href="{{ $r.upstream }}">Anthropic’s Rattle</a>. {{ $page.Params.short }}</p>
     <div class="links">
       <a href="{{ $page.RelPermalink }}#verification">{{ $u.formal }} {{ partial "icon.html" "arrow" }}</a>
       {{ partial "language-links.html" . }}

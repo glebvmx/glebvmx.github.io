@@ -39,10 +39,10 @@
           <a href="{{ $repo }}/blob/main/results/v0.1.2/matrix/summary.md">{{ $u.benchmarks }}</a>
           <a href="{{ "articles/blood-lz4/" | relLangURL }}">Why 56 bytes</a>
         {{ else if eq $id "gitlab-restic-drive" }}
-          <a href="{{ $repo }}/blob/main/README.md">Guide</a>
+          <a href="{{ $repo }}/blob/main/README.md">GitLab backup guide</a>
         {{ else if $release }}
           {{ if eq $id "ctx" }}
-            <a href="{{ $release.docs }}">{{ $u.docs }}</a>
+            <a href="{{ $release.docs }}">CTX docs</a>
             <a href="{{ $url }}#architecture">{{ $u.architecture }}</a>
             <a href="https://glebvmx.github.io/ctx/quality/">{{ $u.quality }}</a>
           {{ else if eq $id "llm-bench" }}

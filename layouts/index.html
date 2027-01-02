@@ -7,6 +7,10 @@
       <h1>{{ site.Title }}</h1>
       <p class="role">{{ $u.role }}</p>
       <div class="experience">{{ .Content }}</div>
+      <div class="jump-links">
+        <a href="{{ $catalog.RelPermalink }}">{{ $u.explore }} {{ partial "icon.html" "arrow" }}</a>
+        <a href="{{ "articles/" | relLangURL }}">{{ $u.allPosts }}</a>
+      </div>
     </div>
     <img width="546" height="300" src="/network.svg" alt="">
   </div>
