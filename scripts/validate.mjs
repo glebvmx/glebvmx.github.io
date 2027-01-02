@@ -61,7 +61,7 @@ const documentLoader=async url=>{
 for(const f of files){
   assert(!/(^|\/)\.|\.rtf$|\.pem$|\.log$|\.map$/i.test(f))
   if(!/\.(html|xml|css|svg|txt|js)$/.test(f)||f.startsWith('fonts/'))continue
-  assert(!/buildroot|kvmctl|rattler/i.test(text(f)),f)
+  assert(!/buildroot|kvmctl|rattler|rattle-registry/i.test(text(f)),f)
   for(const slug of removedSlugs)assert(!text(f).includes('/articles/'+slug+'/'),f+' mentions removed article '+slug)
   const body=text(f).replace(/ d="[^"]*"/g,"")
   assert(!/(?:BEGIN [A-Z ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|glpat-|hvs\.)[\w-]{15,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:[\w-]+\.)+(?:internal|local|lan|corp)\b|\/data\/codex|\.codex-attachments|tel:|mailto:|\+\d[\s()\d-]{9,})/i.test(body),'Privacy check '+f)
@@ -248,6 +248,8 @@ for(const f of html){
     }
     assert.equal($('#arp strong').last().text(),'Partial')
     const language='https://qedran.dev/'
+    assert.equal($('article a[href="'+language+'guide"]').length,1)
+    assert.equal($('article a[href$="/lab/RESULTS.md"]').length,1)
     assert.equal($('article a[href^="'+language+'articles/"]').length,3)
     assert.equal($('article aside a[href*="articles/"]').length,4)
   }
