@@ -42,7 +42,7 @@ The validation suite checks rendered prose, labels, metadata, feeds and the mach
 
 - Write articles in English. Preserve historical inbound URLs in the route map. Use `date` for first publication and change `lastmod` for substantive edits. Before the first deployment, confirm that these dates reflect publication.
 - Add articles under `content/articles/`. Use a short `seotitle` for long headlines, set a distinct description and list related page paths without language prefixes. The site builds both feeds, cards, structured data and sitemaps automatically. Add selected reading to `static/llms.txt`.
-- Keep project paths under `content/projects/`. The repository never owns the project sites under `/ctx/`, `/rattler/` or `/llm-bench/`. See [search and maintenance](docs/seo.md).
+- Keep project paths under `content/projects/`. The repository never owns the project sites for CTX, Qedran or LLM Bench. See [search and maintenance](docs/seo.md).
 - Use only public sources. Never place resumes, contact information, internal addresses, credentials or operational logs in source files or the deploy directory.
 
 Project pages keep a short overview and an architecture diagram. Describe the component that acts and what the operator observes; do not paste console transcripts or terminal output into the page.

@@ -4,6 +4,16 @@ import assert from 'node:assert/strict'
 import {load} from 'cheerio'
 import {moves} from './routes.mjs'
 
+// Translate bookmarks that used the original package names.
+const projectAnchors={
+  "switch": "#l2-switch",
+  "stp": "#stp",
+  "lean": "#stp-lean",
+  "arp": "#arp",
+  "ip": "#ip-prefix",
+  "#rattle-acl-engine": "#acl-engine"
+}
+
 // Pages has no server-side redirect rules. Keep the old URLs out of content and feeds.
 for(const [file,path] of moves){
   const blog=path.startsWith('/blog-ru/')
@@ -22,7 +32,10 @@ for(const [file,path] of moves){
 <link rel="canonical" href="${url}">
 <script>
 if (location.hash) {
-  location.replace('${path}' + location.hash)
+  const prefix='#'+location.pathname.split('/').at(-2)+'-'
+  const key=location.hash.startsWith(prefix) ? location.hash.slice(prefix.length) : location.hash
+  const anchors=${path==='/projects/qedran/'?JSON.stringify(projectAnchors):'{}'}
+  location.replace('${path}' + (Object.hasOwn(anchors,key) ? anchors[key] : location.hash))
 }
 </script>
 <meta http-equiv="refresh" content="0;url=${path}">

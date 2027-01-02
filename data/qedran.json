@@ -1,5 +1,5 @@
 {
-  "repo": "https://github.com/glebvmx/rattler",
+  "repo": "https://qedran.dev/source",
   "upstream": "https://github.com/anthropics/rattle",
   "site": "https://qedran.dev/",
   "statuses": [
@@ -40,8 +40,7 @@
       "en": {
         "result": "The Ethernet bridge sends one copy per eligible port and enforces VLAN membership and port isolation.",
         "limit": "The controller supplies link state. The proof assumes valid port settings."
-      },
-      "anchor": "rattler-switch"
+      }
     },
     {
       "repo": "stp",
@@ -66,8 +65,7 @@
       "en": {
         "result": "After one tree link fails, a spare can restore connectivity without a cycle in the STP/RSTP model.",
         "limit": "The remaining links form a forest. One spare crosses the cut, port roles stabilize and events arrive on time."
-      },
-      "anchor": "rattler-stp"
+      }
     },
     {
       "repo": "stp-lean",
@@ -92,8 +90,7 @@
       "en": {
         "result": "Lean 4 and AnTT independently bound the number of successful deliveries until the static STP queues drain and recover the final path rank.",
         "limit": "Requires a certified path and local delivery rules. Timers, failures and restarts are outside the model."
-      },
-      "anchor": "rattler-lean"
+      }
     },
     {
       "repo": "arp",
@@ -123,8 +120,7 @@
         "result": "Encoding and decoding a 28-byte ARP message preserves its fields. The indexed cache reproduces the linear cache’s state and actions.",
         "limit": "For variable widths, proofs cover sizes and field boundaries. Tests cover the full round trip."
       },
-      "coverage": "Partial",
-      "anchor": "rattler-arp"
+      "coverage": "Partial"
     },
     {
       "repo": "ip-prefix",
@@ -153,8 +149,7 @@
       "en": {
         "result": "Routing selects the longest matching prefix. Reassembly restores the original IPv4 or IPv6 packet in any arrival order.",
         "limit": "Fragmentation must succeed and every fragment must arrive exactly once, unchanged."
-      },
-      "anchor": "rattler-ip"
+      }
     },
     {
       "repo": "acl-engine",
@@ -179,8 +174,7 @@
       "en": {
         "result": "AnTT checks that an IPv4 policy change respects the specified constraints or validates a counterexample packet.",
         "limit": "Covers normalized TCP, UDP and ICMP packets. An unknown verdict gives no guarantee."
-      },
-      "anchor": "rattle-acl-engine"
+      }
     },
     {
       "repo": "rattle-rnd",

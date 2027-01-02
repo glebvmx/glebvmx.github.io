@@ -22,7 +22,7 @@ const removedSlugs=[...new Set([...moves.keys()].filter(file=>file.startsWith("a
 const external=new Set()
 const previews=new Set()
 const titles=new Set(),descriptions=new Set(),urls=new Set()
-const projects=['rattler','clavirt','hop-nos','ctx','llm-bench']
+const projects=['qedran','clavirt','hop-nos','ctx','llm-bench']
 const softwareId=slug=>base+'/projects/'+slug+'/#software'
 const rattleArticles=['rattle-decode-into','rattle-strict-lz4','rattle-lz4-forwarding']
 const topics=new Map([
@@ -40,10 +40,10 @@ const modelCards=new Set([
 function check(raw,from){
   const url=new URL(raw,from)
   assert.equal(url.protocol,'https:')
-  if(url.origin!==base || /^\/(ctx|llm-bench|rattler|blog-ru)\//.test(url.pathname)){
+  if(url.origin!==base || /^\/(ctx|llm-bench|blog-ru)\//.test(url.pathname)){
     const study=from===base+'/articles/evaluating-llms/' || from===base+'/ru/articles/evaluating-llms/'
     assert(!/^https:\/\/github\.com\/glebvmx\/(?:rattle|rattler-(?:arp|ip|lean|stp|switch)|rattle-acl-engine)(?:[/?#]|$)/.test(url.href),from+' → '+raw)
-    assert(url.href==='https://qedran.dev/' || ['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
+    assert(url.origin==='https://qedran.dev' || ['github.com','glebvmx.github.io'].includes(url.hostname) || (study && modelCards.has(url.href)))
     url.hash=''
     external.add(url.href)
     return
@@ -61,7 +61,7 @@ const documentLoader=async url=>{
 for(const f of files){
   assert(!/(^|\/)\.|\.rtf$|\.pem$|\.log$|\.map$/i.test(f))
   if(!/\.(html|xml|css|svg|txt|js)$/.test(f)||f.startsWith('fonts/'))continue
-  assert(!/buildroot|kvmctl/i.test(text(f)),f)
+  assert(!/buildroot|kvmctl|rattler/i.test(text(f)),f)
   for(const slug of removedSlugs)assert(!text(f).includes('/articles/'+slug+'/'),f+' mentions removed article '+slug)
   const body=text(f).replace(/ d="[^"]*"/g,"")
   assert(!/(?:BEGIN [A-Z ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|glpat-|hvs\.)[\w-]{15,}|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:[\w-]+\.)+(?:internal|local|lan|corp)\b|\/data\/codex|\.codex-attachments|tel:|mailto:|\+\d[\s()\d-]{9,})/i.test(body),'Privacy check '+f)
@@ -143,9 +143,9 @@ for(const f of html){
   for(const slug of projects){
     const node=nodes.get(softwareId(slug))
     if(!node)continue
-    if(slug==='rattler'){
+    if(slug==='qedran'){
       assert.equal(node['@type'],'SoftwareSourceCode')
-      assert.equal(node.codeRepository,'https://github.com/glebvmx/rattler')
+      assert.equal(node.codeRepository,'https://qedran.dev/source')
       assert.equal(node.sameAs,'https://qedran.dev/')
       assert.equal(node.maintainer['@id'],personId)
       assert(!node.author && !node.creator)
@@ -228,17 +228,15 @@ for(const f of html){
     }
   }
   const project=en.match(/\/projects\/([^/]+)\/$/)
-  if(project?.[1]==='rattler'){
+  if(project?.[1]==='qedran'){
     const rows=$('.verification tbody tr')
     assert.deepEqual(rows.map((_,row)=>row.attribs.id).get(),[
-      'rattler-switch','rattler-stp','rattler-lean','rattler-arp','rattler-ip','rattle-acl-engine','rattle-rnd'
+      'l2-switch','stp','stp-lean','arp','ip-prefix','acl-engine','rattle-rnd'
     ])
     assert.deepEqual($('.status-key dt').map((_,el)=>$(el).text()).get(),['Verified','Partial','Experimental','Planned'])
-    const repositories=['l2-switch','stp','stp-lean','arp','ip-prefix','acl-engine','rattle-rnd']
-    for(const [index,row] of rows.toArray().entries()){
-      const slug=repositories[index]
+    for(const row of rows){
+      const slug=row.attribs.id
       assert.equal($(row).find('th a').first().attr('href'),'https://github.com/glebvmx/'+slug)
-      if(row.attribs.id!==slug)assert.equal($(row).find('th').attr('id'),slug)
       const links=$(row).find('td a').map((_,a)=>a.attribs.href).get()
       const prefix='https://github.com/glebvmx/'+slug
       const proofs=links.filter(url=>url.startsWith(prefix+'/blob/'))
@@ -248,8 +246,8 @@ for(const f of html){
       assert(proofs.some(url=>/\.(antt|lean)(#|$)/.test(url)))
       assert(links.some(url=>url.startsWith(prefix+'/actions/runs/')))
     }
-    assert.equal($('#rattler-arp strong').last().text(),'Partial')
-    const language=base+'/rattler/'
+    assert.equal($('#arp strong').last().text(),'Partial')
+    const language='https://qedran.dev/'
     assert.equal($('article a[href^="'+language+'articles/"]').length,3)
     assert.equal($('article aside a[href*="articles/"]').length,4)
   }
@@ -288,7 +286,7 @@ for(const f of html){
 }
 assert.equal(files.filter(f=>f.startsWith('evidence/')).length,0)
 assert(!files.some(f=>f.startsWith('rattler/')))
-assert(urls.has(base+'/projects/rattler/'))
+assert(urls.has(base+'/projects/qedran/'))
 assert(![...urls].some(url=>url.startsWith(base+'/ru/')))
 assert.equal(previews.size,urls.size)
 assert.deepEqual(previews,new Set(files.filter(f=>f.startsWith('og/'))))

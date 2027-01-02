@@ -29,4 +29,4 @@ Generating a fresh model answer changes the subject of the test. Keeping the ori
 
 ## Assumptions behind a proof {#proof-scope}
 
-In the [STP model](/projects/rattler/#stp), a spare link must bridge the two components left by a failed link. If both ends stay on the same side, the other component remains unreachable. Before applying the recovery result to an incident, check the topology, port roles and event timing.
+In the [STP model](/projects/qedran/#stp), a spare link must bridge the two components left by a failed link. If both ends stay on the same side, the other component remains unreachable. Before applying the recovery result to an incident, check the topology, port roles and event timing.
